@@ -137,3 +137,13 @@ def test_broadcaster_emits_stale_event():
     msgs = [e.message for e in store.recent_events()]
     assert any("/scan receiving" in m for m in msgs)
     assert any("/scan STALE" in m for m in msgs)
+
+
+def test_scan_sequence_never_duplicated_for_new_clients():
+    _, store, builder = _setup()
+    b = TelemetryBroadcaster(CFG, store, builder, WebSocketManager(1, 8, 1024))
+    store.update("scan", {"frame": "laser_frame", "n_beams": 1, "n_valid": 1, "min_range": 1.0, "angle_min": 0,
+                          "angle_max": 0, "range_max": 12.0, "points": [(1.0, 0.0)], "points_frame": "map",
+                          "laser_pose": None})
+    greeting = [json.loads(m)["type"] for m in b.initial_messages()]
+    assert "scan" not in greeting and greeting[:2] == ["hello", "telemetry"]

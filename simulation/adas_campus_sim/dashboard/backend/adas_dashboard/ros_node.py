@@ -150,8 +150,11 @@ class DashboardNode(Node):
         self.store.update(name, str(msg.data))
         if name == "safety_state" and msg.data != self._prev_safety_state:
             level = STATE_EVENT_LEVEL.get(msg.data, "info")
-            prev = self._prev_safety_state or "unknown"
-            self.store.add_event(level, "safety", f"safety state {prev} → {msg.data}")  # type: ignore[arg-type]
+            if self._prev_safety_state is None:
+                text = f"safety state {msg.data} (first message received)"
+            else:
+                text = f"safety state {self._prev_safety_state} → {msg.data}"
+            self.store.add_event(level, "safety", text)  # type: ignore[arg-type]
             self._prev_safety_state = msg.data
 
     def _on_bool(self, name: str, msg: Any) -> None:

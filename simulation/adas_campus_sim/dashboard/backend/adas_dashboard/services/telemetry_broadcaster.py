@@ -74,13 +74,17 @@ class TelemetryBroadcaster:
                            length_m=v["length_m"]).model_dump_json()
 
     def initial_messages(self) -> list[str]:
-        """Sent to a newly connected client: hello, current snapshot, plan, recent events."""
+        """Sent to a newly connected client: hello, current snapshot, current plan, recent events.
+
+        The plan is event-driven (it may not change for minutes), so a new client needs the current one.
+        Scans are not included: the next one arrives within 1/scan_hz and would otherwise be duplicated.
+        """
         out = [HelloMessage(server_version=__version__, interface_version=self._cfg.version,
                             notice=SIMULATION_NOTICE).model_dump_json(),
                self._builder.snapshot().model_dump_json()]
-        for m in (self.plan_message(), self.scan_message()):
-            if m:
-                out.append(m)
+        plan = self.plan_message()
+        if plan:
+            out.append(plan)
         out += [EventMessage(event=e).model_dump_json() for e in self._store.recent_events(50)]
         return out
 
