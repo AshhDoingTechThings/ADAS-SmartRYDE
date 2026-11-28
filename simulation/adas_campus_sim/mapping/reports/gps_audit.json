@@ -1,0 +1,261 @@
+{
+  "csv": "mapping/source_data/gps_control_points.csv",
+  "validation_issues": [],
+  "spread": {
+    "unique_position_fixes": 15,
+    "records": 19,
+    "enu_bbox_m": {
+      "x_min": -49.96,
+      "x_max": 13.92,
+      "y_min": -149.74,
+      "y_max": 127.83
+    },
+    "extent_m": {
+      "east_west": 63.9,
+      "north_south": 277.6
+    },
+    "closest_pair_m": [
+      1.65,
+      "GPS-14",
+      "GPS-15"
+    ],
+    "farthest_pair_m": [
+      280.8,
+      "GPS-03",
+      "GPS-09"
+    ],
+    "enu_m": {
+      "GPS-01": [
+        -1.59,
+        17.49
+      ],
+      "GPS-02": [
+        13.92,
+        38.62
+      ],
+      "GPS-03": [
+        -49.96,
+        125.39
+      ],
+      "GPS-04": [
+        -7.76,
+        19.04
+      ],
+      "GPS-05": [
+        -28.8,
+        127.83
+      ],
+      "GPS-06": [
+        -9.03,
+        104.36
+      ],
+      "GPS-07": [
+        3.51,
+        -142.1
+      ],
+      "GPS-09": [
+        5.95,
+        -149.74
+      ],
+      "GPS-10": [
+        3.61,
+        -143.99
+      ],
+      "GPS-11": [
+        0.21,
+        -123.51
+      ],
+      "GPS-14": [
+        -4.36,
+        18.7
+      ],
+      "GPS-15": [
+        -5.95,
+        19.15
+      ],
+      "GPS-16": [
+        10.74,
+        28.33
+      ],
+      "GPS-17": [
+        -9.67,
+        40.62
+      ],
+      "GPS-18": [
+        -14.35,
+        -121.52
+      ]
+    }
+  },
+  "by_source": {
+    "NoteCam overlay (phone GNSS)": 12,
+    "GPS Map Camera overlay (phone GNSS)": 7
+  },
+  "coordinate_types": [
+    "CAMERA_CAPTURE_POSITION"
+  ],
+  "ocr_crosscheck": {
+    "status": "RUN",
+    "engine": "tesseract --psm 11, 3x upscale, normal + inverted",
+    "counts": {
+      "AGREES": 9,
+      "PARTIAL": 5,
+      "NOT_READ": 2,
+      "NO_IMAGE": 1,
+      "DISAGREES": 2
+    },
+    "per_point": {
+      "GPS-01": {
+        "result": "AGREES",
+        "ocr_latitudes": [
+          "17.345658"
+        ],
+        "ocr_longitudes": [
+          "78.323985"
+        ]
+      },
+      "GPS-02": {
+        "result": "PARTIAL",
+        "ocr_latitudes": [
+          "17.385849"
+        ],
+        "ocr_longitudes": [
+          "78.324131"
+        ]
+      },
+      "GPS-03": {
+        "result": "PARTIAL",
+        "ocr_latitudes": [
+          "17.946693"
+        ],
+        "ocr_longitudes": [
+          "78.32353",
+          "78.32383"
+        ]
+      },
+      "GPS-04": {
+        "result": "NOT_READ",
+        "ocr_latitudes": [],
+        "ocr_longitudes": []
+      },
+      "GPS-05": {
+        "result": "PARTIAL",
+        "ocr_latitudes": [
+          "17.346655"
+        ],
+        "ocr_longitudes": []
+      },
+      "GPS-06": {
+        "result": "PARTIAL",
+        "ocr_latitudes": [],
+        "ocr_longitudes": [
+          "78.323915"
+        ]
+      },
+      "GPS-07": {
+        "result": "AGREES",
+        "ocr_latitudes": [
+          "17.344216"
+        ],
+        "ocr_longitudes": [
+          "78.324033"
+        ]
+      },
+      "GPS-08": {
+        "result": "AGREES",
+        "ocr_latitudes": [
+          "17.344216"
+        ],
+        "ocr_longitudes": [
+          "78.324033"
+        ]
+      },
+      "GPS-09": {
+        "result": "AGREES",
+        "ocr_latitudes": [
+          "17.344147"
+        ],
+        "ocr_longitudes": [
+          "78.324056"
+        ]
+      },
+      "GPS-10": {
+        "result": "AGREES",
+        "ocr_latitudes": [
+          "17.344199",
+          "17.344799"
+        ],
+        "ocr_longitudes": [
+          "78.324034"
+        ]
+      },
+      "GPS-11": {
+        "result": "NO_IMAGE",
+        "image": "page-5_blank_slot.png"
+      },
+      "GPS-12": {
+        "result": "AGREES",
+        "ocr_latitudes": [
+          "17.344216"
+        ],
+        "ocr_longitudes": [
+          "78.324033"
+        ]
+      },
+      "GPS-13": {
+        "result": "AGREES",
+        "ocr_latitudes": [
+          "17.345658"
+        ],
+        "ocr_longitudes": [
+          "78.323985"
+        ]
+      },
+      "GPS-14": {
+        "result": "DISAGREES",
+        "ocr_latitudes": [],
+        "ocr_longitudes": [
+          "78.22395",
+          "78.2395"
+        ]
+      },
+      "GPS-15": {
+        "result": "DISAGREES",
+        "ocr_latitudes": [],
+        "ocr_longitudes": [
+          "78.323844"
+        ]
+      },
+      "GPS-16": {
+        "result": "NOT_READ",
+        "ocr_latitudes": [],
+        "ocr_longitudes": []
+      },
+      "GPS-17": {
+        "result": "AGREES",
+        "ocr_latitudes": [
+          "17.345867"
+        ],
+        "ocr_longitudes": [
+          "78.323909"
+        ]
+      },
+      "GPS-18": {
+        "result": "PARTIAL",
+        "ocr_latitudes": [],
+        "ocr_longitudes": [
+          "78.323865"
+        ]
+      },
+      "GPS-19": {
+        "result": "AGREES",
+        "ocr_latitudes": [
+          "17.346633"
+        ],
+        "ocr_longitudes": [
+          "78.32353"
+        ]
+      }
+    }
+  }
+}

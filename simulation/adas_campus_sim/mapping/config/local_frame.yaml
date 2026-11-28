@@ -1,0 +1,20 @@
+# Coordinate reference systems used by the VJIT mapping pipeline.
+# See mapping/reports/GEOREFERENCING_REPORT.md, section "Coordinate systems".
+geographic_crs: EPSG:4326        # WGS 84 lon/lat degrees; storage CRS of every GeoJSON / GeoPackage layer
+projected_crs: EPSG:32644        # WGS 84 / UTM zone 44N; campus longitude 78.32 E lies in zone 44 (78-84 E)
+
+local_frame:
+  name: vjit_local_enu
+  definition: >-
+    East-North-Up tangent plane on the WGS 84 ellipsoid (exact geodetic -> ECEF -> ENU,
+    the same maths as adas_campus_navigation.campus_geometry.geodetic_to_enu).
+    x = east, y = north, metres. Horizontal use only: features are projected with h = 0.
+  origin:
+    lat: 17.3455
+    lon: 78.3240
+    h_ellipsoid_m: 0.0
+  origin_kind: >-
+    ARBITRARY. A rounded point near the centre of the GPS camera positions. It is NOT a surveyed
+    control point and marks no physical feature. Replace it with a surveyed point when one exists.
+  # The provisional simulation world (maps/provisional_campus_layout.geojson) uses a different,
+  # equally arbitrary datum: the centroid of the user-traced KML polygon (17.345577918279055, 78.3239666393206).
