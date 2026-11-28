@@ -44,3 +44,10 @@ simulation/adas_campus_sim/dashboard/frontend/playwright-report/
 simulation/adas_campus_sim/dashboard/frontend/*.tsbuildinfo
 # runtime logs, PID files and dashboard-started scenario runs (machine-specific)
 simulation/adas_campus_sim/dashboard/runtime/
+
+# ---- Historic 2024 YOLO training runs copied from the previous project ----
+# 480 MB incl. a 214 MB zip and a 192 MB video (over GitHub's 100 MB limit), an unrelated
+# document and args.yaml files with personal Windows paths. Kept locally only; curated
+# items that are needed live elsewhere (weights in assets/yolo/, reference photos in
+# dashboard/frontend/public/campus-reference/).
+simulation/runs/
