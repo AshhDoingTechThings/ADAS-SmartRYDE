@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 22
+names: ['A-BLOCK', 'B-BLOCK', 'BARRIERS', 'BASKETBALL-COURT', 'C-BLOCK', 'C-BLOCK-PATH', 'CANTEEN', 'D-BLOCK', 'DIVIDER', 'DIVIDER-2', 'DIVIDER-3', 'E-BLOCK', 'FOOTPATH', 'N-BLOCK', 'OBSTACLE-PERSON', 'OBSTACLE-VEHICLE', 'POSTERS', 'ROAD-2', 'ROADS', 'ROADS-PEOPLE-OBSTACLES-BLOCKS', 'S-BLOCK', 'TREES']
+
+roboflow:
+  workspace: narsing
+  project: adas-campus_cruise
+  version: 1
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/narsing/adas-campus_cruise/dataset/1

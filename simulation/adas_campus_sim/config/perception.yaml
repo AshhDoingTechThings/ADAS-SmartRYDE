@@ -1,0 +1,14 @@
+# YOLO perception bridge. The checkpoint is the team's historic campus model
+# (train4: YOLOv8n, 21 classes, mAP50 ~0.61 on its own real-image validation
+# split in Nov 2024). Class names are read from the checkpoint at runtime.
+# Simulation detections are NOT a measure of real-world accuracy (domain gap).
+yolo_detector:
+  ros__parameters:
+    use_sim_time: true
+    model_path: ""                 # launch: assets/yolo/campus_yolov8n_train4_best.pt
+    confidence_threshold: 0.40
+    iou_threshold: 0.50
+    device: "cpu"                  # "mps" works on Apple Silicon; "cuda:0"/TensorRT on the Jetson later
+    max_inference_rate_hz: 2.0     # throttled so the simulator stays near real time on a laptop
+    publish_annotated: true
+    road_classes: ["ROADS", "ROAD-2", "CC-ROAD", "C-BLOCK-PATH"]  # used only by a segmentation checkpoint
