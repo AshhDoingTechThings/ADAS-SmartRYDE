@@ -6,6 +6,7 @@ import { EmptyState } from "../components/common/EmptyState";
 import { EventTimeline } from "../components/common/EventTimeline";
 import { Panel } from "../components/common/Panel";
 import { CampusMap } from "../components/map/CampusMap";
+import { NavFeedbackPanel } from "../components/navigation/NavFeedbackPanel";
 import { SafetyStatePanel } from "../components/safety/SafetyStatePanel";
 import { StreamHealthTable } from "../components/sensors/StreamHealthTable";
 import { VehicleTelemetry } from "../components/vehicle/VehicleTelemetry";
@@ -15,7 +16,7 @@ import { useMapData } from "../hooks/useMapData";
 import { useTelemetryStore } from "../stores/telemetryStore";
 import { useUiStore } from "../stores/uiStore";
 
-const TABS = ["Timeline", "Sensor health", "Errors"] as const;
+const TABS = ["Timeline", "Navigation", "Sensor health", "Errors"] as const;
 
 export function DisconnectedBanner() {
   const link = useLink();
@@ -83,6 +84,7 @@ export function MissionControlPage() {
         bodyClassName="p-3 max-h-80 overflow-auto"
       >
         {tab === "Timeline" && <EventTimeline events={events} />}
+        {tab === "Navigation" && <NavFeedbackPanel nav={s?.navigation ?? null} />}
         {tab === "Sensor health" && <StreamHealthTable streams={s?.streams ?? null} compact />}
         {tab === "Errors" && <EventTimeline events={events} sources={["ros", "backend", "stream"]} levels={["warn", "error"]} emptyText="No ROS/backend errors" />}
       </Panel>

@@ -3,6 +3,7 @@ import { fmt } from "../../lib/format";
 import { useUiStore } from "../../stores/uiStore";
 import { StatusPill, type Tone } from "../common/StatusPill";
 import { safetyTone } from "../common/tones";
+import { EStopButton } from "./EStopButton";
 
 function rosPill(state: string | undefined, live: boolean): { tone: Tone; value: string } {
   if (!live) return { tone: "fault", value: "no backend" };
@@ -67,6 +68,7 @@ export function TopStatusBar() {
       <span className="rounded border border-warn/60 bg-warn-soft px-2 py-0.5 text-[11px] font-semibold tracking-wide text-warn" data-testid="sim-only-badge">
         SIMULATION ONLY
       </span>
+      <EStopButton compact />
     </header>
   );
 }

@@ -5,7 +5,9 @@ import { useHashRoute } from "../hooks/useHashRoute";
 import { useLiveConnection } from "../hooks/useLiveConnection";
 import { AboutPage } from "../pages/AboutPage";
 import { MissionControlPage } from "../pages/MissionControlPage";
+import { NavigationPage } from "../pages/NavigationPage";
 import { PerceptionPage } from "../pages/PerceptionPage";
+import { SafetyCenterPage } from "../pages/SafetyCenterPage";
 import { SensorDiagnosticsPage } from "../pages/SensorDiagnosticsPage";
 import { ROUTE_IDS, ROUTES } from "./routes";
 
@@ -24,6 +26,8 @@ export function App({ socketFactory }: { socketFactory?: (url: string) => WebSoc
         </Suspense>
       )}
       {route === "perception" && <PerceptionPage />}
+      {route === "navigation" && <NavigationPage />}
+      {route === "safety" && <SafetyCenterPage />}
       {route === "sensors" && <SensorDiagnosticsPage />}
       {route === "about" && <AboutPage />}
     </AppShell>
