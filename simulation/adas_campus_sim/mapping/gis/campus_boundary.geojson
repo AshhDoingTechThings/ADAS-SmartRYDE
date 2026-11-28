@@ -51,7 +51,7 @@
     "geometry_source": "OpenStreetMap way 75444902 version 4 (2024-06-26T14:25:40Z)",
     "measured_or_estimated": "ESTIMATED",
     "name": "Vidya Jyothi Institute of Technology (site outline)",
-    "notes": "Tagged building=university in OSM, but at about 170 m x 450 m with 9 nodes it outlines the whole site, not a building. Coarse sketch of unknown source and accuracy (no source tag); not checked against any survey. Its operator tag (Anurag University) is not confirmed by any project evidence.",
+    "notes": "Tagged building=university in OSM, but at about 200 m x 385 m with 9 nodes it outlines the whole site, not a building. Coarse sketch of unknown source and accuracy (no source tag); not checked against any survey. Its operator tag (Anurag University) is not confirmed by any project evidence.",
     "osm_tags": "{\"building\": \"university\", \"description\": \"Vidya Jyothi Institute Of Technology , Affiliated to JNTU , Hyderabad\", \"layer\": \"1\", \"name\": \"Vidya Jyothi Institute of Technology\", \"operator\": \"Anurag University\", \"wikidata\": \"Q12072149\", \"wikipedia\": \"en:Vidya Jyothi Institute of Technology\"}",
     "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
     "verification_status": "UNVERIFIED (no survey or independent source)"

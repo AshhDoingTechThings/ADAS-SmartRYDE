@@ -9,7 +9,7 @@ features:
     name: Vidya Jyothi Institute of Technology (site outline)
     confidence: ESTIMATED
     notes: >-
-      Tagged building=university in OSM, but at about 170 m x 450 m with 9 nodes it outlines the whole
+      Tagged building=university in OSM, but at about 200 m x 385 m with 9 nodes it outlines the whole
       site, not a building. Coarse sketch of unknown source and accuracy (no source tag); not checked
       against any survey. Its operator tag (Anurag University) is not confirmed by any project evidence.
   - osm: way/1015402350

@@ -57,3 +57,12 @@ Also useful: entrance and gate positions and widths, one-way restrictions, typic
 ## 5. Your KML trace (found during the audit)
 
 `maps/source/user_traced_polygon_2024-11-21.kml` is one unlabelled, hand-drawn polygon with 13 vertices near 17.3456 N, 78.3240 E, about 73 m × 300 m, self-overlapping. It was imported (`maps/source/*.geojson`, `*.enu.geojson`) only to prove the conversion pipeline. It is **not** treated as the VJIT road layout, because it has no names, widths, buildings or survey basis. If it is a traced campus road centreline, tell me which road it is and add its measured width; it can then be used as a `road` feature.
+
+## 6. Phase 4 evidence audit (2026-11-29)
+
+The Phase 4 mapping pipeline in [`mapping/`](mapping/README.md) has reviewed every available source. Its status is **VISUAL REFERENCE ONLY**:
+* 15 unique GPS fixes from the Green Campus document. They are camera positions, not control points.
+* OpenStreetMap holds only a coarse site outline and the perimeter roads. It has no internal roads or buildings.
+* The screenshot is not usable as a source.
+
+The requirements above are unchanged. The quickest unblocking items are a campus plan (section 1) or a GNSS centreline survey with tape widths (see `mapping/reports/ROAD_NETWORK_REPORT.md`).
