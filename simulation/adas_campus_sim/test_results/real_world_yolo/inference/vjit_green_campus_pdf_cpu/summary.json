@@ -1,0 +1,63 @@
+{
+ "frames": 19,
+ "by_threshold": {
+  "0.05": {
+   "detections": 12,
+   "empty_frames": 9,
+   "per_class": {
+    "ROADS": 5,
+    "A-BLOCK": 2,
+    "DIVIDER-3": 2,
+    "OBSTACLE-VEHICLE": 1,
+    "D-BLOCK": 1,
+    "OBSTACLE-PERSON": 1
+   }
+  },
+  "0.25": {
+   "detections": 3,
+   "empty_frames": 16,
+   "per_class": {
+    "ROADS": 1,
+    "OBSTACLE-VEHICLE": 1,
+    "D-BLOCK": 1
+   }
+  },
+  "0.40": {
+   "detections": 3,
+   "empty_frames": 16,
+   "per_class": {
+    "ROADS": 1,
+    "OBSTACLE-VEHICLE": 1,
+    "D-BLOCK": 1
+   }
+  }
+ },
+ "inference_ms": {
+  "median": 42.46,
+  "p95": 52.89,
+  "mean": 43.99,
+  "n": 19
+ },
+ "wall_ms": {
+  "median": 43.54,
+  "p95": 54.05,
+  "mean": 45.05,
+  "n": 19
+ },
+ "throughput_fps": 22.2,
+ "temporal_consistency@0.40": {
+  "D-BLOCK": {
+   "frames_with_class": 1,
+   "persistence": 0.0
+  },
+  "OBSTACLE-VEHICLE": {
+   "frames_with_class": 1,
+   "persistence": 0.0
+  },
+  "ROADS": {
+   "frames_with_class": 1,
+   "persistence": 0.0
+  }
+ },
+ "generated": "2026-11-28T20:14:59Z"
+}

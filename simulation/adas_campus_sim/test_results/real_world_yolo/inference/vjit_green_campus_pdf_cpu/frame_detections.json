@@ -1,0 +1,589 @@
+{
+ "meta": {
+  "weights": "assets/yolo/campus_yolov8n_train4_best.pt",
+  "weights_sha256": "4f85d97fc11ee4e420c47d2acd69474254021bca55a1315e6527b0f715245358",
+  "task": "detect",
+  "class_names": {
+   "0": "A-BLOCK",
+   "1": "B-BLOCK",
+   "2": "BARRIERS",
+   "3": "BASKETBALL-COURT",
+   "4": "C-BLOCK",
+   "5": "C-BLOCK-PATH",
+   "6": "CANTEEN",
+   "7": "CC-ROAD",
+   "8": "D-BLOCK",
+   "9": "DIVIDER",
+   "10": "DIVIDER-2",
+   "11": "DIVIDER-3",
+   "12": "E-BLOCK",
+   "13": "FOOTPATH",
+   "14": "N-BLOCK",
+   "15": "OBSTACLE-PERSON",
+   "16": "OBSTACLE-VEHICLE",
+   "17": "POSTERS",
+   "18": "ROAD-2",
+   "19": "ROADS",
+   "20": "S-BLOCK"
+  },
+  "device": "cpu",
+  "imgsz": 640,
+  "conf_floor": 0.05,
+  "iou": 0.7,
+  "preprocessing": "Ultralytics letterbox to 640 px (stride 32), BGR->RGB, scale 1/255; boxes mapped back to original-image pixels",
+  "ultralytics": "8.4.220",
+  "torch": "2.14.1",
+  "python": "3.12.16",
+  "machine": "Darwin arm64 (arm)",
+  "pytorch_enable_mps_fallback": null,
+  "summary": {
+   "frames": 19,
+   "by_threshold": {
+    "0.05": {
+     "detections": 12,
+     "empty_frames": 9,
+     "per_class": {
+      "ROADS": 5,
+      "A-BLOCK": 2,
+      "DIVIDER-3": 2,
+      "OBSTACLE-VEHICLE": 1,
+      "D-BLOCK": 1,
+      "OBSTACLE-PERSON": 1
+     }
+    },
+    "0.25": {
+     "detections": 3,
+     "empty_frames": 16,
+     "per_class": {
+      "ROADS": 1,
+      "OBSTACLE-VEHICLE": 1,
+      "D-BLOCK": 1
+     }
+    },
+    "0.40": {
+     "detections": 3,
+     "empty_frames": 16,
+     "per_class": {
+      "ROADS": 1,
+      "OBSTACLE-VEHICLE": 1,
+      "D-BLOCK": 1
+     }
+    }
+   },
+   "inference_ms": {
+    "median": 42.46,
+    "p95": 52.89,
+    "mean": 43.99,
+    "n": 19
+   },
+   "wall_ms": {
+    "median": 43.54,
+    "p95": 54.05,
+    "mean": 45.05,
+    "n": 19
+   },
+   "throughput_fps": 22.2
+  }
+ },
+ "frames": [
+  {
+   "source": "page-1_photo1.png",
+   "frame_id": 0,
+   "timestamp_s": null,
+   "width": 1274,
+   "height": 908,
+   "detections": [],
+   "speed_ms": {
+    "preprocess": 0.67,
+    "inference": 44.27,
+    "postprocess": 0.18,
+    "wall": 45.5
+   },
+   "empty": true
+  },
+  {
+   "source": "page-2_photo1.png",
+   "frame_id": 1,
+   "timestamp_s": null,
+   "width": 670,
+   "height": 746,
+   "detections": [
+    {
+     "class_id": 19,
+     "class_name": "ROADS",
+     "confidence": 0.4356,
+     "bbox_xyxy": [
+      8.3,
+      428.7,
+      668.3,
+      744.5
+     ],
+     "bbox_xywhn": [
+      0.50487,
+      0.78632,
+      0.98508,
+      0.4234
+     ]
+    },
+    {
+     "class_id": 19,
+     "class_name": "ROADS",
+     "confidence": 0.0873,
+     "bbox_xyxy": [
+      2.0,
+      12.2,
+      670.0,
+      483.4
+     ],
+     "bbox_xywhn": [
+      0.50147,
+      0.33217,
+      0.99705,
+      0.63159
+     ]
+    }
+   ],
+   "speed_ms": {
+    "preprocess": 0.66,
+    "inference": 53.19,
+    "postprocess": 0.29,
+    "wall": 54.45
+   },
+   "empty": false
+  },
+  {
+   "source": "page-2_photo2.png",
+   "frame_id": 2,
+   "timestamp_s": null,
+   "width": 670,
+   "height": 746,
+   "detections": [
+    {
+     "class_id": 19,
+     "class_name": "ROADS",
+     "confidence": 0.1164,
+     "bbox_xyxy": [
+      4.0,
+      5.9,
+      670.0,
+      743.3
+     ],
+     "bbox_xywhn": [
+      0.50298,
+      0.5021,
+      0.99405,
+      0.98845
+     ]
+    }
+   ],
+   "speed_ms": {
+    "preprocess": 0.61,
+    "inference": 52.86,
+    "postprocess": 0.3,
+    "wall": 54.0
+   },
+   "empty": false
+  },
+  {
+   "source": "page-2_photo3.png",
+   "frame_id": 3,
+   "timestamp_s": null,
+   "width": 670,
+   "height": 747,
+   "detections": [],
+   "speed_ms": {
+    "preprocess": 0.59,
+    "inference": 52.17,
+    "postprocess": 0.16,
+    "wall": 53.25
+   },
+   "empty": true
+  },
+  {
+   "source": "page-2_photo4.png",
+   "frame_id": 4,
+   "timestamp_s": null,
+   "width": 670,
+   "height": 745,
+   "detections": [
+    {
+     "class_id": 19,
+     "class_name": "ROADS",
+     "confidence": 0.1037,
+     "bbox_xyxy": [
+      2.4,
+      17.0,
+      670.0,
+      745.0
+     ],
+     "bbox_xywhn": [
+      0.50176,
+      0.51144,
+      0.99649,
+      0.97713
+     ]
+    }
+   ],
+   "speed_ms": {
+    "preprocess": 0.62,
+    "inference": 52.39,
+    "postprocess": 0.28,
+    "wall": 53.7
+   },
+   "empty": false
+  },
+  {
+   "source": "page-3_photo1.png",
+   "frame_id": 5,
+   "timestamp_s": null,
+   "width": 643,
+   "height": 864,
+   "detections": [
+    {
+     "class_id": 0,
+     "class_name": "A-BLOCK",
+     "confidence": 0.2088,
+     "bbox_xyxy": [
+      0.0,
+      14.4,
+      639.6,
+      852.0
+     ],
+     "bbox_xywhn": [
+      0.49739,
+      0.50136,
+      0.99479,
+      0.96942
+     ]
+    }
+   ],
+   "speed_ms": {
+    "preprocess": 0.53,
+    "inference": 44.64,
+    "postprocess": 0.3,
+    "wall": 45.78
+   },
+   "empty": false
+  },
+  {
+   "source": "page-3_photo2.png",
+   "frame_id": 6,
+   "timestamp_s": null,
+   "width": 643,
+   "height": 524,
+   "detections": [],
+   "speed_ms": {
+    "preprocess": 0.6,
+    "inference": 51.07,
+    "postprocess": 0.15,
+    "wall": 52.18
+   },
+   "empty": true
+  },
+  {
+   "source": "page-3_photo3.png",
+   "frame_id": 7,
+   "timestamp_s": null,
+   "width": 643,
+   "height": 254,
+   "detections": [
+    {
+     "class_id": 0,
+     "class_name": "A-BLOCK",
+     "confidence": 0.1988,
+     "bbox_xyxy": [
+      0.0,
+      0.0,
+      642.0,
+      254.0
+     ],
+     "bbox_xywhn": [
+      0.49923,
+      0.5,
+      0.99846,
+      1.0
+     ]
+    }
+   ],
+   "speed_ms": {
+    "preprocess": 0.34,
+    "inference": 29.72,
+    "postprocess": 0.24,
+    "wall": 30.59
+   },
+   "empty": false
+  },
+  {
+   "source": "page-4_photo1.png",
+   "frame_id": 8,
+   "timestamp_s": null,
+   "width": 1246,
+   "height": 699,
+   "detections": [],
+   "speed_ms": {
+    "preprocess": 0.48,
+    "inference": 38.65,
+    "postprocess": 0.16,
+    "wall": 39.52
+   },
+   "empty": true
+  },
+  {
+   "source": "page-4_photo2.png",
+   "frame_id": 9,
+   "timestamp_s": null,
+   "width": 1247,
+   "height": 648,
+   "detections": [],
+   "speed_ms": {
+    "preprocess": 0.55,
+    "inference": 36.87,
+    "postprocess": 0.14,
+    "wall": 37.88
+   },
+   "empty": true
+  },
+  {
+   "source": "page-5_photo1.png",
+   "frame_id": 10,
+   "timestamp_s": null,
+   "width": 633,
+   "height": 962,
+   "detections": [
+    {
+     "class_id": 16,
+     "class_name": "OBSTACLE-VEHICLE",
+     "confidence": 0.6533,
+     "bbox_xyxy": [
+      333.9,
+      308.2,
+      416.0,
+      389.8
+     ],
+     "bbox_xywhn": [
+      0.59229,
+      0.36277,
+      0.12972,
+      0.08481
+     ]
+    }
+   ],
+   "speed_ms": {
+    "preprocess": 0.53,
+    "inference": 42.46,
+    "postprocess": 0.3,
+    "wall": 43.54
+   },
+   "empty": false
+  },
+  {
+   "source": "page-6_photo1.png",
+   "frame_id": 11,
+   "timestamp_s": null,
+   "width": 1246,
+   "height": 658,
+   "detections": [
+    {
+     "class_id": 8,
+     "class_name": "D-BLOCK",
+     "confidence": 0.4009,
+     "bbox_xyxy": [
+      0.6,
+      0.0,
+      1246.0,
+      658.0
+     ],
+     "bbox_xywhn": [
+      0.50023,
+      0.5,
+      0.99954,
+      1.0
+     ]
+    }
+   ],
+   "speed_ms": {
+    "preprocess": 0.48,
+    "inference": 36.94,
+    "postprocess": 0.27,
+    "wall": 37.93
+   },
+   "empty": false
+  },
+  {
+   "source": "page-7_photo1.png",
+   "frame_id": 12,
+   "timestamp_s": null,
+   "width": 1297,
+   "height": 864,
+   "detections": [
+    {
+     "class_id": 11,
+     "class_name": "DIVIDER-3",
+     "confidence": 0.0556,
+     "bbox_xyxy": [
+      219.0,
+      626.2,
+      1296.3,
+      864.0
+     ],
+     "bbox_xywhn": [
+      0.58413,
+      0.8624,
+      0.8306,
+      0.2752
+     ]
+    }
+   ],
+   "speed_ms": {
+    "preprocess": 0.53,
+    "inference": 41.89,
+    "postprocess": 0.23,
+    "wall": 42.89
+   },
+   "empty": false
+  },
+  {
+   "source": "page-7_photo2.png",
+   "frame_id": 13,
+   "timestamp_s": null,
+   "width": 656,
+   "height": 799,
+   "detections": [],
+   "speed_ms": {
+    "preprocess": 0.57,
+    "inference": 50.11,
+    "postprocess": 0.15,
+    "wall": 51.1
+   },
+   "empty": true
+  },
+  {
+   "source": "page-7_photo3.png",
+   "frame_id": 14,
+   "timestamp_s": null,
+   "width": 657,
+   "height": 800,
+   "detections": [],
+   "speed_ms": {
+    "preprocess": 0.75,
+    "inference": 50.38,
+    "postprocess": 0.15,
+    "wall": 51.63
+   },
+   "empty": true
+  },
+  {
+   "source": "page-8_photo1.png",
+   "frame_id": 15,
+   "timestamp_s": null,
+   "width": 1260,
+   "height": 680,
+   "detections": [
+    {
+     "class_id": 11,
+     "class_name": "DIVIDER-3",
+     "confidence": 0.1279,
+     "bbox_xyxy": [
+      7.6,
+      641.6,
+      1258.4,
+      680.0
+     ],
+     "bbox_xywhn": [
+      0.50238,
+      0.97176,
+      0.99272,
+      0.05647
+     ]
+    },
+    {
+     "class_id": 15,
+     "class_name": "OBSTACLE-PERSON",
+     "confidence": 0.0529,
+     "bbox_xyxy": [
+      1.1,
+      65.8,
+      1255.8,
+      680.0
+     ],
+     "bbox_xywhn": [
+      0.49875,
+      0.54839,
+      0.99581,
+      0.90322
+     ]
+    }
+   ],
+   "speed_ms": {
+    "preprocess": 0.45,
+    "inference": 36.91,
+    "postprocess": 0.27,
+    "wall": 37.89
+   },
+   "empty": false
+  },
+  {
+   "source": "page-8_photo2.png",
+   "frame_id": 16,
+   "timestamp_s": null,
+   "width": 1260,
+   "height": 834,
+   "detections": [],
+   "speed_ms": {
+    "preprocess": 0.53,
+    "inference": 41.55,
+    "postprocess": 0.15,
+    "wall": 42.45
+   },
+   "empty": true
+  },
+  {
+   "source": "page-9_photo1.png",
+   "frame_id": 17,
+   "timestamp_s": null,
+   "width": 1261,
+   "height": 786,
+   "detections": [],
+   "speed_ms": {
+    "preprocess": 0.51,
+    "inference": 39.68,
+    "postprocess": 0.21,
+    "wall": 40.6
+   },
+   "empty": true
+  },
+  {
+   "source": "page-9_photo2.png",
+   "frame_id": 18,
+   "timestamp_s": null,
+   "width": 1260,
+   "height": 796,
+   "detections": [
+    {
+     "class_id": 19,
+     "class_name": "ROADS",
+     "confidence": 0.0955,
+     "bbox_xyxy": [
+      0.3,
+      0.0,
+      1252.9,
+      791.1
+     ],
+     "bbox_xywhn": [
+      0.49733,
+      0.49694,
+      0.99413,
+      0.99388
+     ]
+    }
+   ],
+   "speed_ms": {
+    "preprocess": 0.49,
+    "inference": 40.1,
+    "postprocess": 0.28,
+    "wall": 41.13
+   },
+   "empty": false
+  }
+ ]
+}

@@ -45,7 +45,7 @@ No original photo, raw video frame, label file or dataset split exists in this f
 * Pages rendered at 213 dpi (the scan's native resolution), photos cropped with `perception_validation.extract_pdf_photos`. Crop boxes: [`leakage/pdf_photo_crops.json`](leakage/pdf_photo_crops.json).
 * **19 photographs, 17 unique.** Page 7 #1 repeats page 1 #1, and page 9 #2 repeats page 2 #2 (pHash distance 2 and 4). A blank placeholder frame on page 5 was skipped.
 * Capture information burned into the photos: GPS Map Camera, 30 Aug 2023 and 30 Sep 2023; NoteCam, 28 Feb 2024. Locations include the canteen near A-BLOCK, near C-BLOCK, the Engineering Labs, D-Building, the main building and lawns.
-* Nature: genuine VJIT photographs that were **not** produced or annotated by the model. They are **reproductions**, though: printed, scanned, almost grayscale (mean HSV saturation 4–10 of 255), with GPS/time text boxes and map thumbnails burned in, and some crops include a caption line or part of the signature stamp. Camera, lens and mounting height are unknown.
+* Nature: genuine VJIT photographs that were **not** produced or annotated by the model. They are **reproductions**, though: printed, scanned, almost grayscale (mean HSV saturation 15–20 of 255 per crop), with GPS/time text boxes and map thumbnails burned in, and some crops include a caption line or part of the signature stamp. Camera, lens and mounting height are unknown.
 * Content: buildings, roads, footpaths, lawns, trees, security staff, a gardener, a van, barricades, no-parking signs and posters.
 
 ## Other material

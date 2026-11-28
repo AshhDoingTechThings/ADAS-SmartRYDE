@@ -1,0 +1,188 @@
+{
+ "source": "offline_real_world_validation",
+ "live": false,
+ "available": true,
+ "reason": "",
+ "model_name": "campus_yolov8n_train4_best.pt",
+ "weights_sha256": "4f85d97fc11ee4e420c47d2acd69474254021bca55a1315e6527b0f715245358",
+ "task": "detect",
+ "num_classes": 21,
+ "class_names": [
+  "A-BLOCK",
+  "B-BLOCK",
+  "BARRIERS",
+  "BASKETBALL-COURT",
+  "C-BLOCK",
+  "C-BLOCK-PATH",
+  "CANTEEN",
+  "CC-ROAD",
+  "D-BLOCK",
+  "DIVIDER",
+  "DIVIDER-2",
+  "DIVIDER-3",
+  "E-BLOCK",
+  "FOOTPATH",
+  "N-BLOCK",
+  "OBSTACLE-PERSON",
+  "OBSTACLE-VEHICLE",
+  "POSTERS",
+  "ROAD-2",
+  "ROADS",
+  "S-BLOCK"
+ ],
+ "frames_processed": 19,
+ "last_inference_ms": 2.92,
+ "last_successful_inference": "page-9_photo2.png",
+ "confidence_threshold": 0.4,
+ "device": "mps",
+ "camera": "not a live camera: offline images (see DATA_INVENTORY.md)",
+ "frames": [
+  {
+   "source": "page-1_photo1.png",
+   "frame_id": 0,
+   "detections": [],
+   "inference_ms": 171.95
+  },
+  {
+   "source": "page-2_photo1.png",
+   "frame_id": 1,
+   "detections": [
+    {
+     "class_name": "ROADS",
+     "score": 0.4356,
+     "bbox_xyxy": [
+      8.3,
+      428.7,
+      668.3,
+      744.5
+     ]
+    }
+   ],
+   "inference_ms": 74.79
+  },
+  {
+   "source": "page-2_photo2.png",
+   "frame_id": 2,
+   "detections": [],
+   "inference_ms": 3.28
+  },
+  {
+   "source": "page-2_photo3.png",
+   "frame_id": 3,
+   "detections": [],
+   "inference_ms": 2.59
+  },
+  {
+   "source": "page-2_photo4.png",
+   "frame_id": 4,
+   "detections": [],
+   "inference_ms": 2.41
+  },
+  {
+   "source": "page-3_photo1.png",
+   "frame_id": 5,
+   "detections": [],
+   "inference_ms": 73.59
+  },
+  {
+   "source": "page-3_photo2.png",
+   "frame_id": 6,
+   "detections": [],
+   "inference_ms": 77.36
+  },
+  {
+   "source": "page-3_photo3.png",
+   "frame_id": 7,
+   "detections": [],
+   "inference_ms": 122.59
+  },
+  {
+   "source": "page-4_photo1.png",
+   "frame_id": 8,
+   "detections": [],
+   "inference_ms": 80.3
+  },
+  {
+   "source": "page-4_photo2.png",
+   "frame_id": 9,
+   "detections": [],
+   "inference_ms": 87.66
+  },
+  {
+   "source": "page-5_photo1.png",
+   "frame_id": 10,
+   "detections": [
+    {
+     "class_name": "OBSTACLE-VEHICLE",
+     "score": 0.6533,
+     "bbox_xyxy": [
+      333.9,
+      308.2,
+      416.0,
+      389.8
+     ]
+    }
+   ],
+   "inference_ms": 85.44
+  },
+  {
+   "source": "page-6_photo1.png",
+   "frame_id": 11,
+   "detections": [
+    {
+     "class_name": "D-BLOCK",
+     "score": 0.4009,
+     "bbox_xyxy": [
+      0.6,
+      0.0,
+      1246.0,
+      658.0
+     ]
+    }
+   ],
+   "inference_ms": 11.58
+  },
+  {
+   "source": "page-7_photo1.png",
+   "frame_id": 12,
+   "detections": [],
+   "inference_ms": 72.24
+  },
+  {
+   "source": "page-7_photo2.png",
+   "frame_id": 13,
+   "detections": [],
+   "inference_ms": 78.23
+  },
+  {
+   "source": "page-7_photo3.png",
+   "frame_id": 14,
+   "detections": [],
+   "inference_ms": 3.36
+  },
+  {
+   "source": "page-8_photo1.png",
+   "frame_id": 15,
+   "detections": [],
+   "inference_ms": 12.11
+  },
+  {
+   "source": "page-8_photo2.png",
+   "frame_id": 16,
+   "detections": [],
+   "inference_ms": 12.75
+  },
+  {
+   "source": "page-9_photo1.png",
+   "frame_id": 17,
+   "detections": [],
+   "inference_ms": 79.58
+  },
+  {
+   "source": "page-9_photo2.png",
+   "frame_id": 18,
+   "detections": [],
+   "inference_ms": 2.92
+  }
+ ]
+}
