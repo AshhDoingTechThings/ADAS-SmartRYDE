@@ -28,7 +28,7 @@ mamba install -y -n adas_sim -c conda-forge -c robostack-jazzy ultralytics torch
 ```
 Do not run two `mamba install` commands at once: the second re-links shared libraries under the first. The tested versions are listed in [`PROJECT_AUDIT.md`](PROJECT_AUDIT.md).
 
-### Ubuntu 24.04 (reference platform for ROS 2 Jazzy) — equivalent, not tested here
+### Ubuntu 24.04 (reference platform for ROS 2 Jazzy) — build and tests verified in CI; Gazebo scenarios not yet run on Ubuntu
 ```bash
 sudo apt install ros-jazzy-desktop ros-jazzy-ros-gz ros-jazzy-navigation2 ros-jazzy-nav2-bringup \
   ros-jazzy-robot-localization ros-jazzy-slam-toolbox ros-jazzy-xacro ros-jazzy-ackermann-msgs \

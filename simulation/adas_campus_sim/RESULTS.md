@@ -17,7 +17,7 @@ World: **PROVISIONAL — NOT AN ACCURATE VJIT MAP.** Vehicle: **PROVISIONAL** di
 | ↳ `python scripts/inspect_yolo_checkpoint.py …train4_best.pt` | loads, task `detect`, 21 classes, names match Roboflow v3 `data.yaml`, dry inference OK |
 | `scripts/run_all_scenarios.sh` (final configuration) | **12 / 12 scenarios PASS** — see §2 |
 
-CI (GitHub Actions, Ubuntu 24.04 / ROS 2 Jazzy) runs the build, tests and offline validators. The Gazebo scenario suite runs locally only (see the root README).
+CI (GitHub Actions, Ubuntu 24.04 / ROS 2 Jazzy, container `ros:jazzy-ros-base-noble`): **passing** — rosdep install, colcon build, colcon test, guard tests, map validation, reproducible world + `gz sdf -k`, and the YOLO checkpoint job. CI caught one portability bug (an untracked empty install directory), fixed with a regression test. The Gazebo scenario suite runs locally only (see the root README).
 
 ## 2. Scenario results (final run, Gazebo ground truth)
 
