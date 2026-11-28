@@ -1,7 +1,9 @@
 """Scenario Lab: allowlist, argv construction, conflicts, one-at-a-time runs, process cleanup, reports."""
 from __future__ import annotations
 
+import contextlib
 import os
+import subprocess
 import sys
 import textwrap
 import time
@@ -11,7 +13,7 @@ import pytest
 import yaml
 from conftest import WORKSPACE, ctx_of
 
-from adas_dashboard.services.process_runner import ManagedProcess
+from adas_dashboard.services.process_runner import ManagedProcess, parse_proc_stat
 from adas_dashboard.services.scenario_service import ScenarioService, UnknownScenario
 
 ALL = set(yaml.safe_load((WORKSPACE / "config" / "scenarios.yaml").read_text())["scenarios"])
@@ -33,14 +35,19 @@ def _fake_ros2(tmp_path: Path, child_pid_file: Path) -> Path:
 
 
 def _alive(pid: int) -> bool:
+    """True if ``pid`` exists and is not a zombie (killed orphans may stay zombies in containers)."""
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
         return False
-    try:                                   # a reaped-but-not-yet-gone zombie counts as dead
-        return os.waitpid(pid, os.WNOHANG) == (0, 0)
-    except ChildProcessError:
-        return True
+    with contextlib.suppress(ChildProcessError):
+        if os.waitpid(pid, os.WNOHANG) != (0, 0):
+            return False                   # our own child, just reaped
+    stat = Path(f"/proc/{pid}/stat")
+    if stat.exists():
+        return parse_proc_stat(stat.read_text())[0] not in ("Z", "X")
+    out = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+    return bool(out) and not out.startswith("Z")
 
 
 def test_catalog_is_the_scenarios_yaml_allowlist(client):
@@ -173,3 +180,23 @@ def test_results_list_and_fetch(client):
                                   "/api/scenarios/results/latest/does_not_exist"])
 def test_report_lookup_cannot_escape(client, path):
     assert client.get(path).status_code in (404, 422)
+
+
+def test_parse_proc_stat_handles_odd_command_names():
+    assert parse_proc_stat("4242 (python3) S 1 4242 4242 0 -1") == ("S", 4242)
+    assert parse_proc_stat("77 (gz sim (server)) Z 1 70 70 0 -1") == ("Z", 70)
+
+
+def test_zombie_members_do_not_count_as_alive(monkeypatch, tmp_path):
+    from adas_dashboard.services import process_runner as pr
+    proc_dir = tmp_path / "proc"
+    stats = {"10": "10 (sleep) Z 1 10 10", "11": "11 (ros2 launch) S 1 10 10", "12": "12 (bash) S 1 99 99"}
+    for pid, line in stats.items():
+        (proc_dir / pid).mkdir(parents=True)
+        (proc_dir / pid / "stat").write_text(line)
+    (proc_dir / "self").mkdir()
+    monkeypatch.setattr(pr, "PROC", proc_dir)
+    assert pr.live_group_members(10) == 1          # the zombie is ignored
+    (proc_dir / "11" / "stat").write_text("11 (ros2 launch) Z 1 10 10")
+    assert pr.live_group_members(10) == 0
+    assert pr.live_group_members(99) == 1

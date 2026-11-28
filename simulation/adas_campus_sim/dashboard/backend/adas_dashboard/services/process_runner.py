@@ -5,6 +5,11 @@ so ``ros2 launch`` and everything it spawns (gz sim, Nav2, nodes) share one
 process-group id. Stopping signals only that group (SIGINT -> SIGTERM ->
 SIGKILL) - never a name pattern - so unrelated user processes are untouched.
 The argv is always a list; no shell is involved.
+
+A group counts as alive only while it has at least one non-zombie member. Killed
+processes whose parent is gone are reaped by PID 1; in containers whose PID 1 does
+not reap (e.g. a CI job container running ``tail -f``) they stay zombies, still
+listed in the group but already dead.
 """
 from __future__ import annotations
 
@@ -18,6 +23,35 @@ from pathlib import Path
 from typing import IO
 
 log = logging.getLogger("adas_dashboard.process")
+
+PROC = Path("/proc")
+
+
+def parse_proc_stat(text: str) -> tuple[str, int]:
+    """(state, process-group id) from a Linux /proc/<pid>/stat line. The command name is
+    parenthesised and may itself contain spaces or ')', so split after the LAST ')'."""
+    fields = text.rsplit(")", 1)[1].split()
+    return fields[0], int(fields[2])
+
+
+def live_group_members(pgid: int) -> int:
+    """Number of members of process group ``pgid`` that are not zombies."""
+    if PROC.is_dir():
+        count = 0
+        for entry in PROC.iterdir():
+            if not entry.name.isdigit():
+                continue
+            try:
+                state, pgrp = parse_proc_stat((entry / "stat").read_text())
+            except (OSError, ValueError, IndexError):
+                continue                       # process exited while scanning
+            if pgrp == pgid and state not in ("Z", "X"):
+                count += 1
+        return count
+    # macOS / BSD: no /proc - ask ps for every process's group and state.
+    out = subprocess.run(["/bin/ps", "-A", "-o", "pgid=,stat="], capture_output=True, text=True, check=False).stdout
+    return sum(1 for line in out.splitlines()
+               if len(parts := line.split()) == 2 and parts[0] == str(pgid) and not parts[1].startswith("Z"))
 
 
 class ManagedProcess:
@@ -67,7 +101,7 @@ class ManagedProcess:
             return False
         except PermissionError:
             return True
-        return True
+        return live_group_members(self.pgid) > 0
 
     def _signal_group(self, sig: signal.Signals) -> None:
         if self.pgid is not None and self.group_alive():
