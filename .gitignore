@@ -1,0 +1,37 @@
+# ---- ROS 2 / colcon generated artefacts (any depth) ----
+build/
+install/
+log/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- Virtual environments and local environment files ----
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# ---- OS / IDE transient files ----
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# ---- Temporary logs and scratch output ----
+# Raw run logs are machine-specific (absolute paths, PIDs); JSON reports in
+# test_results/scenarios/, the archive and summaries ARE committed.
+simulation/adas_campus_sim/test_results/logs/
+*.log
+scratch/
+tmp/
+
+# ---- Generated intermediate files ----
+simulation/adas_campus_sim/models/adas_golf_cart/*.urdf
