@@ -1,0 +1,8 @@
+# PROVISIONAL - NOT AN ACCURATE VJIT MAP | generated from provisional_campus_layout.geojson sha256=dd83360fb1bcb570 | graded keep-out mask (white road, grey 0.6 m buffer, black keep-out)
+image: keepout_mask.pgm
+mode: scale
+resolution: 0.2
+origin: [-19.200, -45.200, 0.0]
+negate: 0
+occupied_thresh: 0.95
+free_thresh: 0.05

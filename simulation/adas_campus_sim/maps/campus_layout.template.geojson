@@ -1,0 +1,25 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "title": "VJIT campus layout - TEMPLATE (fill with SURVEYED data)",
+    "instructions": "Copy to maps/vjit_campus_layout.geojson. Replace every null geometry with real WGS84 lon/lat coordinates traced from a georeferenced drone orthophoto, site plan or survey (see MAP_DATA_REQUIRED.md). Set datum to a surveyed control point near the campus centre. Set verified=true only for features whose geometry comes from a surveyed/georeferenced source. Then run: python scripts/generate_campus.py --layout maps/vjit_campus_layout.geojson --world-file worlds/vjit_campus.sdf --map-dir maps/vjit_map --world-name vjit_campus",
+    "coordinate_frame": "WGS84",
+    "datum": {"lat": null, "lon": null, "height": null, "source": "SURVEYED CONTROL POINT REQUIRED"},
+    "source": "",
+    "source_crs": "",
+    "source_resolution_m": null,
+    "verified": false
+  },
+  "features": [
+    {"type": "Feature", "geometry": null, "properties": {"kind": "road", "name": "EXAMPLE-ROAD (centreline, LineString)", "width": null, "surface": "asphalt|concrete|paver", "verified": false, "source": ""}},
+    {"type": "Feature", "geometry": null, "properties": {"kind": "drivable_area", "name": "EXAMPLE-PARKING (Polygon)", "verified": false, "source": ""}},
+    {"type": "Feature", "geometry": null, "properties": {"kind": "footpath", "name": "EXAMPLE-FOOTPATH (LineString + width, or Polygon)", "width": null, "verified": false, "source": ""}},
+    {"type": "Feature", "geometry": null, "properties": {"kind": "building", "name": "A-BLOCK (footprint Polygon)", "height": null, "verified": false, "source": ""}},
+    {"type": "Feature", "geometry": null, "properties": {"kind": "building", "name": "C-BLOCK (footprint Polygon)", "height": null, "verified": false, "source": ""}},
+    {"type": "Feature", "geometry": null, "properties": {"kind": "wall", "name": "EXAMPLE-COMPOUND-WALL or hedge (LineString)", "style": "wall|hedge", "width": null, "height": null, "verified": false, "source": ""}},
+    {"type": "Feature", "geometry": null, "properties": {"kind": "pole", "name": "EXAMPLE-LAMP-POST (Point)", "radius": null, "height": null, "verified": false, "source": ""}},
+    {"type": "Feature", "geometry": null, "properties": {"kind": "tree", "name": "EXAMPLE-TREE (Point)", "radius": null, "canopy_radius": null, "verified": false, "source": ""}},
+    {"type": "Feature", "geometry": null, "properties": {"kind": "landmark_area", "name": "EXAMPLE-RESTRICTED-AREA / court (Polygon, not drivable)", "verified": false, "source": ""}},
+    {"type": "Feature", "geometry": null, "properties": {"kind": "speed_breaker", "name": "EXAMPLE-SPEED-BREAKER (LineString across road) - recorded for future use, not yet simulated", "height": null, "width": null, "verified": false, "source": ""}}
+  ]
+}

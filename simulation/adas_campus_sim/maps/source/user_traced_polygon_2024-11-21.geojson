@@ -1,0 +1,100 @@
+{
+ "type": "FeatureCollection",
+ "properties": {
+  "title": "Imported from user_traced_polygon_2024-11-21.kml (UNVERIFIED)",
+  "coordinate_frame": "WGS84",
+  "datum": {
+   "lat": 17.345577918279055,
+   "lon": 78.3239666393206,
+   "height": 0.0,
+   "kind": "ARBITRARY - centroid of imported vertices, NOT a surveyed control point"
+  },
+  "source_file": "user_traced_polygon_2024-11-21.kml",
+  "source_sha256": "cf1a564aca2d152aade4d4f88d30b8bd348176177a06124cb56d9104d4eb0fd2",
+  "verified": false
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Untitled polygon",
+    "kind": "unclassified",
+    "verified": false,
+    "source_file": "user_traced_polygon_2024-11-21.kml",
+    "note": "imported from KML; classify kind and add width/height before use"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       78.32412237507006,
+       17.34463684393656,
+       0.0
+      ],
+      [
+       78.3241674368831,
+       17.34675960887976,
+       0.0
+      ],
+      [
+       78.32349329186296,
+       17.34676801855361,
+       0.0
+      ],
+      [
+       78.32417643772601,
+       17.34675100210969,
+       0.0
+      ],
+      [
+       78.32412720043305,
+       17.34626632532404,
+       0.0
+      ],
+      [
+       78.32378002707932,
+       17.34629289381084,
+       0.0
+      ],
+      [
+       78.32381723315251,
+       17.34601774488958,
+       0.0
+      ],
+      [
+       78.3237832955958,
+       17.34565746962843,
+       0.0
+      ],
+      [
+       78.32384627290361,
+       17.34530495643175,
+       0.0
+      ],
+      [
+       78.32387977283493,
+       17.34469263987703,
+       0.0
+      ],
+      [
+       78.32411783151981,
+       17.3446667768895,
+       0.0
+      ],
+      [
+       78.32413276103655,
+       17.34406181336035,
+       0.0
+      ],
+      [
+       78.32412237507006,
+       17.34463684393656,
+       0.0
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

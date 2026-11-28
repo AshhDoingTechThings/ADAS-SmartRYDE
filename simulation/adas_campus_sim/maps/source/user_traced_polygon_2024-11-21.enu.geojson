@@ -1,0 +1,88 @@
+{
+ "type": "FeatureCollection",
+ "properties": {
+  "title": "Imported from user_traced_polygon_2024-11-21.kml (UNVERIFIED)",
+  "coordinate_frame": "LOCAL_ENU_METRES",
+  "datum": {
+   "lat": 17.345577918279055,
+   "lon": 78.3239666393206,
+   "height": 0.0,
+   "kind": "ARBITRARY - centroid of imported vertices, NOT a surveyed control point"
+  },
+  "source_file": "user_traced_polygon_2024-11-21.kml",
+  "source_sha256": "cf1a564aca2d152aade4d4f88d30b8bd348176177a06124cb56d9104d4eb0fd2",
+  "verified": false,
+  "units": "metres east/north of datum"
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Untitled polygon",
+    "kind": "unclassified",
+    "verified": false,
+    "source_file": "user_traced_polygon_2024-11-21.kml",
+    "note": "imported from KML; classify kind and add width/height before use"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       16.553,
+       -104.152
+      ],
+      [
+       21.342,
+       130.781
+      ],
+      [
+       -50.311,
+       131.712
+      ],
+      [
+       22.299,
+       129.829
+      ],
+      [
+       17.066,
+       76.188
+      ],
+      [
+       -19.835,
+       79.129
+      ],
+      [
+       -15.88,
+       48.677
+      ],
+      [
+       -19.487,
+       8.804
+      ],
+      [
+       -12.794,
+       -30.21
+      ],
+      [
+       -9.233,
+       -97.976
+      ],
+      [
+       16.07,
+       -100.839
+      ],
+      [
+       17.657,
+       -167.792
+      ],
+      [
+       16.553,
+       -104.152
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+# =============================================================================
+# Campus waypoints and routes - PROVISIONAL
+# =============================================================================
+# PLACEHOLDER — REPLACE WITH SURVEYED CAMPUS DATA.
+# Coordinates are in the simulation `map` frame (metres, x east, y north) of
+# maps/provisional_campus_layout.geojson. "A-BLOCK" and "C-BLOCK" refer to the
+# clearly labelled PLACEHOLDER buildings in that blockout, NOT to the real
+# VJIT buildings. yaw is in radians (0 = facing +x / east).
+# =============================================================================
+map_layout: maps/provisional_campus_layout.geojson
+provisional: true
+
+waypoints:
+  WEST_START:        {x: 2.0,  y: 0.0,  yaw: 0.0}
+  A_BLOCK_GATE:      {x: 18.0, y: 0.0,  yaw: 0.0}      # on MAIN-ROAD, north of A-BLOCK [PLACEHOLDER]
+  CLEAR_ROAD_GOAL:   {x: 38.0, y: 0.0,  yaw: 0.0}
+  MAIN_ROAD_EAST:    {x: 82.0, y: 0.0,  yaw: 0.0}
+  SPUR_MID:          {x: 40.0, y: 26.0, yaw: 1.5708}
+  NORTH_ROAD_MID:    {x: 60.0, y: 60.0, yaw: 0.0}
+  C_BLOCK_DROPOFF:   {x: 70.0, y: 69.0, yaw: 1.5708}   # end of C-BLOCK-PATH [PLACEHOLDER]
+
+routes:
+  # Spec route "A Block to C Block" on the PLACEHOLDER blockout.
+  a_block_to_c_block:
+    start: A_BLOCK_GATE
+    goal: C_BLOCK_DROPOFF
+  clear_road:
+    start: WEST_START
+    goal: CLEAR_ROAD_GOAL
+  tight_junction:
+    start: A_BLOCK_GATE
+    goal: SPUR_MID
+  long_main_road:
+    start: WEST_START
+    goal: MAIN_ROAD_EAST
