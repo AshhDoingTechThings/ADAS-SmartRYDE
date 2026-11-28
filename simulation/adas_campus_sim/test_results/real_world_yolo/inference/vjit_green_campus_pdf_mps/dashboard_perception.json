@@ -31,7 +31,7 @@
   "S-BLOCK"
  ],
  "frames_processed": 19,
- "last_inference_ms": 2.92,
+ "last_inference_ms": 3.02,
  "last_successful_inference": "page-9_photo2.png",
  "confidence_threshold": 0.4,
  "device": "mps",
@@ -41,7 +41,7 @@
    "source": "page-1_photo1.png",
    "frame_id": 0,
    "detections": [],
-   "inference_ms": 171.95
+   "inference_ms": 76.44
   },
   {
    "source": "page-2_photo1.png",
@@ -58,55 +58,55 @@
      ]
     }
    ],
-   "inference_ms": 74.79
+   "inference_ms": 74.7
   },
   {
    "source": "page-2_photo2.png",
    "frame_id": 2,
    "detections": [],
-   "inference_ms": 3.28
+   "inference_ms": 3.16
   },
   {
    "source": "page-2_photo3.png",
    "frame_id": 3,
    "detections": [],
-   "inference_ms": 2.59
+   "inference_ms": 2.55
   },
   {
    "source": "page-2_photo4.png",
    "frame_id": 4,
    "detections": [],
-   "inference_ms": 2.41
+   "inference_ms": 2.49
   },
   {
    "source": "page-3_photo1.png",
    "frame_id": 5,
    "detections": [],
-   "inference_ms": 73.59
+   "inference_ms": 72.85
   },
   {
    "source": "page-3_photo2.png",
    "frame_id": 6,
    "detections": [],
-   "inference_ms": 77.36
+   "inference_ms": 80.38
   },
   {
    "source": "page-3_photo3.png",
    "frame_id": 7,
    "detections": [],
-   "inference_ms": 122.59
+   "inference_ms": 76.72
   },
   {
    "source": "page-4_photo1.png",
    "frame_id": 8,
    "detections": [],
-   "inference_ms": 80.3
+   "inference_ms": 81.95
   },
   {
    "source": "page-4_photo2.png",
    "frame_id": 9,
    "detections": [],
-   "inference_ms": 87.66
+   "inference_ms": 76.03
   },
   {
    "source": "page-5_photo1.png",
@@ -123,7 +123,7 @@
      ]
     }
    ],
-   "inference_ms": 85.44
+   "inference_ms": 75.77
   },
   {
    "source": "page-6_photo1.png",
@@ -140,49 +140,49 @@
      ]
     }
    ],
-   "inference_ms": 11.58
+   "inference_ms": 12.48
   },
   {
    "source": "page-7_photo1.png",
    "frame_id": 12,
    "detections": [],
-   "inference_ms": 72.24
+   "inference_ms": 73.74
   },
   {
    "source": "page-7_photo2.png",
    "frame_id": 13,
    "detections": [],
-   "inference_ms": 78.23
+   "inference_ms": 77.91
   },
   {
    "source": "page-7_photo3.png",
    "frame_id": 14,
    "detections": [],
-   "inference_ms": 3.36
+   "inference_ms": 2.89
   },
   {
    "source": "page-8_photo1.png",
    "frame_id": 15,
    "detections": [],
-   "inference_ms": 12.11
+   "inference_ms": 11.92
   },
   {
    "source": "page-8_photo2.png",
    "frame_id": 16,
    "detections": [],
-   "inference_ms": 12.75
+   "inference_ms": 12.86
   },
   {
    "source": "page-9_photo1.png",
    "frame_id": 17,
    "detections": [],
-   "inference_ms": 79.58
+   "inference_ms": 79.18
   },
   {
    "source": "page-9_photo2.png",
    "frame_id": 18,
    "detections": [],
-   "inference_ms": 2.92
+   "inference_ms": 3.02
   }
  ]
 }

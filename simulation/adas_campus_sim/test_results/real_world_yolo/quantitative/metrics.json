@@ -1,0 +1,5 @@
+{
+ "status": "NOT AVAILABLE",
+ "reason": "no independent ground-truth label files were provided",
+ "note": "No metric is computed without independent, human-reviewed ground truth. Model predictions are never used as labels."
+}

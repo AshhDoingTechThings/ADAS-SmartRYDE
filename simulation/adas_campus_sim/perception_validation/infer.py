@@ -106,7 +106,7 @@ def run(weights: Path, images: Path | None, video: Path | None, out: Path, annot
     meta["summary"] = summarize(frames, SUMMARY_THRESHOLDS)
     (out / "frame_detections.json").write_text(frames_to_json(frames, meta))
     with (out / "performance.csv").open("w", newline="") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["source", "frame_id", "timestamp_s", "width", "height", "detections_ge_0.25", "empty_ge_0.25",
                     "preprocess_ms", "inference_ms", "postprocess_ms", "wall_ms"])
         for fr in frames:

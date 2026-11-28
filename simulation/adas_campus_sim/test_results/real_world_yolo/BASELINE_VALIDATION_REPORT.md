@@ -53,10 +53,12 @@ Summary of the review: **people visible in at least 5 scans, detected in none** 
 
 ## Latency (Apple M4, macOS; Ultralytics 8.4.220, PyTorch 2.14.1)
 
-| Device | Inference median | Inference p95 | End-to-end mean | Throughput |
-|---|---|---|---|---|
-| **CPU** | **42.5 ms** | 52.9 ms | 45.1 ms | **22.2 FPS** |
-| MPS (GPU) | 73.6 ms | 127.5 ms | 63.1 ms | 15.9 FPS |
+Two runs, 19 images each. Run 2 produced the committed `performance.csv` / `summary.json`; detections were identical in both runs.
+
+| Device | Inference median (run 1 / run 2) | Inference p95 | Throughput |
+|---|---|---|---|
+| **CPU** | **42.5 / 43.1 ms** | 52.9 / 58.8 ms | **22.2 / 21.4 FPS** |
+| MPS (GPU) | 73.6 / 73.7 ms | 127.5 / 80.5 ms | 15.9 / 18.8 FPS |
 
 On MPS, torchvision's NMS has no kernel, so it ran with `PYTORCH_ENABLE_MPS_FALLBACK=1`, partly on the CPU, which makes it slower than the CPU-only run for this tiny model. These figures are for 19 still images and say nothing about the planned Jetson Orin Nano.
 
