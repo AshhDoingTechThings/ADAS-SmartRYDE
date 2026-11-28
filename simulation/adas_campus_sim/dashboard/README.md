@@ -43,6 +43,7 @@ To run the simulator yourself instead of using `--with-sim`, start it in another
 | **Safety Center** | Supervisor state, reasons, stop-zone distance, AMCL σ, sensor ages, ultrasonics; Arm / Disarm / Reset / E-STOP (each confirmed); supervisor state reference |
 | **Scenario Lab** | Run one allow-listed scenario at a time, with a live log, a safe stop, every recorded report (PASS/FAIL checks, metrics, trajectory map, log), side-by-side comparison and "Open in replay" |
 | **Sensor Diagnostics** | Health of every subscribed topic (status, rate, age, source stamp), LiDAR polar view, ultrasonic, IMU/GNSS (placeholder datum), `/diagnostics`, speed/steering/obstacle charts |
+| **Campus Reference** | The 14 real VJIT campus photos and video frames from the 2024 project (12 Nov 2024) with the train4 model's boxes drawn at the time, plus train4's metrics, precision–recall curve and confusion matrix. Labelled as historical real-world reference: not live data, not simulation, labels are predictions, and there is no GPS or scale, so it does not change the provisional map |
 | **System / About** | Architecture, limitations and the live interface map from `/api/capabilities` |
 
 Screenshots of every view: [`../screenshots/dashboard/`](../screenshots/dashboard/).
@@ -154,8 +155,8 @@ Telemetry rates, image limits, stale thresholds and the goal clearance radius li
 
 ```bash
 source scripts/env.sh
-(cd dashboard/backend && ruff check . && mypy adas_dashboard && python -m pytest)   # 153 tests (5 need rclpy)
-(cd dashboard/frontend && npm run typecheck && npm run lint && npm test && npm run build)  # 38 tests
+(cd dashboard/backend && ruff check . && mypy adas_dashboard && python -m pytest)   # 155 tests (5 need rclpy)
+(cd dashboard/frontend && npm run typecheck && npm run lint && npm test && npm run build)  # 41 tests
 # with the dashboard running (production build):
 (cd dashboard/frontend && npm run test:e2e)            # Playwright smoke tests, local Google Chrome
 # live integration against a running simulator (arms the simulated cart, sends a goal, E-stops):
@@ -166,7 +167,7 @@ python3 dashboard/backend/integration/live_integration.py --phase disconnected
 
 **Backend tests (pytest):** API health and capabilities; ROS-disconnected mode; WebSocket greeting, ping, validation, origin check, capacity and cleanup; bounded queues; telemetry serialization; missing/stale stream behaviour; message converters; goal validation against the real keep-out mask; safety service errors and refusals; scenario allowlist and argv; one-run-at-a-time; process-group cleanup including grandchildren; static guards (no publishers, no actuator messages, no hardware libraries, no shell); TypeScript contract. The rclpy tests start the real gateway on a private `ROS_DOMAIN_ID` (87), so they never touch a running simulator.
 
-**Frontend tests (Vitest + React Testing Library):** app shell and notice; live connection status; disconnected state and reconnection; malformed messages; replay mode labelling and disabled controls; stale-stream warnings; goal input validation and the confirm-before-send flow; E-stop confirmation, cancel and failure reporting; missing and stale camera; empty, populated and unavailable YOLO results; backoff; message guards; store behaviour.
+**Frontend tests (Vitest + React Testing Library):** app shell and notice; live connection status; disconnected state and reconnection; malformed messages; replay mode labelling and disabled controls; stale-stream warnings; goal input validation and the confirm-before-send flow; E-stop confirmation, cancel and failure reporting; missing and stale camera; empty, populated and unavailable YOLO results; backoff; message guards; store behaviour; the Campus Reference notice, gallery, lightbox and that every listed image file exists.
 
 **Live integration (2026-11-28, headless Gazebo, macOS):** 10/10 checks passed, recorded in [`../test_results/dashboard/live_integration.json`](../test_results/dashboard/live_integration.json): ROS connection; live telemetry (62 snapshots in 6 s, odometry ~30 Hz); the served map identical to the files `map_server` loads; LiDAR updates in the `map` frame; camera availability; a truthful empty YOLO result; arming reflected from the supervisor; a Nav2 goal accepted with decreasing `distance_remaining`; E-stop latched and re-arm refused; an explicit `no_peers` / Gazebo-offline state after the simulator was stopped. A Scenario Lab `clear_road` run started from the dashboard **passed 13/13 checks**, and stopping a `lidar_loss` run mid-way removed all 24 processes of its group.
 

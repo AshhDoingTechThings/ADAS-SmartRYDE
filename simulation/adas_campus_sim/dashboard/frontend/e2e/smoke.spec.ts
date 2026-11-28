@@ -8,6 +8,7 @@ const VIEWS: [string, string][] = [
   ["Safety Center", "safety"],
   ["Scenario Lab", "scenarios"],
   ["Sensor Diagnostics", "sensors"],
+  ["Campus Reference", "campus"],
   ["System / About", "about"],
 ];
 

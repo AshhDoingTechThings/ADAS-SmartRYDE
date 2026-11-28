@@ -4,6 +4,7 @@ import { AppShell } from "../components/layout/AppShell";
 import { useHashRoute } from "../hooks/useHashRoute";
 import { useLiveConnection } from "../hooks/useLiveConnection";
 import { AboutPage } from "../pages/AboutPage";
+import { CampusReferencePage } from "../pages/CampusReferencePage";
 import { MissionControlPage } from "../pages/MissionControlPage";
 import { NavigationPage } from "../pages/NavigationPage";
 import { PerceptionPage } from "../pages/PerceptionPage";
@@ -31,6 +32,7 @@ export function App({ socketFactory }: { socketFactory?: (url: string) => WebSoc
       {route === "safety" && <SafetyCenterPage />}
       {route === "scenarios" && <ScenarioLabPage onNavigate={navigate} />}
       {route === "sensors" && <SensorDiagnosticsPage />}
+      {route === "campus" && <CampusReferencePage />}
       {route === "about" && <AboutPage />}
     </AppShell>
   );

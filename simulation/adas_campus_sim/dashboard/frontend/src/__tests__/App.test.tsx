@@ -21,7 +21,7 @@ describe("Mission Control app", () => {
     render(<App socketFactory={socketFactory} />);
     expect(screen.getByTestId("simulation-notice")).toHaveTextContent("SIMULATION ONLY — REAL HARDWARE OUTPUTS DISABLED");
     const nav = screen.getByRole("navigation", { name: "main navigation" });
-    for (const label of ["Mission Control", "Digital Twin", "Perception", "Navigation", "Safety Center", "Scenario Lab", "Sensor Diagnostics", "System / About"]) {
+    for (const label of ["Mission Control", "Digital Twin", "Perception", "Navigation", "Safety Center", "Scenario Lab", "Sensor Diagnostics", "Campus Reference", "System / About"]) {
       expect(within(nav).getByRole("button", { name: label })).toBeInTheDocument();
     }
     expect(screen.getByTestId("estop-button")).toBeEnabled();

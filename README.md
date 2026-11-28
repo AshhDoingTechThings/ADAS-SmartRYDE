@@ -105,7 +105,7 @@ scripts/run_all_scenarios.sh        # all 12 scenarios -> test_results/SCENARIO_
 
 ![ADAS-SmartRYDE Mission Control: live campus map with Nav2 plan and LiDAR, camera, YOLO and safety panels](simulation/adas_campus_sim/screenshots/dashboard/01_mission_control.png)
 
-A browser operator interface for the running simulation: campus map with the live cart pose, Nav2 plan and LiDAR returns; a Three.js digital twin; camera and YOLO results; vehicle, IMU, GNSS, ultrasonic and stream-health diagnostics; Nav2 goal selection; safety supervisor controls with a confirmed E-stop; a Scenario Lab that runs and inspects the existing scenarios; and a clearly labelled replay mode for recorded reports. **It is simulation only:** it has no ROS publishers and its only write paths are the supervisor's Trigger services and `NavigateToPose`.
+A browser operator interface for the running simulation: campus map with the live cart pose, Nav2 plan and LiDAR returns; a Three.js digital twin; camera and YOLO results; vehicle, IMU, GNSS, ultrasonic and stream-health diagnostics; Nav2 goal selection; safety supervisor controls with a confirmed E-stop; a Scenario Lab that runs and inspects the existing scenarios; a clearly labelled replay mode for recorded reports; and a Campus Reference page with the real 2024 VJIT campus photos and the YOLO model's training metrics. **It is simulation only:** it has no ROS publishers and its only write paths are the supervisor's Trigger services and `NavigateToPose`.
 
 ```bash
 cd ~/ADAS-SmartRYDE/simulation/adas_campus_sim
@@ -130,7 +130,7 @@ Latest local validation (macOS, 2026-11-28, final configuration):
 | Workspace guard + hygiene tests | 9 passed |
 | Map validation (18 checks) / SDF validation | pass / valid |
 | YOLO checkpoint (21 classes, names match dataset YAML, dry inference) | pass |
-| Mission Control backend / frontend unit tests | 153 pytest (incl. 5 rclpy) / 38 Vitest, plus 3 Playwright smoke tests |
+| Mission Control backend / frontend unit tests | 155 pytest (incl. 5 rclpy) / 41 Vitest, plus 3 Playwright smoke tests |
 | Mission Control live integration (headless Gazebo) | 10 / 10 checks ([`test_results/dashboard/live_integration.json`](simulation/adas_campus_sim/test_results/dashboard/live_integration.json)) |
 | Gazebo scenario suite | **12 / 12 pass** (clear road, pedestrian crossing, standing pedestrian, parked vehicle, barrier, tight junction, LiDAR/camera/odometry loss, localization loss, E-stop, full A→C route) |
 

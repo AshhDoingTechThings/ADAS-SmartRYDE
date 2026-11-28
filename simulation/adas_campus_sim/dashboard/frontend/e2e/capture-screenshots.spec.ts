@@ -19,6 +19,7 @@ const LIVE: [string, string, number][] = [
   ["safety", "05_safety_center", 2500],
   ["sensors", "07_sensor_diagnostics", 4000],
   ["about", "08_system_about", 2500],
+  ["campus", "10_campus_reference", 2500],
 ];
 
 test("capture live views", async ({ page }) => {
