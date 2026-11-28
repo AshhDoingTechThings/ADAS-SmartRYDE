@@ -1,0 +1,112 @@
+# =============================================================================
+# ADAS-SmartRYDE Mission Control - authoritative ROS 2 interface map
+# =============================================================================
+# The dashboard backend (dashboard/backend/adas_dashboard) subscribes, calls and
+# reads ONLY what is listed here. Every name was taken from the existing source
+# (campus_sim.launch.py, supervisor_node.py, yolo_detector_node.py,
+# scenario_runner_node.py, ...) and verified against the running graph
+# (`ros2 topic|service|action list -t`, 2026-11-28, headless campus_sim launch).
+#
+# The dashboard is READ-ONLY towards the vehicle: it never publishes velocity,
+# Ackermann, throttle, brake, steering or joint commands. The only write paths
+# are the safety supervisor's Trigger services and Nav2's NavigateToPose action
+# listed below. tests/test_no_actuator_interfaces.py enforces this.
+# =============================================================================
+version: 1
+
+frames:
+  map: map                 # AMCL map frame == GeoJSON LOCAL_ENU_METRES frame
+  odom: odom
+  base: base_footprint     # ground point under the rear-axle centre
+  laser: laser_frame
+
+# Nodes whose presence in the ROS graph means "the simulator is running".
+peers:
+  required_nodes: [safety_supervisor, gz_bridge]
+  optional_nodes: [bt_navigator, amcl, ekf_filter_node, yolo_detector, sensor_fault_injector]
+
+# kind -> converter in adas_dashboard/ros_converters.py. qos: reliable |
+# best_effort | transient_local | sensor. stale_after_s: data older than this
+# (wall clock since receipt) is reported STALE; never received -> MISSING.
+streams:
+  clock:              {topic: /clock, type: rosgraph_msgs/msg/Clock, kind: clock, qos: best_effort, stale_after_s: 2.0}
+  odometry:           {topic: /odometry/filtered, type: nav_msgs/msg/Odometry, kind: odometry, qos: reliable, stale_after_s: 1.0}
+  wheel_odometry:     {topic: /wheel/odometry, type: nav_msgs/msg/Odometry, kind: odometry, qos: reliable, stale_after_s: 1.0}
+  amcl_pose:          {topic: /amcl_pose, type: geometry_msgs/msg/PoseWithCovarianceStamped, kind: pose_cov, qos: transient_local, stale_after_s: 0.0}   # AMCL publishes only on filter updates (when moving); valid while the amcl node is alive
+  scan:               {topic: /scan, type: sensor_msgs/msg/LaserScan, kind: scan, qos: best_effort, stale_after_s: 1.0}
+  camera:             {topic: /camera/image_raw, type: sensor_msgs/msg/Image, kind: image, qos: best_effort, stale_after_s: 1.0}
+  camera_annotated:   {topic: /perception/image_annotated, type: sensor_msgs/msg/Image, kind: image, qos: best_effort, stale_after_s: 3.0}
+  detections:         {topic: /perception/detections, type: vision_msgs/msg/Detection2DArray, kind: detections, qos: best_effort, stale_after_s: 3.0}
+  perception_status:  {topic: /perception/status, type: std_msgs/msg/String, kind: json_string, qos: transient_local, stale_after_s: 6.0}
+  imu:                {topic: /imu/data, type: sensor_msgs/msg/Imu, kind: imu, qos: best_effort, stale_after_s: 1.0}
+  gnss:               {topic: /gps/fix, type: sensor_msgs/msg/NavSatFix, kind: gnss, qos: best_effort, stale_after_s: 2.0}
+  ultrasonic_front_left:   {topic: /ultrasonic/ultrasonic_front_left, type: sensor_msgs/msg/Range, kind: range, qos: sensor, stale_after_s: 1.0}
+  ultrasonic_front_center: {topic: /ultrasonic/ultrasonic_front_center, type: sensor_msgs/msg/Range, kind: range, qos: sensor, stale_after_s: 1.0}
+  ultrasonic_front_right:  {topic: /ultrasonic/ultrasonic_front_right, type: sensor_msgs/msg/Range, kind: range, qos: sensor, stale_after_s: 1.0}
+  ultrasonic_rear:         {topic: /ultrasonic/ultrasonic_rear, type: sensor_msgs/msg/Range, kind: range, qos: sensor, stale_after_s: 1.0}
+  plan:               {topic: /plan, type: nav_msgs/msg/Path, kind: path, qos: reliable, stale_after_s: 0.0}   # event-driven: never stale
+  nav_feedback:       {topic: /navigate_to_pose/_action/feedback, type: nav2_msgs/action/NavigateToPose_FeedbackMessage, kind: nav_feedback, qos: reliable, stale_after_s: 0.0}
+  nav_status:         {topic: /navigate_to_pose/_action/status, type: action_msgs/msg/GoalStatusArray, kind: goal_status, qos: transient_local, stale_after_s: 0.0}
+  safety_state:       {topic: /safety/state, type: std_msgs/msg/String, kind: string, qos: transient_local, stale_after_s: 0.0}
+  safety_status:      {topic: /safety/status, type: std_msgs/msg/String, kind: json_string, qos: reliable, stale_after_s: 2.0}
+  safety_stop_active: {topic: /safety/stop_active, type: std_msgs/msg/Bool, kind: bool, qos: reliable, stale_after_s: 1.0}
+  steering_angle:     {topic: /vehicle/steering_angle, type: std_msgs/msg/Float32, kind: float, qos: reliable, stale_after_s: 1.0}
+  steering_command:   {topic: /vehicle/steering_command, type: std_msgs/msg/Float32, kind: float, qos: reliable, stale_after_s: 1.0}
+  throttle_position:  {topic: /vehicle/throttle_position, type: std_msgs/msg/Float32, kind: float, qos: reliable, stale_after_s: 1.0}
+  brake_position:     {topic: /vehicle/brake_position, type: std_msgs/msg/Float32, kind: float, qos: reliable, stale_after_s: 1.0}
+  speed_command:      {topic: /vehicle/speed_command, type: std_msgs/msg/Float32, kind: float, qos: reliable, stale_after_s: 1.0}
+  diagnostics:        {topic: /diagnostics, type: diagnostic_msgs/msg/DiagnosticArray, kind: diagnostics, qos: reliable, stale_after_s: 5.0}
+
+# TF (map -> base_footprint and map -> laser_frame) is read through a tf2 buffer
+# fed by /tf (AMCL map->odom, EKF odom->base_footprint) and /tf_static.
+tf:
+  topics: [/tf, /tf_static]
+  stale_after_s: 1.0
+
+# The ONLY service calls the dashboard makes (all std_srvs/srv/Trigger, served
+# by safety_supervisor). /safety/arm_manual is deliberately NOT exposed: manual
+# driving needs the keyboard teleop, which the dashboard does not provide.
+services:
+  arm:         {name: /safety/arm_autonomous, type: std_srvs/srv/Trigger}
+  disarm:      {name: /safety/disarm, type: std_srvs/srv/Trigger}
+  estop:       {name: /safety/estop, type: std_srvs/srv/Trigger}
+  reset_estop: {name: /safety/reset, type: std_srvs/srv/Trigger}
+
+actions:
+  navigate_to_pose: {name: /navigate_to_pose, type: nav2_msgs/action/NavigateToPose, frame: map}
+
+# Project files the dashboard reads (relative to the simulation workspace).
+assets:
+  geojson: maps/provisional_campus_layout.geojson
+  occupancy_map_yaml: maps/provisional_map/campus_map.yaml
+  keepout_mask_yaml: maps/provisional_map/keepout_mask.yaml
+  waypoints: config/campus_waypoints.yaml
+  scenarios: config/scenarios.yaml
+  vehicle: config/vehicle_dimensions.yaml
+  sensors: config/sensors.yaml
+  safety: config/safety_supervisor.yaml
+
+# Scenario reports (JSON written by scenario_runner). Committed reports are
+# read-only; dashboard-started runs go to dashboard/runtime/scenario_runs/.
+results:
+  sources:
+    latest: test_results/scenarios
+    archive_2026-11-28: test_results/archive/2026-11-28_final_suite
+    investigation: test_results/investigation/destination_reached
+  dashboard_runs_dir: dashboard/runtime/scenario_runs
+  scenario_timeout_s: 1500     # same wall-clock limit as scripts/run_scenario.sh
+
+navigation:
+  goal_clearance_radius_m: 0.7 # keep-out mask must be fully drivable within this radius of a goal
+  max_goal_distance_m: 400.0
+
+telemetry:
+  broadcast_hz: 10.0
+  scan_hz: 5.0
+  camera_hz: 5.0
+  camera_max_width: 640
+  jpeg_quality: 70
+  max_jpeg_bytes: 262144
+  plan_max_points: 400
+  scan_max_points: 480
+  history_events: 500

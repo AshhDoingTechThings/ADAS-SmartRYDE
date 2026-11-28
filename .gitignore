@@ -35,3 +35,12 @@ tmp/
 
 # ---- Generated intermediate files ----
 simulation/adas_campus_sim/models/adas_golf_cart/*.urdf
+
+# ---- Mission Control dashboard ----
+node_modules/
+simulation/adas_campus_sim/dashboard/frontend/dist/
+simulation/adas_campus_sim/dashboard/frontend/test-results/
+simulation/adas_campus_sim/dashboard/frontend/playwright-report/
+simulation/adas_campus_sim/dashboard/frontend/*.tsbuildinfo
+# runtime logs, PID files and dashboard-started scenario runs (machine-specific)
+simulation/adas_campus_sim/dashboard/runtime/
