@@ -1,0 +1,1287 @@
+{
+  "scenario": "stale_odometry",
+  "key": "stale_odometry",
+  "number": "7b",
+  "purpose": "Wheel odometry goes stale while driving.",
+  "expected": "Same latched SENSOR_FAULT behaviour as lidar_loss.",
+  "start": {
+    "x": 2.0,
+    "y": 0.0,
+    "yaw": 0.0
+  },
+  "goal": {
+    "x": 40.0,
+    "y": 0.0,
+    "yaw": 0.0
+  },
+  "map": "PROVISIONAL - NOT AN ACCURATE VJIT MAP",
+  "passed": true,
+  "checks": [
+    {
+      "name": "ground_truth_available",
+      "passed": true,
+      "value": null,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "supervisor_starts_DISARMED",
+      "passed": true,
+      "value": "DISARMED",
+      "threshold": "DISARMED",
+      "note": ""
+    },
+    {
+      "name": "nav2_action_server_available",
+      "passed": true,
+      "value": null,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "localization_initialised",
+      "passed": true,
+      "value": 0.0,
+      "threshold": "<0.6 m",
+      "note": ""
+    },
+    {
+      "name": "no_motion_while_disarmed",
+      "passed": true,
+      "value": 0.0,
+      "threshold": "<0.05 m",
+      "note": ""
+    },
+    {
+      "name": "armed_autonomous",
+      "passed": true,
+      "value": null,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "goal_accepted",
+      "passed": true,
+      "value": null,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "cart_moving_before_fault",
+      "passed": true,
+      "value": 0.5,
+      "threshold": "> 0.3 m/s",
+      "note": ""
+    },
+    {
+      "name": "sensor_fault_latched_quickly",
+      "passed": true,
+      "value": 0.52,
+      "threshold": "<= 2.0 s",
+      "note": ""
+    },
+    {
+      "name": "vehicle_stopped_after_fault",
+      "passed": true,
+      "value": 0.043,
+      "threshold": "< 0.05 m/s within 3 s",
+      "note": ""
+    },
+    {
+      "name": "reset_refused_while_sensor_stale",
+      "passed": true,
+      "value": null,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "still_latched_after_sensor_recovers",
+      "passed": true,
+      "value": "SENSOR_FAULT",
+      "threshold": "SENSOR_FAULT",
+      "note": ""
+    },
+    {
+      "name": "no_motion_while_latched",
+      "passed": true,
+      "value": 0.0,
+      "threshold": "< 0.10 m",
+      "note": ""
+    },
+    {
+      "name": "nav2_still_requesting_motion(info)",
+      "passed": true,
+      "value": 0.5,
+      "threshold": null,
+      "note": "shows the supervisor, not Nav2, is holding the cart"
+    },
+    {
+      "name": "reset_accepted_after_recovery",
+      "passed": true,
+      "value": "DISARMED",
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "re_armed",
+      "passed": true,
+      "value": null,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "nav2_goal_succeeded",
+      "passed": true,
+      "value": 4,
+      "threshold": "SUCCEEDED(4)",
+      "note": ""
+    },
+    {
+      "name": "final_position_within_tolerance",
+      "passed": true,
+      "value": 0.443,
+      "threshold": "<= 1.0 m (ground truth)",
+      "note": ""
+    },
+    {
+      "name": "max_ground_truth_speed_within_limit",
+      "passed": true,
+      "value": 0.501,
+      "threshold": "<= 0.5 + 0.08",
+      "note": ""
+    },
+    {
+      "name": "steering_command_within_limit",
+      "passed": true,
+      "value": 3.19,
+      "threshold": "<= 30.0 deg",
+      "note": ""
+    },
+    {
+      "name": "stayed_on_drivable_area",
+      "passed": true,
+      "value": {
+        "poses": 691,
+        "max_axle_excursion_m": 0.0,
+        "max_body_corner_excursion_m": 0.0,
+        "corner_overhang_fraction": 0.0
+      },
+      "threshold": "axle centres within 0.3 m of the drivable area (mask res 0.2 m); body-corner overhang reported",
+      "note": ""
+    }
+  ],
+  "metrics": {
+    "final_ground_truth_pose": [
+      39.717,
+      0.341
+    ],
+    "final_distance_to_goal_m": 0.443,
+    "max_ground_truth_speed_mps": 0.501,
+    "max_steering_command_deg": 3.19,
+    "max_planned_path_curvature_1pm": 0.0023,
+    "min_executed_turning_radius_m": 60.268,
+    "max_localization_error_m": [
+      0.919,
+      [
+        10.32,
+        0.01
+      ]
+    ],
+    "max_cross_track_error_ground_truth_m": [
+      0.342,
+      [
+        39.45,
+        0.34
+      ]
+    ],
+    "max_cross_track_error_estimated_m": [
+      0.044,
+      [
+        10.32,
+        0.01
+      ]
+    ],
+    "min_obstacle_clearance_m": null,
+    "sim_duration_s": 84.3,
+    "wall_duration_s": 87.6,
+    "perception": {
+      "available": true,
+      "reason": "",
+      "task": "detect",
+      "num_classes": 21,
+      "frames_processed": 186,
+      "last_counts": {},
+      "last_inference_ms": 109.9
+    }
+  },
+  "ground_truth_trajectory": [
+    [
+      12.39,
+      2.0,
+      -0.0,
+      0.0
+    ],
+    [
+      13.09,
+      2.0,
+      -0.0,
+      0.0
+    ],
+    [
+      13.69,
+      2.0,
+      -0.0,
+      0.0
+    ],
+    [
+      14.34,
+      2.0,
+      -0.0,
+      0.0
+    ],
+    [
+      14.94,
+      2.028,
+      0.0,
+      0.0
+    ],
+    [
+      15.59,
+      2.242,
+      0.0,
+      0.001
+    ],
+    [
+      16.24,
+      2.567,
+      0.0,
+      0.001
+    ],
+    [
+      16.84,
+      2.867,
+      0.001,
+      0.004
+    ],
+    [
+      17.49,
+      3.191,
+      0.003,
+      0.009
+    ],
+    [
+      18.09,
+      3.491,
+      0.007,
+      0.013
+    ],
+    [
+      18.74,
+      3.816,
+      0.011,
+      0.014
+    ],
+    [
+      19.34,
+      4.115,
+      0.014,
+      0.009
+    ],
+    [
+      19.99,
+      4.44,
+      0.017,
+      0.005
+    ],
+    [
+      20.59,
+      4.74,
+      0.018,
+      0.003
+    ],
+    [
+      21.24,
+      5.065,
+      0.019,
+      0.002
+    ],
+    [
+      21.84,
+      5.365,
+      0.019,
+      0.002
+    ],
+    [
+      22.49,
+      5.69,
+      0.02,
+      0.0
+    ],
+    [
+      23.09,
+      5.99,
+      0.02,
+      0.0
+    ],
+    [
+      23.74,
+      6.314,
+      0.02,
+      0.004
+    ],
+    [
+      24.34,
+      6.614,
+      0.021,
+      0.003
+    ],
+    [
+      24.99,
+      6.939,
+      0.022,
+      -0.0
+    ],
+    [
+      25.59,
+      7.239,
+      0.022,
+      0.0
+    ],
+    [
+      26.24,
+      7.563,
+      0.022,
+      0.001
+    ],
+    [
+      26.84,
+      7.863,
+      0.022,
+      -0.003
+    ],
+    [
+      27.49,
+      8.188,
+      0.021,
+      -0.005
+    ],
+    [
+      28.09,
+      8.488,
+      0.019,
+      -0.007
+    ],
+    [
+      28.74,
+      8.813,
+      0.016,
+      -0.008
+    ],
+    [
+      29.34,
+      9.112,
+      0.014,
+      -0.006
+    ],
+    [
+      29.99,
+      9.437,
+      0.013,
+      -0.003
+    ],
+    [
+      30.59,
+      9.737,
+      0.012,
+      -0.003
+    ],
+    [
+      31.24,
+      10.062,
+      0.01,
+      -0.004
+    ],
+    [
+      31.84,
+      10.317,
+      0.01,
+      -0.002
+    ],
+    [
+      32.44,
+      10.317,
+      0.01,
+      -0.002
+    ],
+    [
+      33.09,
+      10.317,
+      0.01,
+      -0.002
+    ],
+    [
+      33.69,
+      10.317,
+      0.01,
+      -0.002
+    ],
+    [
+      34.34,
+      10.317,
+      0.01,
+      -0.002
+    ],
+    [
+      34.94,
+      10.317,
+      0.01,
+      -0.002
+    ],
+    [
+      35.59,
+      10.317,
+      0.01,
+      -0.002
+    ],
+    [
+      36.19,
+      10.317,
+      0.01,
+      -0.002
+    ],
+    [
+      36.84,
+      10.317,
+      0.01,
+      -0.002
+    ],
+    [
+      37.44,
+      10.321,
+      0.01,
+      -0.002
+    ],
+    [
+      38.09,
+      10.47,
+      0.01,
+      0.002
+    ],
+    [
+      38.69,
+      10.758,
+      0.011,
+      0.007
+    ],
+    [
+      39.34,
+      11.083,
+      0.014,
+      0.01
+    ],
+    [
+      39.94,
+      11.383,
+      0.017,
+      0.01
+    ],
+    [
+      40.59,
+      11.708,
+      0.02,
+      0.009
+    ],
+    [
+      41.19,
+      12.007,
+      0.022,
+      0.005
+    ],
+    [
+      41.84,
+      12.332,
+      0.023,
+      0.001
+    ],
+    [
+      42.44,
+      12.632,
+      0.023,
+      -0.002
+    ],
+    [
+      43.09,
+      12.956,
+      0.022,
+      -0.006
+    ],
+    [
+      43.69,
+      13.256,
+      0.02,
+      -0.008
+    ],
+    [
+      44.34,
+      13.581,
+      0.017,
+      -0.009
+    ],
+    [
+      44.94,
+      13.881,
+      0.014,
+      -0.01
+    ],
+    [
+      45.59,
+      14.206,
+      0.011,
+      -0.008
+    ],
+    [
+      46.19,
+      14.506,
+      0.009,
+      -0.006
+    ],
+    [
+      46.84,
+      14.831,
+      0.007,
+      -0.005
+    ],
+    [
+      47.44,
+      15.131,
+      0.005,
+      -0.004
+    ],
+    [
+      48.09,
+      15.455,
+      0.005,
+      -0.001
+    ],
+    [
+      48.69,
+      15.755,
+      0.005,
+      0.003
+    ],
+    [
+      49.34,
+      16.08,
+      0.007,
+      0.01
+    ],
+    [
+      49.94,
+      16.379,
+      0.011,
+      0.014
+    ],
+    [
+      50.59,
+      16.704,
+      0.015,
+      0.012
+    ],
+    [
+      51.19,
+      17.004,
+      0.018,
+      0.01
+    ],
+    [
+      51.84,
+      17.329,
+      0.021,
+      0.008
+    ],
+    [
+      52.44,
+      17.629,
+      0.024,
+      0.01
+    ],
+    [
+      53.09,
+      17.954,
+      0.027,
+      0.011
+    ],
+    [
+      53.69,
+      18.254,
+      0.03,
+      0.009
+    ],
+    [
+      54.34,
+      18.579,
+      0.033,
+      0.008
+    ],
+    [
+      54.94,
+      18.878,
+      0.035,
+      0.004
+    ],
+    [
+      55.59,
+      19.203,
+      0.036,
+      0.002
+    ],
+    [
+      56.19,
+      19.503,
+      0.036,
+      -0.002
+    ],
+    [
+      56.84,
+      19.827,
+      0.034,
+      -0.008
+    ],
+    [
+      57.44,
+      20.127,
+      0.031,
+      -0.011
+    ],
+    [
+      58.09,
+      20.452,
+      0.027,
+      -0.013
+    ],
+    [
+      58.69,
+      20.752,
+      0.023,
+      -0.015
+    ],
+    [
+      59.34,
+      21.077,
+      0.018,
+      -0.014
+    ],
+    [
+      59.94,
+      21.376,
+      0.015,
+      -0.008
+    ],
+    [
+      60.59,
+      21.701,
+      0.013,
+      -0.003
+    ],
+    [
+      61.19,
+      22.0,
+      0.013,
+      0.0
+    ],
+    [
+      61.84,
+      22.325,
+      0.014,
+      0.005
+    ],
+    [
+      62.44,
+      22.625,
+      0.016,
+      0.009
+    ],
+    [
+      63.09,
+      22.95,
+      0.019,
+      0.008
+    ],
+    [
+      63.69,
+      23.249,
+      0.021,
+      0.005
+    ],
+    [
+      64.34,
+      23.574,
+      0.021,
+      -0.004
+    ],
+    [
+      64.94,
+      23.874,
+      0.02,
+      -0.005
+    ],
+    [
+      65.59,
+      24.198,
+      0.018,
+      -0.007
+    ],
+    [
+      66.19,
+      24.498,
+      0.016,
+      -0.005
+    ],
+    [
+      66.84,
+      24.823,
+      0.015,
+      -0.0
+    ],
+    [
+      67.44,
+      25.123,
+      0.015,
+      0.002
+    ],
+    [
+      68.09,
+      25.448,
+      0.016,
+      0.002
+    ],
+    [
+      68.69,
+      25.747,
+      0.017,
+      0.005
+    ],
+    [
+      69.34,
+      26.072,
+      0.019,
+      0.009
+    ],
+    [
+      69.94,
+      26.372,
+      0.023,
+      0.014
+    ],
+    [
+      70.59,
+      26.696,
+      0.028,
+      0.016
+    ],
+    [
+      71.19,
+      26.996,
+      0.033,
+      0.02
+    ],
+    [
+      71.84,
+      27.321,
+      0.04,
+      0.023
+    ],
+    [
+      72.44,
+      27.621,
+      0.047,
+      0.021
+    ],
+    [
+      73.09,
+      27.946,
+      0.054,
+      0.021
+    ],
+    [
+      73.69,
+      28.246,
+      0.06,
+      0.022
+    ],
+    [
+      74.34,
+      28.57,
+      0.068,
+      0.026
+    ],
+    [
+      74.94,
+      28.869,
+      0.076,
+      0.033
+    ],
+    [
+      75.59,
+      29.194,
+      0.088,
+      0.037
+    ],
+    [
+      76.19,
+      29.494,
+      0.099,
+      0.038
+    ],
+    [
+      76.84,
+      29.818,
+      0.112,
+      0.042
+    ],
+    [
+      77.44,
+      30.118,
+      0.125,
+      0.044
+    ],
+    [
+      78.09,
+      30.442,
+      0.139,
+      0.045
+    ],
+    [
+      78.69,
+      30.742,
+      0.153,
+      0.046
+    ],
+    [
+      79.34,
+      31.066,
+      0.168,
+      0.048
+    ],
+    [
+      79.94,
+      31.366,
+      0.182,
+      0.045
+    ],
+    [
+      80.59,
+      31.691,
+      0.196,
+      0.04
+    ],
+    [
+      81.19,
+      31.991,
+      0.207,
+      0.037
+    ],
+    [
+      81.84,
+      32.316,
+      0.219,
+      0.037
+    ],
+    [
+      82.44,
+      32.616,
+      0.23,
+      0.038
+    ],
+    [
+      83.09,
+      32.94,
+      0.243,
+      0.04
+    ],
+    [
+      83.69,
+      33.24,
+      0.255,
+      0.038
+    ],
+    [
+      84.34,
+      33.565,
+      0.266,
+      0.033
+    ],
+    [
+      84.94,
+      33.865,
+      0.276,
+      0.029
+    ],
+    [
+      85.59,
+      34.19,
+      0.285,
+      0.025
+    ],
+    [
+      86.19,
+      34.49,
+      0.292,
+      0.02
+    ],
+    [
+      86.84,
+      34.815,
+      0.297,
+      0.014
+    ],
+    [
+      87.44,
+      35.115,
+      0.301,
+      0.013
+    ],
+    [
+      88.09,
+      35.44,
+      0.305,
+      0.013
+    ],
+    [
+      88.69,
+      35.739,
+      0.309,
+      0.011
+    ],
+    [
+      89.34,
+      36.065,
+      0.312,
+      0.009
+    ],
+    [
+      89.94,
+      36.364,
+      0.315,
+      0.007
+    ],
+    [
+      90.59,
+      36.689,
+      0.317,
+      0.008
+    ],
+    [
+      91.19,
+      36.989,
+      0.321,
+      0.015
+    ],
+    [
+      91.84,
+      37.313,
+      0.326,
+      0.018
+    ],
+    [
+      92.44,
+      37.613,
+      0.331,
+      0.012
+    ],
+    [
+      93.09,
+      37.937,
+      0.334,
+      0.007
+    ],
+    [
+      93.69,
+      38.237,
+      0.335,
+      0.005
+    ],
+    [
+      94.34,
+      38.562,
+      0.337,
+      0.007
+    ],
+    [
+      94.94,
+      38.862,
+      0.34,
+      0.009
+    ],
+    [
+      95.59,
+      39.161,
+      0.342,
+      0.005
+    ],
+    [
+      96.19,
+      39.369,
+      0.342,
+      0.001
+    ],
+    [
+      96.84,
+      39.539,
+      0.342,
+      -0.004
+    ],
+    [
+      97.44,
+      39.657,
+      0.342,
+      -0.007
+    ],
+    [
+      98.09,
+      39.717,
+      0.341,
+      -0.009
+    ],
+    [
+      98.69,
+      39.717,
+      0.341,
+      -0.009
+    ]
+  ],
+  "obstacles": [],
+  "last_plan": [
+    [
+      2.0,
+      0.0
+    ],
+    [
+      2.83,
+      0.0
+    ],
+    [
+      3.67,
+      0.0
+    ],
+    [
+      4.51,
+      0.0
+    ],
+    [
+      5.35,
+      0.0
+    ],
+    [
+      6.18,
+      0.0
+    ],
+    [
+      7.02,
+      0.0
+    ],
+    [
+      7.86,
+      0.0
+    ],
+    [
+      8.7,
+      0.0
+    ],
+    [
+      9.53,
+      0.0
+    ],
+    [
+      10.37,
+      0.0
+    ],
+    [
+      11.21,
+      0.0
+    ],
+    [
+      12.05,
+      0.0
+    ],
+    [
+      12.88,
+      0.0
+    ],
+    [
+      13.72,
+      0.0
+    ],
+    [
+      14.56,
+      0.0
+    ],
+    [
+      15.4,
+      0.0
+    ],
+    [
+      16.23,
+      0.0
+    ],
+    [
+      17.07,
+      0.0
+    ],
+    [
+      17.91,
+      0.0
+    ],
+    [
+      18.75,
+      0.0
+    ],
+    [
+      19.58,
+      0.0
+    ],
+    [
+      20.42,
+      0.0
+    ],
+    [
+      21.26,
+      0.0
+    ],
+    [
+      22.1,
+      0.0
+    ],
+    [
+      22.93,
+      0.0
+    ],
+    [
+      23.77,
+      0.0
+    ],
+    [
+      24.61,
+      0.0
+    ],
+    [
+      25.45,
+      0.0
+    ],
+    [
+      26.28,
+      0.0
+    ],
+    [
+      27.12,
+      0.0
+    ],
+    [
+      27.96,
+      0.0
+    ],
+    [
+      28.8,
+      0.0
+    ],
+    [
+      29.63,
+      0.0
+    ],
+    [
+      30.47,
+      0.0
+    ],
+    [
+      31.31,
+      0.0
+    ],
+    [
+      32.15,
+      0.0
+    ],
+    [
+      32.98,
+      0.0
+    ],
+    [
+      33.82,
+      0.0
+    ],
+    [
+      34.66,
+      0.0
+    ],
+    [
+      35.49,
+      0.0
+    ],
+    [
+      36.33,
+      0.0
+    ],
+    [
+      36.96,
+      0.0
+    ],
+    [
+      37.5,
+      0.0
+    ],
+    [
+      38.03,
+      0.0
+    ],
+    [
+      38.57,
+      0.0
+    ],
+    [
+      39.11,
+      0.0
+    ],
+    [
+      39.64,
+      0.0
+    ]
+  ],
+  "state_transitions": [
+    [
+      12.5,
+      "DISARMED"
+    ],
+    [
+      14.53,
+      "AUTONOMOUS_SIM"
+    ],
+    [
+      31.65,
+      "SENSOR_FAULT"
+    ],
+    [
+      37.22,
+      "DISARMED"
+    ],
+    [
+      37.26,
+      "AUTONOMOUS_SIM"
+    ]
+  ],
+  "log": [
+    "[SCENARIO stale_odometry] t=   0.00s waiting for simulation, sensors, supervisor and Nav2 ...",
+    "[SCENARIO stale_odometry] t=  12.51s published /initialpose x=2.00 y=0.00 yaw=0.00 std=0.25",
+    "[SCENARIO stale_odometry] t=  14.55s service /safety/arm_autonomous: OK (AUTONOMOUS_SIM)",
+    "[SCENARIO stale_odometry] t=  14.57s goal sent x=40.0 y=0.0 yaw=0.00",
+    "[SCENARIO stale_odometry] t=  31.18s fault injector: odometry DROPPED -> odometry DROPPED",
+    "[SCENARIO stale_odometry] t=  32.64s service /safety/reset: REFUSED (cannot reset: still stale ['odometry'])",
+    "[SCENARIO stale_odometry] t=  34.20s fault injector: odometry restored -> odometry restored",
+    "[SCENARIO stale_odometry] t=  37.24s service /safety/reset: OK (sensor fault reset -> DISARMED (re-arm required))",
+    "[SCENARIO stale_odometry] t=  37.28s service /safety/arm_autonomous: OK (AUTONOMOUS_SIM)",
+    "[SCENARIO stale_odometry] t=  47.36s progress  16.0%  dist_to_goal= 24.9 m  state=AUTONOMOUS_SIM speed=0.50 m/s amcl_std=0.3840701017091015",
+    "[SCENARIO stale_odometry] t=  57.42s progress  33.0%  dist_to_goal= 19.9 m  state=AUTONOMOUS_SIM speed=0.50 m/s amcl_std=0.43309486671047004",
+    "[SCENARIO stale_odometry] t=  67.51s progress  50.0%  dist_to_goal= 14.9 m  state=AUTONOMOUS_SIM speed=0.50 m/s amcl_std=0.39624231899866663",
+    "[SCENARIO stale_odometry] t=  77.61s progress  67.0%  dist_to_goal=  9.8 m  state=AUTONOMOUS_SIM speed=0.50 m/s amcl_std=0.3456707511325575",
+    "[SCENARIO stale_odometry] t=  87.63s progress  83.8%  dist_to_goal=  4.8 m  state=AUTONOMOUS_SIM speed=0.50 m/s amcl_std=0.32206039284742627",
+    "[SCENARIO stale_odometry] t=  97.68s progress  98.4%  dist_to_goal=  0.5 m  state=AUTONOMOUS_SIM speed=0.18 m/s amcl_std=0.26109090660064316"
+  ]
+}

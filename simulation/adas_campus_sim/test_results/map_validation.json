@@ -1,0 +1,97 @@
+{
+  "layout": "maps/provisional_campus_layout.geojson",
+  "provisional": true,
+  "checks": [
+    {
+      "name": "layout_loads",
+      "passed": true,
+      "detail": "66 features, provisional=True"
+    },
+    {
+      "name": "maps_up_to_date_with_layout",
+      "passed": true,
+      "detail": "regenerate with scripts/generate_campus.py if this fails"
+    },
+    {
+      "name": "waypoint_footprint_on_road:WEST_START",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "waypoint_footprint_on_road:A_BLOCK_GATE",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "waypoint_footprint_on_road:CLEAR_ROAD_GOAL",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "waypoint_footprint_on_road:MAIN_ROAD_EAST",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "waypoint_footprint_on_road:SPUR_MID",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "waypoint_footprint_on_road:NORTH_ROAD_MID",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "waypoint_footprint_on_road:C_BLOCK_DROPOFF",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "route_connected_for_cart_width:a_block_to_c_block",
+      "passed": true,
+      "detail": "A_BLOCK_GATE -> C_BLOCK_DROPOFF"
+    },
+    {
+      "name": "route_connected_for_cart_width:clear_road",
+      "passed": true,
+      "detail": "WEST_START -> CLEAR_ROAD_GOAL"
+    },
+    {
+      "name": "route_connected_for_cart_width:tight_junction",
+      "passed": true,
+      "detail": "A_BLOCK_GATE -> SPUR_MID"
+    },
+    {
+      "name": "route_connected_for_cart_width:long_main_road",
+      "passed": true,
+      "detail": "WEST_START -> MAIN_ROAD_EAST"
+    },
+    {
+      "name": "road_width_ok:MAIN-ROAD [PLACEHOLDER]",
+      "passed": true,
+      "detail": "6.0 m >= 2.2 m (body + 2 x 0.5 m)"
+    },
+    {
+      "name": "road_width_ok:SPUR-ROAD [PLACEHOLDER]",
+      "passed": true,
+      "detail": "6.0 m >= 2.2 m (body + 2 x 0.5 m)"
+    },
+    {
+      "name": "road_width_ok:EAST-ROAD [PLACEHOLDER]",
+      "passed": true,
+      "detail": "6.0 m >= 2.2 m (body + 2 x 0.5 m)"
+    },
+    {
+      "name": "road_width_ok:NORTH-ROAD [PLACEHOLDER]",
+      "passed": true,
+      "detail": "6.0 m >= 2.2 m (body + 2 x 0.5 m)"
+    },
+    {
+      "name": "road_width_ok:C-BLOCK-PATH [PLACEHOLDER]",
+      "passed": true,
+      "detail": "4.0 m >= 2.2 m (body + 2 x 0.5 m)"
+    }
+  ],
+  "passed": true
+}
