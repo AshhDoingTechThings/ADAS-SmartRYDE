@@ -51,3 +51,8 @@ simulation/adas_campus_sim/dashboard/runtime/
 # items that are needed live elsewhere (weights in assets/yolo/, reference photos in
 # dashboard/frontend/public/campus-reference/).
 simulation/runs/
+
+# ---- Real-world perception validation (Phase 3) ----
+# Raw VJIT photos/video and anything that shows faces or number plates stay local.
+simulation/real_world_data/
+simulation/adas_campus_sim/test_results/real_world_yolo/qualitative/

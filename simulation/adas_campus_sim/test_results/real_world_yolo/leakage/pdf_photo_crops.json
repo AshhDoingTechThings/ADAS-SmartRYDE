@@ -1,0 +1,173 @@
+[
+  {
+    "page": "page-1.png",
+    "index": 1,
+    "x": 295,
+    "y": 1158,
+    "w": 1274,
+    "h": 908,
+    "file": "page-1_photo1.png"
+  },
+  {
+    "page": "page-2.png",
+    "index": 1,
+    "x": 256,
+    "y": 409,
+    "w": 670,
+    "h": 746,
+    "file": "page-2_photo1.png"
+  },
+  {
+    "page": "page-2.png",
+    "index": 2,
+    "x": 262,
+    "y": 1169,
+    "w": 670,
+    "h": 746,
+    "file": "page-2_photo2.png"
+  },
+  {
+    "page": "page-2.png",
+    "index": 3,
+    "x": 940,
+    "y": 402,
+    "w": 670,
+    "h": 747,
+    "file": "page-2_photo3.png"
+  },
+  {
+    "page": "page-2.png",
+    "index": 4,
+    "x": 946,
+    "y": 1163,
+    "w": 670,
+    "h": 745,
+    "file": "page-2_photo4.png"
+  },
+  {
+    "page": "page-3.png",
+    "index": 1,
+    "x": 298,
+    "y": 911,
+    "w": 643,
+    "h": 864,
+    "file": "page-3_photo1.png"
+  },
+  {
+    "page": "page-3.png",
+    "index": 2,
+    "x": 971,
+    "y": 908,
+    "w": 643,
+    "h": 524,
+    "file": "page-3_photo2.png"
+  },
+  {
+    "page": "page-3.png",
+    "index": 3,
+    "x": 973,
+    "y": 1518,
+    "w": 643,
+    "h": 254,
+    "file": "page-3_photo3.png"
+  },
+  {
+    "page": "page-4.png",
+    "index": 1,
+    "x": 284,
+    "y": 422,
+    "w": 1246,
+    "h": 699,
+    "file": "page-4_photo1.png"
+  },
+  {
+    "page": "page-4.png",
+    "index": 2,
+    "x": 286,
+    "y": 1139,
+    "w": 1247,
+    "h": 648,
+    "file": "page-4_photo2.png"
+  },
+  {
+    "page": "page-5.png",
+    "index": 1,
+    "x": 303,
+    "y": 604,
+    "w": 633,
+    "h": 962,
+    "file": "page-5_photo1.png"
+  },
+  {
+    "page": "page-6.png",
+    "index": 1,
+    "x": 305,
+    "y": 523,
+    "w": 1246,
+    "h": 658,
+    "file": "page-6_photo1.png"
+  },
+  {
+    "page": "page-7.png",
+    "index": 1,
+    "x": 280,
+    "y": 425,
+    "w": 1297,
+    "h": 864,
+    "file": "page-7_photo1.png"
+  },
+  {
+    "page": "page-7.png",
+    "index": 2,
+    "x": 276,
+    "y": 1304,
+    "w": 656,
+    "h": 799,
+    "file": "page-7_photo2.png"
+  },
+  {
+    "page": "page-7.png",
+    "index": 3,
+    "x": 940,
+    "y": 1303,
+    "w": 657,
+    "h": 800,
+    "file": "page-7_photo3.png"
+  },
+  {
+    "page": "page-8.png",
+    "index": 1,
+    "x": 306,
+    "y": 349,
+    "w": 1260,
+    "h": 680,
+    "file": "page-8_photo1.png"
+  },
+  {
+    "page": "page-8.png",
+    "index": 2,
+    "x": 310,
+    "y": 1211,
+    "w": 1260,
+    "h": 834,
+    "file": "page-8_photo2.png"
+  },
+  {
+    "page": "page-9.png",
+    "index": 1,
+    "x": 293,
+    "y": 454,
+    "w": 1261,
+    "h": 786,
+    "file": "page-9_photo1.png"
+  },
+  {
+    "page": "page-9.png",
+    "index": 2,
+    "x": 296,
+    "y": 1271,
+    "w": 1260,
+    "h": 796,
+    "file": "page-9_photo2.png"
+  }
+]
