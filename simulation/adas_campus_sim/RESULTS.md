@@ -59,6 +59,7 @@ ros2 launch adas_gazebo_bringup campus_sim.launch.py scenario:=start_to_c_block 
 * Twist→Ackermann adapter; simulated steering/throttle/brake with feedback; command watchdog.
 * Independent safety supervisor: arming, latched E-stop and sensor faults, stop zone along the steering arc + near-field guard, caution-corridor speed cap, localization-loss stop, sim-clock watchdog.
 * Historic YOLOv8n campus model (train4) loads and runs on the simulated camera, publishing `vision_msgs/Detection2DArray`. **It produced no detections on Gazebo renderings in any recorded run** (sim-to-real domain gap; says nothing about real performance).
+* **Mission Control browser dashboard** (2026-11-28, macOS, headless Gazebo): 10/10 live integration checks ([`test_results/dashboard/live_integration.json`](test_results/dashboard/live_integration.json)). Covered: ROS connection, live telemetry, the map served from the same files `map_server` loads, LiDAR in the `map` frame, camera availability, a truthful empty YOLO result, supervisor state, a Nav2 goal with feedback, E-stop with re-arm refused, and an explicit disconnected state. A dashboard-started `clear_road` scenario passed 13/13 checks. Details: [`dashboard/README.md`](dashboard/README.md).
 
 ## 5. Still mocked, provisional or open
 * **Campus geometry is a placeholder**, including corner fillets, hedges and lamp posts added so 2D-LiDAR localisation and Ackermann turns work.

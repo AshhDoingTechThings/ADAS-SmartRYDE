@@ -81,6 +81,10 @@ All mount poses are placeholders from `config/sensors.yaml`.
 | `/perception/status` | std_msgs/String (JSON, transient local) | availability, reason, class list, inference time, counts |
 | `/perception/road_mask` | sensor_msgs/Image mono8 | **only** published if a segmentation checkpoint is supplied (none exists today) |
 
+## Mission Control dashboard
+
+The browser dashboard's backend (`dashboard/backend`, node `adas_dashboard_gateway`) subscribes to the topics above as listed in [`config/dashboard_topics.yaml`](../config/dashboard_topics.yaml). It also reads `/navigate_to_pose/_action/{feedback,status}`, `/diagnostics` and `/clock`, and looks up TF `map→base_footprint` / `map→laser_frame`. It has **no publishers**. Its only write paths are `/safety/{arm_autonomous,disarm,estop,reset}` (Trigger) and the `/navigate_to_pose` action. See [`dashboard/README.md`](../dashboard/README.md).
+
 ## Test tooling
 
 | Name | Type | |

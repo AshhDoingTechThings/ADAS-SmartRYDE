@@ -25,6 +25,8 @@ ADAS-SmartRYDE (originally *ADAS Campus Cruise*) aims to convert a small electri
         ▼                                         PROTECTIVE_STOP · EMERGENCY_STOP (latched) · SENSOR_FAULT (latched)
  simulated steering / throttle / brake interface ──► Gazebo joints (never real hardware)
 ```
+An optional browser operator dashboard, **Mission Control**, sits beside RViz and talks to this stack only through ROS topics, the supervisor's Trigger services and Nav2's `NavigateToPose` action (see [below](#mission-control-dashboard)).
+
 Details: [`simulation/adas_campus_sim/docs/ARCHITECTURE.md`](simulation/adas_campus_sim/docs/ARCHITECTURE.md) · topics and TF: [`docs/TOPICS_AND_TF.md`](simulation/adas_campus_sim/docs/TOPICS_AND_TF.md).
 
 ## Technology stack
@@ -34,7 +36,7 @@ Details: [`simulation/adas_campus_sim/docs/ARCHITECTURE.md`](simulation/adas_cam
 | ROS 2 | Jazzy |
 | Gazebo | Harmonic (Gazebo Sim 8) via `ros_gz` |
 | Navigation | Nav2 (Smac Hybrid-A\*, Regulated Pure Pursuit, AMCL, keep-out filter), `robot_localization`, `slam_toolbox` |
-| Visualisation | RViz2 (saved dashboard) |
+| Visualisation | RViz2 (saved layout); **Mission Control** browser dashboard (React 19, Vite, TypeScript, Tailwind CSS 4, Three.js, FastAPI + rclpy) |
 | Perception | Ultralytics YOLOv8n (historic campus model, 21 classes) |
 | Languages | Python (`rclpy`), CMake/ament for description and bringup packages |
 
@@ -58,7 +60,8 @@ ADAS-SmartRYDE/
     ├── maps/                       provisional campus GeoJSON (single source), template, generated maps
     ├── worlds/ models/             generated Gazebo world, golf-cart SDF, scenario objects
     ├── assets/yolo/                historic campus YOLOv8n checkpoints + Roboflow dataset YAML
-    ├── scripts/                    env setup, map generation/validation, scenario runners, tools
+    ├── dashboard/                  Mission Control: backend/ (FastAPI + rclpy), frontend/ (React + Vite)
+    ├── scripts/                    env setup, map generation/validation, scenario runners, dashboard launcher, tools
     ├── tests/                      workspace guard tests
     ├── docs/                       architecture, topics/TF, test plan, hardware bring-up, limitations
     ├── screenshots/                RViz / Gazebo captures and per-scenario top-down plots
@@ -98,6 +101,22 @@ scripts/run_scenario.sh lidar_loss  # one headless Gazebo scenario
 scripts/run_all_scenarios.sh        # all 12 scenarios -> test_results/SCENARIO_SUMMARY.md
 ```
 
+## Mission Control dashboard
+
+![ADAS-SmartRYDE Mission Control: live campus map with Nav2 plan and LiDAR, camera, YOLO and safety panels](simulation/adas_campus_sim/screenshots/dashboard/01_mission_control.png)
+
+A browser operator interface for the running simulation: campus map with the live cart pose, Nav2 plan and LiDAR returns; a Three.js digital twin; camera and YOLO results; vehicle, IMU, GNSS, ultrasonic and stream-health diagnostics; Nav2 goal selection; safety supervisor controls with a confirmed E-stop; a Scenario Lab that runs and inspects the existing scenarios; and a clearly labelled replay mode for recorded reports. **It is simulation only:** it has no ROS publishers and its only write paths are the supervisor's Trigger services and `NavigateToPose`.
+
+```bash
+cd ~/ADAS-SmartRYDE/simulation/adas_campus_sim
+source scripts/env.sh
+python3 -m pip install -e dashboard/backend      # once
+./scripts/start_dashboard.sh --with-sim          # simulator + dashboard -> http://127.0.0.1:8765
+./scripts/stop_dashboard.sh
+```
+
+Documentation (architecture, ROS mapping, API, tests, failure modes): [`simulation/adas_campus_sim/dashboard/README.md`](simulation/adas_campus_sim/dashboard/README.md). Screenshots of all views: [`screenshots/dashboard/`](simulation/adas_campus_sim/screenshots/dashboard/).
+
 ## Validation status
 
 See [`simulation/adas_campus_sim/RESULTS.md`](simulation/adas_campus_sim/RESULTS.md) for the full, dated results and [`test_results/SCENARIO_SUMMARY.md`](simulation/adas_campus_sim/test_results/SCENARIO_SUMMARY.md) for the latest scenario table.
@@ -111,6 +130,8 @@ Latest local validation (macOS, 2026-11-28, final configuration):
 | Workspace guard + hygiene tests | 9 passed |
 | Map validation (18 checks) / SDF validation | pass / valid |
 | YOLO checkpoint (21 classes, names match dataset YAML, dry inference) | pass |
+| Mission Control backend / frontend unit tests | 153 pytest (incl. 5 rclpy) / 38 Vitest, plus 3 Playwright smoke tests |
+| Mission Control live integration (headless Gazebo) | 10 / 10 checks ([`test_results/dashboard/live_integration.json`](simulation/adas_campus_sim/test_results/dashboard/live_integration.json)) |
 | Gazebo scenario suite | **12 / 12 pass** (clear road, pedestrian crossing, standing pedestrian, parked vehicle, barrier, tight junction, LiDAR/camera/odometry loss, localization loss, E-stop, full A→C route) |
 
 The full-route `destination_reached` scenario **failed in the earlier 2026-11-28 suite** (rear axle 0.40 m off the road). It passes after the fixes described in [`test_results/investigation/destination_reached/`](simulation/adas_campus_sim/test_results/investigation/destination_reached/). The original failing report is archived unchanged.
@@ -132,9 +153,12 @@ Full list: [`docs/LIMITATIONS_AND_SAFETY.md`](simulation/adas_campus_sim/docs/LI
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request:
 - **`ros2-build-test`** (container `ros:jazzy-ros-base-noble`): `rosdep install`, `colcon build`, `colcon test`, workspace guard tests, map validation, reproducible-world check and `gz sdf -k` validation.
+  It also runs the dashboard backend's rclpy tests (real gateway, private ROS domain, no simulator).
 - **`yolo-checkpoint`**: CPU PyTorch + Ultralytics; checks that the campus checkpoint loads, its class names match the dataset YAML, and a dry inference runs.
+- **`dashboard-frontend`**: `npm ci`, TypeScript type check, ESLint, Vitest unit tests and the production build.
+- **`dashboard-backend`**: ruff, mypy (strict) and pytest in a plain Python 3.12 environment (ROS-disconnected mode).
 
-**Not run in CI:** the Gazebo scenario suite. It needs GPU-rendered sensors and about 45 minutes of simulated driving, which GitHub-hosted runners can't provide reliably. Run it locally with `scripts/run_all_scenarios.sh`.
+**Not run in CI:** the Gazebo scenario suite, the dashboard's live integration check and the Playwright browser tests (they need a running simulator). It needs GPU-rendered sensors and about 45 minutes of simulated driving, which GitHub-hosted runners can't provide reliably. Run it locally with `scripts/run_all_scenarios.sh`.
 
 ## Roadmap
 

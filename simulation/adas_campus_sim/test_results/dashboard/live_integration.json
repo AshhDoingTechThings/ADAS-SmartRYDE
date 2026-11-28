@@ -1,0 +1,152 @@
+{
+  "runs": [
+    {
+      "phase": "live",
+      "utc": "2026-11-28T02:44:33+00:00",
+      "passed": true,
+      "checks": [
+        {
+          "n": 1,
+          "name": "backend connects to ROS",
+          "passed": true,
+          "evidence": {
+            "ros": "connected",
+            "detail": "connected; 25 simulator nodes in the graph",
+            "gazebo": true
+          }
+        },
+        {
+          "n": 2,
+          "name": "dashboard receives live vehicle telemetry",
+          "passed": true,
+          "evidence": {
+            "telemetry_msgs_6s": 62,
+            "with_pose": 62,
+            "odometry_rate_hz": 29.7,
+            "last_pose": {
+              "x": 40.388,
+              "y": 0.196,
+              "yaw": 0.0033,
+              "frame": "map",
+              "stamp": 2035.62
+            }
+          }
+        },
+        {
+          "n": 3,
+          "name": "map renders the simulator's own map",
+          "passed": true,
+          "evidence": {
+            "keepout_origin": [
+              -19.2,
+              -45.2
+            ],
+            "resolution": 0.2,
+            "repo_maps_identical_to_map_server_share": true,
+            "served_png_pixels_equal_pgm": true,
+            "geojson_features": 66,
+            "warning": "PROVISIONAL MAP \u2014 NOT A SURVEYED VJIT CAMPUS MAP"
+          }
+        },
+        {
+          "n": 4,
+          "name": "LiDAR data updates the display",
+          "passed": true,
+          "evidence": {
+            "scan_msgs_6s": 30,
+            "points_last": 225,
+            "frame": "map"
+          }
+        },
+        {
+          "n": 5,
+          "name": "camera availability reported correctly",
+          "passed": true,
+          "evidence": {
+            "camera_available": true,
+            "annotated_available": true,
+            "frames_6s": {
+              "camera": 30,
+              "camera_annotated": 12
+            },
+            "frame_size": [
+              640,
+              480
+            ]
+          }
+        },
+        {
+          "n": 6,
+          "name": "YOLO shows actual detections or a truthful empty state",
+          "passed": true,
+          "evidence": {
+            "available": true,
+            "model": "campus_yolov8n_train4_best.pt",
+            "detections": 0,
+            "frames_processed": 4050,
+            "last_inference_ms": 79.0
+          }
+        },
+        {
+          "n": 7,
+          "name": "safety state follows the real supervisor",
+          "passed": true,
+          "evidence": {
+            "before": "DISARMED",
+            "arm_response": "AUTONOMOUS_SIM",
+            "state_after": "AUTONOMOUS_SIM"
+          }
+        },
+        {
+          "n": 8,
+          "name": "permitted Nav2 destination sent, feedback received",
+          "passed": true,
+          "evidence": {
+            "target": "MAIN_ROAD_EAST",
+            "goal_id": "91383c5e82ae4057ab56b49146e8226b",
+            "feedback_samples": 13,
+            "distance_remaining_first_last": [
+              41.62,
+              38.55
+            ],
+            "cart_moved_m": 2.92
+          }
+        },
+        {
+          "n": 9,
+          "name": "E-stop service response displayed correctly",
+          "passed": true,
+          "evidence": {
+            "estop_response": "EMERGENCY_STOP latched",
+            "state": "EMERGENCY_STOP",
+            "rearm_while_latched": "cannot arm from EMERGENCY_STOP"
+          }
+        }
+      ]
+    },
+    {
+      "phase": "disconnected",
+      "utc": "2026-11-28T02:49:37+00:00",
+      "passed": true,
+      "checks": [
+        {
+          "n": 10,
+          "name": "disconnecting ROS produces an explicit disconnected state",
+          "passed": true,
+          "evidence": {
+            "ros": "no_peers",
+            "ros_detail": "connected to ROS 2, but simulator node(s) safety_supervisor, gz_bridge not found \u2014 is the simulation running?",
+            "gazebo": "/clock stale for 12.8 s (Gazebo stopped or paused)",
+            "stream_statuses": [
+              "ok",
+              "stale"
+            ],
+            "pose_map": null,
+            "safety_state": null
+          }
+        }
+      ]
+    }
+  ],
+  "note": "Mission Control live integration against the headless Gazebo simulation (PROVISIONAL campus). Simulation only - says nothing about the real vehicle."
+}

@@ -66,4 +66,5 @@ implicit_reexport = true
 module = ["adas_dashboard.ros_node", "adas_dashboard.ros_executor", "adas_dashboard.ros_converters"]
 disallow_untyped_calls = false
 disallow_any_generics = false
+disallow_subclassing_any = false   # rclpy.node.Node is Any where rclpy is not installed (CI without ROS)
 warn_return_any = false

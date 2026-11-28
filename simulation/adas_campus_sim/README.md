@@ -95,7 +95,16 @@ scripts/run_all_scenarios.sh             # all 12 scenarios -> test_results/SCEN
 ```
 Scenario definitions and pass criteria: [`docs/SIMULATION_TEST_PLAN.md`](docs/SIMULATION_TEST_PLAN.md). The latest results are in [`test_results/SCENARIO_SUMMARY.md`](test_results/SCENARIO_SUMMARY.md) and in `RESULTS.md`.
 
-## 5. RViz dashboard
+## 5. Mission Control browser dashboard
+
+```bash
+python3 -m pip install -e dashboard/backend      # once, inside the adas_sim environment
+./scripts/start_dashboard.sh [--with-sim] [--dev]   # http://127.0.0.1:8765 (dev: :5173)
+./scripts/stop_dashboard.sh
+```
+Live map, digital twin, camera/YOLO, sensors, Nav2 goals, safety controls, Scenario Lab and replay. Simulation only. See [`dashboard/README.md`](dashboard/README.md).
+
+## 5b. RViz dashboard
 Shows the static map, keep-out mask, global and local costmaps, campus labels (with the PROVISIONAL banner), the cart model, the 2D LiDAR scan, ultrasonic cones, Hybrid-A\* plan, AMCL pose and covariance, the **safety state label + stop-zone outline** above the cart, the simulated camera image and the YOLO-annotated image. Tools: *2D Pose Estimate* (`/initialpose`) and *2D Goal Pose* (`/goal_pose`).
 Logs carry tags: `[SAFETY]` state changes with reasons, `[SCENARIO]` route progress, `[PERCEPTION]` model status, `[FAULT-INJECTOR]`. The live JSON status is on `ros2 topic echo /safety/status`.
 
