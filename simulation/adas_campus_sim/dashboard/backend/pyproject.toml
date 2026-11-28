@@ -29,7 +29,10 @@ include = ["adas_dashboard*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["ros: needs rclpy and the ROS 2 message packages (skipped otherwise)"]
-filterwarnings = ["ignore::DeprecationWarning:websockets.*"]
+filterwarnings = [
+    "ignore::DeprecationWarning:websockets.*",
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]
 
 [tool.ruff]
 line-length = 120

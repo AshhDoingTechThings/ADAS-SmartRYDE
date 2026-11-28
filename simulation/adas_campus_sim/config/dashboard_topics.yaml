@@ -87,13 +87,13 @@ assets:
   safety: config/safety_supervisor.yaml
 
 # Scenario reports (JSON written by scenario_runner). Committed reports are
-# read-only; dashboard-started runs go to dashboard/runtime/scenario_runs/.
+# read-only; dashboard-started runs go to <runtime dir>/scenario_runs/
+# (default dashboard/runtime/, git-ignored).
 results:
   sources:
     latest: test_results/scenarios
     archive_2026-11-28: test_results/archive/2026-11-28_final_suite
     investigation: test_results/investigation/destination_reached
-  dashboard_runs_dir: dashboard/runtime/scenario_runs
   scenario_timeout_s: 1500     # same wall-clock limit as scripts/run_scenario.sh
 
 navigation:

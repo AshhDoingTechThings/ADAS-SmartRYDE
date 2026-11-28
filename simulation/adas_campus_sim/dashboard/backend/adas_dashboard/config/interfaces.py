@@ -71,7 +71,6 @@ class Assets(_Strict):
 
 class Results(_Strict):
     sources: dict[str, str]
-    dashboard_runs_dir: str
     scenario_timeout_s: float = Field(gt=0.0)
 
 
