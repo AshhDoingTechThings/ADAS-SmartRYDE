@@ -32,7 +32,7 @@ from rclpy.node import Node
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Bool, Float32, Float64
 
-from .config_utils import HARDWARE_OUTPUT_ENABLED, load_vehicle
+from .config_utils import HARDWARE_OUTPUT_ENABLED, effective_max_speed, load_vehicle
 from .kinematics import (LongitudinalConfig, LongitudinalState, ackermann_wheel_angles,
                          bicycle_angle_from_wheels, longitudinal_step, rate_limit, rear_wheel_speeds)
 
@@ -53,7 +53,8 @@ class VehicleInterfaceSim(Node):
         self.max_steer = float(v["max_steering_angle"])
         self.max_steer_rate = float(v["max_steering_rate"])
         self.lcfg = LongitudinalConfig(
-            max_speed=float(v["max_speed"]), hard_max_speed=float(v["hard_max_speed"]),
+            max_speed=effective_max_speed(v, float(self.declare_parameter("max_speed", 0.0).value)),
+            hard_max_speed=float(v["hard_max_speed"]),
             allow_reverse=bool(v["allow_reverse"]), max_acceleration=float(v["max_acceleration"]),
             max_deceleration=float(v["max_deceleration"]), brake_deceleration=float(v["brake_deceleration"]),
             actuator_time_constant=float(v["actuator_time_constant"]))

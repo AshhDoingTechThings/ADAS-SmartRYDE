@@ -20,6 +20,7 @@ python3 -m pip install -e dashboard/backend   # once: FastAPI, uvicorn, pydantic
 | *(none)* | Production mode. Builds the frontend if `src/` is newer than `dist/`; FastAPI serves it and the API at **http://127.0.0.1:8765** |
 | `--with-sim` | Also starts the existing simulation (`campus_sim.launch.py rviz:=false`). Refused if a simulator is already running (`/safety_supervisor` in the graph) |
 | `--gui` | With `--with-sim`, also opens the Gazebo GUI |
+| `--max-speed M` | With `--with-sim`, sets the speed cap in m/s for the whole drive chain: Nav2's target speed, the command adapter, the simulated vehicle interface and the safety supervisor. Default 0.5 (`vehicle_dimensions.yaml`, the speed the scenario suite was validated at); maximum `hard_max_speed` = 3.0. Same as `ros2 launch … max_speed:=M`. **Only 0.5 m/s is validated.** At 1.5 m/s `pedestrian_crossing` failed with 0.002 m clearance ([speed study](../test_results/speed_study/README.md)) |
 | `--dev` | Also runs the Vite dev server (hot reload) at **http://127.0.0.1:5173**, which proxies `/api` and `/ws` to the backend |
 | `--no-browser` | Do not open a browser |
 

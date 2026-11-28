@@ -67,7 +67,7 @@ ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose \
 ```
 E-stop / reset: `ros2 service call /safety/estop std_srvs/srv/Trigger`, then `ros2 service call /safety/reset std_srvs/srv/Trigger` and re-arm.
 
-Useful launch arguments: `gui:=false rviz:=false` (headless), `perception:=false`, `nav:=false`, `start:=WEST_START`, `max_speed:=0.3`, `model_path:=/path/to/best.pt`.
+Useful launch arguments: `gui:=false rviz:=false` (headless), `perception:=false`, `nav:=false`, `start:=WEST_START`, `max_speed:=1.5` (speed cap in m/s for Nav2, the drive chain and the supervisor; default 0.5, maximum 3.0), `model_path:=/path/to/best.pt`.
 
 Stop everything: `scripts/stop_sim.sh`.
 

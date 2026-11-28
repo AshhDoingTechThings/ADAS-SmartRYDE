@@ -8,7 +8,7 @@ export function VehicleTelemetry({ vehicle, maxSpeed }: { vehicle: VehicleState 
   const locTone = loc === null ? "neutral" : v?.localization_ok ? "ok" : "warn";
   return (
     <div className="grid grid-cols-2 gap-2 xl:grid-cols-3" data-testid="vehicle-telemetry">
-      <Stat label="Speed (EKF)" value={fmt(v?.speed_mps, 2)} unit="m/s" hint={maxSpeed ? `cap ${fmt(maxSpeed, 2)} m/s` : undefined} testId="stat-speed" />
+      <Stat label="Speed (EKF)" value={fmt(v?.speed_mps, 2)} unit="m/s" hint={maxSpeed ? `default cap ${fmt(maxSpeed, 2)} m/s (launch max_speed:= overrides)` : undefined} testId="stat-speed" />
       <Stat label="Speed cmd" value={fmt(v?.speed_command_mps, 2)} unit="m/s" hint="after supervisor gate" />
       <Stat label="Wheel odom" value={fmt(v?.wheel_speed_mps, 2)} unit="m/s" />
       <Stat label="Steering" value={deg(v?.steering_angle_rad)} hint={`cmd ${deg(v?.steering_command_rad)}`} />

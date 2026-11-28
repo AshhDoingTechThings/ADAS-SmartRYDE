@@ -18,7 +18,9 @@ Arguments
   model_path   YOLO checkpoint (default: assets/yolo/campus_yolov8n_train4_best.pt)
   start        waypoint name for scenario:=none (default A_BLOCK_GATE)
   results_dir  where scenario JSON reports are written
-  max_speed    supervisor speed cap override in m/s (default from vehicle_dimensions.yaml)
+  max_speed    speed cap in m/s for the whole drive chain - Nav2 controller target speed,
+               command adapter, simulated vehicle interface and safety supervisor
+               (default: max_speed in vehicle_dimensions.yaml; never above hard_max_speed)
 """
 from __future__ import annotations
 
@@ -95,6 +97,9 @@ def _setup(context, *args, **kwargs):
     sensor_cfg = cfg_dir / "sensors.yaml"
     vehicle = yaml.safe_load(vehicle_cfg.read_text())["vehicle"]
     max_speed = float(get("max_speed") or vehicle["max_speed"])
+    if not 0.0 < max_speed <= float(vehicle["hard_max_speed"]):
+        raise RuntimeError(f"max_speed:={max_speed} must be > 0 and <= hard_max_speed "
+                           f"({vehicle['hard_max_speed']} m/s in vehicle_dimensions.yaml)")
     waypoints = yaml.safe_load((cfg_dir / "campus_waypoints.yaml").read_text())
     scen = yaml.safe_load((cfg_dir / "scenarios.yaml").read_text())
 
@@ -149,9 +154,9 @@ def _setup(context, *args, **kwargs):
              parameters=[sim, {"vehicle_config_file": str(vehicle_cfg), "sensor_config_file": str(sensor_cfg)}],
              output="log"),
         Node(package="adas_vehicle_control", executable="vehicle_interface_sim", name="vehicle_interface_sim",
-             parameters=[sim, {"vehicle_config_file": str(vehicle_cfg)}], output="screen"),
+             parameters=[sim, {"vehicle_config_file": str(vehicle_cfg), "max_speed": max_speed}], output="screen"),
         Node(package="adas_vehicle_control", executable="command_adapter", name="ackermann_command_adapter",
-             parameters=[sim, {"vehicle_config_file": str(vehicle_cfg)}], output="log"),
+             parameters=[sim, {"vehicle_config_file": str(vehicle_cfg), "max_speed": max_speed}], output="log"),
         Node(package="adas_safety_supervisor", executable="safety_supervisor", name="safety_supervisor",
              parameters=[str(cfg_dir / "safety_supervisor.yaml"),
                          {"sensor_config_file": str(sensor_cfg), "max_speed": max_speed,
@@ -185,7 +190,8 @@ def _setup(context, *args, **kwargs):
             Node(package="nav2_planner", executable="planner_server", name="planner_server", output="log",
                  parameters=[nav_yaml]),
             Node(package="nav2_controller", executable="controller_server", name="controller_server", output="log",
-                 parameters=[nav_yaml], remappings=[("cmd_vel", "/nav/cmd_vel")]),
+                 parameters=[nav_yaml, {"FollowPath.desired_linear_vel": max_speed}],
+                 remappings=[("cmd_vel", "/nav/cmd_vel")]),
             Node(package="nav2_behaviors", executable="behavior_server", name="behavior_server", output="log",
                  parameters=[nav_yaml], remappings=[("cmd_vel", "/nav/cmd_vel")]),
             Node(package="nav2_bt_navigator", executable="bt_navigator", name="bt_navigator", output="log",

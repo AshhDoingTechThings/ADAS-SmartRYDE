@@ -76,3 +76,12 @@ def test_keepout_filter_topics_are_absolute():
     kf = nav["global_costmap"]["global_costmap"]["ros__parameters"]["keepout_filter"]
     assert kf["filter_info_topic"] == info["filter_info_topic"]
     assert "keepout_filter" in nav["global_costmap"]["global_costmap"]["ros__parameters"]["filters"]
+
+
+def test_max_speed_reaches_the_whole_drive_chain():
+    """max_speed:= must set Nav2's target speed, the adapter, the vehicle interface and the supervisor."""
+    text = (PKG / "launch" / "campus_sim.launch.py").read_text()
+    assert '"FollowPath.desired_linear_vel": max_speed' in text
+    assert text.count('"vehicle_config_file": str(vehicle_cfg), "max_speed": max_speed') == 2   # interface + adapter
+    assert '"max_speed": max_speed,\n                          "camera_required": True' in text   # supervisor
+    assert "must be > 0 and <= hard_max_speed" in text

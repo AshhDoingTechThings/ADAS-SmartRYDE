@@ -3,7 +3,7 @@
 #
 #   cd ~/ADAS-SmartRYDE/simulation/adas_campus_sim
 #   source scripts/env.sh
-#   ./scripts/start_dashboard.sh [--with-sim] [--gui] [--dev] [--no-browser]
+#   ./scripts/start_dashboard.sh [--with-sim] [--gui] [--max-speed M] [--dev] [--no-browser]
 #
 #   (default)     production mode: builds the frontend if needed; the FastAPI backend serves it
 #                 at http://127.0.0.1:8765
@@ -11,6 +11,9 @@
 #   --with-sim    also start the existing Gazebo simulation (campus_sim.launch.py, rviz:=false),
 #                 refused if a simulator is already running
 #   --gui         with --with-sim: open the Gazebo GUI as well
+#   --max-speed M with --with-sim: speed cap in m/s for Nav2, the drive chain and the safety
+#                 supervisor (default 0.5 from vehicle_dimensions.yaml, the validated value;
+#                 at most hard_max_speed = 3.0)
 #   --no-browser  do not open a browser window
 #
 # Every process started here runs in its own process group; its group id is recorded in
@@ -26,18 +29,26 @@ FRONTEND="$WS/dashboard/frontend"
 BACKEND="$WS/dashboard/backend"
 HOST="${ADAS_DASHBOARD_HOST:-127.0.0.1}"
 PORT="${ADAS_DASHBOARD_PORT:-8765}"
-DEV=0 WITH_SIM=0 GUI=false OPEN_BROWSER=1
+DEV=0 WITH_SIM=0 GUI=false OPEN_BROWSER=1 MAX_SPEED=""
 
-for arg in "$@"; do
-  case "$arg" in
+while [ $# -gt 0 ]; do
+  case "$1" in
     --dev) DEV=1 ;;
     --with-sim) WITH_SIM=1 ;;
     --gui) GUI=true ;;
+    --max-speed) MAX_SPEED="${2:-}"; shift ;;
+    --max-speed=*) MAX_SPEED="${1#*=}" ;;
     --no-browser) OPEN_BROWSER=0 ;;
-    -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
-    *) echo "unknown option: $arg (see --help)" >&2; exit 2 ;;
+    -h|--help) sed -n '2,25p' "$0"; exit 0 ;;
+    *) echo "unknown option: $1 (see --help)" >&2; exit 2 ;;
   esac
+  shift
 done
+if [ -n "$MAX_SPEED" ]; then
+  [ "$WITH_SIM" = 1 ] || { echo "--max-speed needs --with-sim (or pass max_speed:= to your own ros2 launch)" >&2; exit 2; }
+  python3 -c "import sys; v=float(sys.argv[1]); sys.exit(0 if 0 < v <= 3.0 else 1)" "$MAX_SPEED" 2>/dev/null \
+    || { echo "--max-speed must be a number in (0, 3.0] m/s, got '$MAX_SPEED'" >&2; exit 2; }
+fi
 
 say()  { printf '[dashboard] %s\n' "$*"; }
 fail() { printf '[dashboard] ERROR: %s\n' "$*" >&2; exit 1; }
@@ -107,7 +118,12 @@ if [ "$WITH_SIM" = 1 ]; then
     say "a simulator is already running (found /safety_supervisor) - not starting a second one"
   else
     start_group sim "$LOGS/sim.log" "campus_sim.launch.py" \
-      ros2 launch adas_gazebo_bringup campus_sim.launch.py gui:="$GUI" rviz:=false
+      ros2 launch adas_gazebo_bringup campus_sim.launch.py gui:="$GUI" rviz:=false ${MAX_SPEED:+max_speed:="$MAX_SPEED"}
+    [ -n "$MAX_SPEED" ] && say "speed cap: $MAX_SPEED m/s (Nav2, drive chain and safety supervisor)"
+    if [ -n "$MAX_SPEED" ] && python3 -c "import sys; sys.exit(0 if float(sys.argv[1]) > 0.5 else 1)" "$MAX_SPEED"; then
+      say "WARNING: only 0.5 m/s is validated. At 1.5 m/s pedestrian_crossing failed (0.002 m clearance):"
+      say "         see test_results/speed_study/README.md"
+    fi
   fi
 fi
 

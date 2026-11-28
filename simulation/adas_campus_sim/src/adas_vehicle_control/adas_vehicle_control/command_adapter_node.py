@@ -17,7 +17,7 @@ from ackermann_msgs.msg import AckermannDriveStamped
 from geometry_msgs.msg import Twist
 from rclpy.node import Node
 
-from .config_utils import load_vehicle
+from .config_utils import effective_max_speed, load_vehicle
 from .kinematics import twist_to_ackermann
 
 
@@ -27,7 +27,8 @@ class CommandAdapter(Node):
         v = load_vehicle(str(self.declare_parameter("vehicle_config_file", "").value))
         self.wheelbase = float(v["wheelbase"])
         self.max_steer = float(v["max_steering_angle"])
-        self.max_speed = min(float(v["max_speed"]), float(v["hard_max_speed"]))
+        # max_speed parameter (from the launch argument) > 0 overrides vehicle_dimensions.yaml
+        self.max_speed = effective_max_speed(v, float(self.declare_parameter("max_speed", 0.0).value))
         self.allow_reverse = bool(v["allow_reverse"])
         self.last_steer = 0.0
         self.pub = self.create_publisher(AckermannDriveStamped, "/vehicle/ackermann_cmd_request", 10)

@@ -92,3 +92,15 @@ def test_integrate_bicycle_circle():
     ang = 10.0 / r
     assert pose.x == pytest.approx(r * math.sin(ang), abs=1e-6)
     assert pose.y == pytest.approx(r * (1 - math.cos(ang)), abs=1e-6)
+
+
+def test_effective_max_speed_override_and_hard_cap():
+    from adas_vehicle_control.config_utils import effective_max_speed
+    v = {"max_speed": 0.5, "hard_max_speed": 3.0}
+    assert effective_max_speed(v) == 0.5                 # default: vehicle_dimensions.yaml
+    assert effective_max_speed(v, 0.0) == 0.5
+    assert effective_max_speed(v, 1.5) == 1.5            # launch override
+    assert effective_max_speed(v, 3.0) == 3.0
+    for bad in (3.01, -1.0, float("nan")):
+        with pytest.raises(ValueError):
+            effective_max_speed(v, bad)
