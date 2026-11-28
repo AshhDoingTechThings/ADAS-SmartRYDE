@@ -71,12 +71,16 @@ jobs:
       - name: Dashboard backend tests with rclpy (no simulator, private ROS domain)
         working-directory: ${{ env.WS }}
         run: |
-          apt-get install -y --no-install-recommends python3-venv python3-pip ros-jazzy-tf2-ros-py ros-jazzy-diagnostic-msgs
-          python3 -m venv --system-site-packages /tmp/dashboard-venv
-          /tmp/dashboard-venv/bin/pip install --quiet -e "dashboard/backend[dev]"
-          source /opt/ros/jazzy/setup.bash
-          source install/setup.bash
-          /tmp/dashboard-venv/bin/python -m pytest -v dashboard/backend/tests
+          set -o pipefail
+          mkdir -p log
+          {
+            apt-get install -y --no-install-recommends python3-venv python3-pip ros-jazzy-tf2-ros-py ros-jazzy-diagnostic-msgs
+            python3 -m venv --system-site-packages /tmp/dashboard-venv
+            /tmp/dashboard-venv/bin/pip install --quiet -e "dashboard/backend[dev]"
+            source /opt/ros/jazzy/setup.bash
+            source install/setup.bash
+            /tmp/dashboard-venv/bin/python -m pytest -v -rfE --tb=short dashboard/backend/tests
+          } 2>&1 | tee log/dashboard_backend_tests.log
 
       - name: Generated world is reproducible and valid SDF
         working-directory: ${{ env.WS }}
@@ -96,7 +100,7 @@ jobs:
         run: |
           # Job logs need authentication; annotations are visible to anyone with read access.
           shopt -s nullglob
-          for f in log/latest_build/*/stderr.log log/latest_test/*/stderr.log log/latest_build/*/streams.log; do
+          for f in log/dashboard_backend_tests.log log/latest_build/*/stderr.log log/latest_test/*/stderr.log log/latest_build/*/streams.log; do
             [ -s "$f" ] || continue
             pkg="$(basename "$(dirname "$f")")"
             msg="$(tail -c 1800 "$f" | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
