@@ -14,6 +14,7 @@ It:
     python -m mapping.scripts.extract_gps_evidence                       # validate + spread + figure
     python -m mapping.scripts.extract_gps_evidence --ocr ../real_world_data/vjit_green_campus_pdf/photos
 """
+
 from __future__ import annotations
 
 import argparse
@@ -31,12 +32,30 @@ from mapping.scripts.transform_coordinates import MAPPING_DIR, load_frame, to_en
 
 CSV_PATH = MAPPING_DIR / "source_data" / "gps_control_points.csv"
 REQUIRED_COLUMNS = [
-    "point_id", "source_file", "pdf_page", "photo_id", "latitude", "longitude", "capture_date", "capture_time",
-    "gps_source", "visible_landmark", "location_description", "coordinate_confidence", "coordinate_type",
-    "duplicate_status", "verification_status", "notes",
+    "point_id",
+    "source_file",
+    "pdf_page",
+    "photo_id",
+    "latitude",
+    "longitude",
+    "capture_date",
+    "capture_time",
+    "gps_source",
+    "visible_landmark",
+    "location_description",
+    "coordinate_confidence",
+    "coordinate_type",
+    "duplicate_status",
+    "verification_status",
+    "notes",
 ]
-EXTRA_COLUMNS = ["horizontal_accuracy_m", "elevation_printed", "printed_latitude", "printed_longitude",
-                 "position_fix_group"]
+EXTRA_COLUMNS = [
+    "horizontal_accuracy_m",
+    "elevation_printed",
+    "printed_latitude",
+    "printed_longitude",
+    "position_fix_group",
+]
 COORDINATE_TYPES = {"CAMERA_CAPTURE_POSITION", "VERIFIED_LANDMARK", "BUILDING_REFERENCE", "ROAD_REFERENCE", "UNKNOWN"}
 CONFIDENCES = {"HIGH", "MEDIUM", "LOW", "UNKNOWN"}
 # Plausibility window: the Hyderabad metropolitan area. A transcription slip in the integer degrees lands outside.
@@ -83,7 +102,9 @@ def validate(rows: list[dict], header: list[str] | None = None) -> list[str]:
             issues.append(f"{pid}: coordinate_type {r['coordinate_type']!r} not in {sorted(COORDINATE_TYPES)}")
         if r["coordinate_confidence"] not in CONFIDENCES:
             issues.append(f"{pid}: coordinate_confidence {r['coordinate_confidence']!r} not in {sorted(CONFIDENCES)}")
-        if r["coordinate_type"] != "CAMERA_CAPTURE_POSITION" and not r["verification_status"].endswith("_POSITION_VERIFIED"):
+        if r["coordinate_type"] != "CAMERA_CAPTURE_POSITION" and not r["verification_status"].endswith(
+            "_POSITION_VERIFIED"
+        ):
             issues.append(f"{pid}: {r['coordinate_type']} claimed without an independent position verification")
         m = DUP_RE.match(r["duplicate_status"])
         if not m:
@@ -132,8 +153,12 @@ def spread(rows: list[dict]) -> dict:
     return {
         "unique_position_fixes": len(fixes),
         "records": len(rows),
-        "enu_bbox_m": {"x_min": round(min(xs), 2), "x_max": round(max(xs), 2),
-                       "y_min": round(min(ys), 2), "y_max": round(max(ys), 2)},
+        "enu_bbox_m": {
+            "x_min": round(min(xs), 2),
+            "x_max": round(max(xs), 2),
+            "y_min": round(min(ys), 2),
+            "y_max": round(max(ys), 2),
+        },
         "extent_m": {"east_west": round(max(xs) - min(xs), 1), "north_south": round(max(ys) - min(ys), 1)},
         "closest_pair_m": [round(pair[0][0], 2), pair[0][1], pair[0][2]],
         "farthest_pair_m": [round(pair[-1][0], 1), pair[-1][1], pair[-1][2]],
@@ -188,12 +213,17 @@ def ocr_crosscheck(rows: list[dict], photos: Path) -> dict:
     counts: dict[str, int] = {}
     for v in results.values():
         counts[v["result"]] = counts.get(v["result"], 0) + 1
-    return {"status": "RUN", "engine": "tesseract --psm 11, 3x upscale, normal + inverted", "counts": counts,
-            "per_point": results}
+    return {
+        "status": "RUN",
+        "engine": "tesseract --psm 11, 3x upscale, normal + inverted",
+        "counts": counts,
+        "per_point": results,
+    }
 
 
 def plot(rows: list[dict], out: Path) -> None:
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
@@ -202,18 +232,22 @@ def plot(rows: list[dict], out: Path) -> None:
     nodes = {e["id"]: (e["lon"], e["lat"]) for e in snap["elements"] if e["type"] == "node"}
     ways = {e["id"]: e for e in snap["elements"] if e["type"] == "way"}
     fig, ax = plt.subplots(figsize=(7.5, 10))
-    for wid, style, label in ((75444902, dict(fc="#f2e3c9", ec="#a0753c"), "OSM site outline (way 75444902)"),
-                              (1015402350, dict(fc="none", ec="#4f7f3a", ls="--"), "OSM 'VJIT Ground' (way 1015402350)")):
+    for wid, style, label in (
+        (75444902, dict(fc="#f2e3c9", ec="#a0753c"), "OSM site outline (way 75444902)"),
+        (1015402350, dict(fc="none", ec="#4f7f3a", ls="--"), "OSM 'VJIT Ground' (way 1015402350)"),
+    ):
         xy = [to_enu(frame, *nodes[n]) for n in ways[wid]["nodes"]]
         ax.add_patch(plt.Polygon(xy, closed=True, lw=1.2, label=label, **style))
     for e in ways.values():
         t = e.get("tags", {})
         if "highway" in t:
             xy = [to_enu(frame, *nodes[n]) for n in e["nodes"] if n in nodes]
-            ax.plot(*zip(*xy), color="#8a8a8a", lw=0.8, zorder=1)
+            ax.plot(*zip(*xy, strict=True), color="#8a8a8a", lw=0.8, zorder=1)
     ax.plot([], [], color="#8a8a8a", lw=0.8, label="OSM roads (context, outside campus)")
-    styles = {"NoteCam": ("#c0392b", "o", "NoteCam fix (circle = stated accuracy)"),
-              "GPS Map Camera": ("#6c3483", "s", "GPS Map Camera fix (no accuracy printed)")}
+    styles = {
+        "NoteCam": ("#c0392b", "o", "NoteCam fix (circle = stated accuracy)"),
+        "GPS Map Camera": ("#6c3483", "s", "GPS Map Camera fix (no accuracy printed)"),
+    }
     done = set()
     for r in unique_fixes(rows):
         key = "NoteCam" if r["gps_source"].startswith("NoteCam") else "GPS Map Camera"
@@ -223,8 +257,9 @@ def plot(rows: list[dict], out: Path) -> None:
         done.add(key)
         if r["horizontal_accuracy_m"] and float(r["horizontal_accuracy_m"]) <= 25:
             ax.add_patch(plt.Circle((x, y), float(r["horizontal_accuracy_m"]), fill=False, color=col, lw=0.7))
-        ax.annotate(r["point_id"].replace("GPS-", ""), (x, y), xytext=(4, 3), textcoords="offset points",
-                    fontsize=7, color=col)
+        ax.annotate(
+            r["point_id"].replace("GPS-", ""), (x, y), xytext=(4, 3), textcoords="offset points", fontsize=7, color=col
+        )
     ax.set_xlim(-200, 120)
     ax.set_ylim(-260, 230)
     ax.set_aspect("equal")
@@ -233,8 +268,15 @@ def plot(rows: list[dict], out: Path) -> None:
     ax.set_ylabel("y north [m]")
     ax.set_title("VJIT GPS camera positions (unique fixes) over OSM features", fontsize=10)
     ax.legend(loc="lower left", fontsize=7, framealpha=0.9)
-    ax.text(0.99, 0.005, "Map data (c) OpenStreetMap contributors, ODbL", transform=ax.transAxes,
-            ha="right", va="bottom", fontsize=6)
+    ax.text(
+        0.99,
+        0.005,
+        "Map data (c) OpenStreetMap contributors, ODbL",
+        transform=ax.transAxes,
+        ha="right",
+        va="bottom",
+        fontsize=6,
+    )
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=130, bbox_inches="tight", metadata={"Software": None})
     plt.close(fig)
@@ -252,8 +294,11 @@ def main(argv: list[str] | None = None) -> int:
         header = next(csv.reader(fh))
     rows = read_points(a.csv)
     issues = validate(rows, header)
-    report: dict = {"csv": str(a.csv.relative_to(MAPPING_DIR.parent)) if a.csv.is_relative_to(MAPPING_DIR.parent)
-                    else a.csv.name, "validation_issues": issues, "spread": spread(rows)}
+    report: dict = {
+        "csv": str(a.csv.relative_to(MAPPING_DIR.parent)) if a.csv.is_relative_to(MAPPING_DIR.parent) else a.csv.name,
+        "validation_issues": issues,
+        "spread": spread(rows),
+    }
     report["by_source"] = {}
     for r in rows:
         k = r["gps_source"]
@@ -269,8 +314,16 @@ def main(argv: list[str] | None = None) -> int:
     a.out.write_text(json.dumps(report, indent=2) + "\n")
     if not a.no_figure:
         plot(rows, a.figure)
-    print(json.dumps({"issues": issues, "unique_fixes": report["spread"]["unique_position_fixes"],
-                      "ocr": report.get("ocr_crosscheck", {}).get("counts")}, indent=2))
+    print(
+        json.dumps(
+            {
+                "issues": issues,
+                "unique_fixes": report["spread"]["unique_position_fixes"],
+                "ocr": report.get("ocr_crosscheck", {}).get("counts"),
+            },
+            indent=2,
+        )
+    )
     return 1 if issues else 0
 
 

@@ -9,6 +9,7 @@ UTM and an independent cross-check of the ENU transform.
     python -m mapping.scripts.transform_coordinates --check
     python -m mapping.scripts.transform_coordinates --lat 17.345658 --lon 78.323985
 """
+
 from __future__ import annotations
 
 import argparse
@@ -40,15 +41,20 @@ class LocalFrame:
     @property
     def datum(self) -> dict:
         """The ``properties.datum`` block understood by campus_geometry.load_layout."""
-        return {"lat": self.lat0, "lon": self.lon0, "height": self.h0,
-                "kind": "ARBITRARY local ENU origin (mapping/config/local_frame.yaml), NOT a surveyed control point"}
+        return {
+            "lat": self.lat0,
+            "lon": self.lon0,
+            "height": self.h0,
+            "kind": "ARBITRARY local ENU origin (mapping/config/local_frame.yaml), NOT a surveyed control point",
+        }
 
 
 def load_frame(path: Path = DEFAULT_FRAME) -> LocalFrame:
     cfg = yaml.safe_load(Path(path).read_text())
     o = cfg["local_frame"]["origin"]
-    return LocalFrame(float(o["lat"]), float(o["lon"]), float(o["h_ellipsoid_m"]),
-                      cfg["geographic_crs"], cfg["projected_crs"])
+    return LocalFrame(
+        float(o["lat"]), float(o["lon"]), float(o["h_ellipsoid_m"]), cfg["geographic_crs"], cfg["projected_crs"]
+    )
 
 
 def utm_zone(lon: float) -> int:
@@ -63,7 +69,8 @@ def to_enu(frame: LocalFrame, lon: float, lat: float) -> tuple[float, float]:
 def _topocentric(frame: LocalFrame) -> Transformer:
     return Transformer.from_pipeline(
         "+proj=pipeline +step +proj=cart +ellps=WGS84 "
-        f"+step +proj=topocentric +ellps=WGS84 +lat_0={frame.lat0} +lon_0={frame.lon0} +h_0={frame.h0}")
+        f"+step +proj=topocentric +ellps=WGS84 +lat_0={frame.lat0} +lon_0={frame.lon0} +h_0={frame.h0}"
+    )
 
 
 def from_enu(frame: LocalFrame, x: float, y: float) -> tuple[float, float]:
@@ -100,7 +107,7 @@ def check(frame: LocalFrame) -> dict:
             xt, yt, _ = topo.transform(lon, lat, 0.0)
             worst_enu = max(worst_enu, math.hypot(x - xt, y - yt), math.hypot(x - dx, y - dy))
             pts.append((lon, lat, x, y))
-    for (lo1, la1, x1, y1), (lo2, la2, x2, y2) in zip(pts, pts[1:]):
+    for (lo1, la1, x1, y1), (lo2, la2, x2, y2) in zip(pts, pts[1:], strict=False):
         e1, n1 = utm.transform(lo1, la1)
         e2, n2 = utm.transform(lo2, la2)
         d_utm = math.hypot(e2 - e1, n2 - n1)
@@ -136,8 +143,16 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("--lat and --lon are required unless --check is given")
     e, n = utm_transformer(frame).transform(a.lon, a.lat)
     x, y = to_enu(frame, a.lon, a.lat)
-    print(json.dumps({"wgs84": {"lat": a.lat, "lon": a.lon}, "utm44n": {"easting": round(e, 3), "northing": round(n, 3)},
-                      "local_enu": {"x_east": round(x, 3), "y_north": round(y, 3)}}, indent=2))
+    print(
+        json.dumps(
+            {
+                "wgs84": {"lat": a.lat, "lon": a.lon},
+                "utm44n": {"easting": round(e, 3), "northing": round(n, 3)},
+                "local_enu": {"x_east": round(x, 3), "y_north": round(y, 3)},
+            },
+            indent=2,
+        )
+    )
     return 0
 
 

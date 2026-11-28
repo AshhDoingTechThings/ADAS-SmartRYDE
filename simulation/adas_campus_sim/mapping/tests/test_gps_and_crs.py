@@ -1,4 +1,5 @@
 """GPS control-point table and coordinate transforms (no raw evidence needed)."""
+
 from __future__ import annotations
 
 import copy
@@ -53,24 +54,28 @@ def _bad(rows, pid, **changes):
     return out
 
 
-@pytest.mark.parametrize("pid,changes,needle", [
-    ("GPS-02", {"latitude": "71.345849", "printed_latitude": "71.345849"}, "plausibility"),
-    ("GPS-02", {"latitude": "17.34585"}, "printed text"),
-    ("GPS-02", {"coordinate_type": "VERIFIED_LANDMARK"}, "without an independent"),
-    ("GPS-02", {"coordinate_type": "SURVEYED"}, "coordinate_type"),
-    ("GPS-13", {"duplicate_status": "DUPLICATE_OF_GPS-99"}, "missing GPS-99"),
-    ("GPS-05", {"coordinate_confidence": "MEDIUM"}, "stated accuracy 71.3"),
-    ("GPS-06", {"coordinate_confidence": "HIGH"}, "no stated accuracy"),
-    ("GPS-08", {"latitude": "17.344217", "printed_latitude": "17.344217"}, "differ from GPS-07"),
-])
+@pytest.mark.parametrize(
+    "pid,changes,needle",
+    [
+        ("GPS-02", {"latitude": "71.345849", "printed_latitude": "71.345849"}, "plausibility"),
+        ("GPS-02", {"latitude": "17.34585"}, "printed text"),
+        ("GPS-02", {"coordinate_type": "VERIFIED_LANDMARK"}, "without an independent"),
+        ("GPS-02", {"coordinate_type": "SURVEYED"}, "coordinate_type"),
+        ("GPS-13", {"duplicate_status": "DUPLICATE_OF_GPS-99"}, "missing GPS-99"),
+        ("GPS-05", {"coordinate_confidence": "MEDIUM"}, "stated accuracy 71.3"),
+        ("GPS-06", {"coordinate_confidence": "HIGH"}, "no stated accuracy"),
+        ("GPS-08", {"latitude": "17.344217", "printed_latitude": "17.344217"}, "differ from GPS-07"),
+    ],
+)
 def test_validation_catches_errors(rows, pid, changes, needle):
     issues = gps.validate(_bad(rows, pid, **changes))
     assert any(needle in i for i in issues), issues
 
 
 def test_unknown_coordinates_are_allowed_but_not_used(rows):
-    r2 = _bad(rows, "GPS-11", latitude="UNKNOWN", longitude="UNKNOWN", printed_latitude="UNKNOWN",
-              printed_longitude="UNKNOWN")
+    r2 = _bad(
+        rows, "GPS-11", latitude="UNKNOWN", longitude="UNKNOWN", printed_latitude="UNKNOWN", printed_longitude="UNKNOWN"
+    )
     assert gps.validate(r2) == []
     assert "GPS-11" not in {r["point_id"] for r in gps.unique_fixes(r2)}
 

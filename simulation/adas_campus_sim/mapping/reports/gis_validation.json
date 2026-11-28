@@ -1,0 +1,94 @@
+{
+  "result": "PASS",
+  "map_status": "VISUAL REFERENCE ONLY",
+  "map_status_reason": "no drivable geometry (roads / drivable_areas) exists",
+  "layers": {
+    "campus_boundary": 1,
+    "context_roads": 19,
+    "gps_camera_positions": 19,
+    "grounds": 1
+  },
+  "missing_layers": [
+    "roads",
+    "drivable_areas",
+    "footpaths",
+    "buildings",
+    "obstacles"
+  ],
+  "errors": [],
+  "warnings": [],
+  "gps_vs_boundary": {
+    "status": "OK",
+    "all_inside": true,
+    "per_fix": {
+      "GPS-01": {
+        "inside": true,
+        "distance_to_edge_m": 24.3
+      },
+      "GPS-02": {
+        "inside": true,
+        "distance_to_edge_m": 9.4
+      },
+      "GPS-03": {
+        "inside": true,
+        "distance_to_edge_m": 56.6
+      },
+      "GPS-04": {
+        "inside": true,
+        "distance_to_edge_m": 30.5
+      },
+      "GPS-05": {
+        "inside": true,
+        "distance_to_edge_m": 53.7
+      },
+      "GPS-06": {
+        "inside": true,
+        "distance_to_edge_m": 34.1
+      },
+      "GPS-07": {
+        "inside": true,
+        "distance_to_edge_m": 14.9
+      },
+      "GPS-09": {
+        "inside": true,
+        "distance_to_edge_m": 12.3
+      },
+      "GPS-10": {
+        "inside": true,
+        "distance_to_edge_m": 14.8
+      },
+      "GPS-11": {
+        "inside": true,
+        "distance_to_edge_m": 18.7
+      },
+      "GPS-14": {
+        "inside": true,
+        "distance_to_edge_m": 27.1
+      },
+      "GPS-15": {
+        "inside": true,
+        "distance_to_edge_m": 28.7
+      },
+      "GPS-16": {
+        "inside": true,
+        "distance_to_edge_m": 12.3
+      },
+      "GPS-17": {
+        "inside": true,
+        "distance_to_edge_m": 33.0
+      },
+      "GPS-18": {
+        "inside": true,
+        "distance_to_edge_m": 27.2
+      }
+    }
+  },
+  "geopackage": {
+    "status": "OK",
+    "errors": []
+  },
+  "road_graph": {
+    "status": "NOT BUILT",
+    "reason": "no roads layer"
+  }
+}

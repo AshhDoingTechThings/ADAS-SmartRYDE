@@ -1,0 +1,1414 @@
+{
+ "features": [
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.3219004,
+      17.3463826
+     ],
+     [
+      78.3218839,
+      17.34586
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W1015405014",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 1015405014 version 1 (2021-12-26T09:46:26Z)",
+    "highway": "residential",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM residential road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.3235367,
+      17.34763
+     ],
+     [
+      78.3234936,
+      17.3476315
+     ],
+     [
+      78.3229153,
+      17.3476517
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "private",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W1192812841",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 1192812841 version 1 (2023-07-28T07:04:27Z)",
+    "highway": "service",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM service road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.3235368,
+      17.343214
+     ],
+     [
+      78.3236032,
+      17.34315
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W1460415621",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 1460415621 version 1 (2025-12-22T06:18:34Z)",
+    "highway": "trunk_link",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM trunk_link road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.324488,
+      17.3449151
+     ],
+     [
+      78.3244992,
+      17.3461042
+     ],
+     [
+      78.3258992,
+      17.3460847
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "private",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W215233473",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 215233473 version 3 (2023-08-31T09:31:05Z)",
+    "highway": "service",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM service road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.3241636,
+      17.3446556
+     ],
+     [
+      78.3242183,
+      17.3446994
+     ],
+     [
+      78.324488,
+      17.3449151
+     ],
+     [
+      78.3247694,
+      17.345148
+     ],
+     [
+      78.3249175,
+      17.3452735
+     ],
+     [
+      78.3250835,
+      17.3454143
+     ],
+     [
+      78.3255686,
+      17.3458103
+     ],
+     [
+      78.3258992,
+      17.3460847
+     ],
+     [
+      78.3261286,
+      17.346275
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "private",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W215233491",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 215233491 version 6 (2023-08-31T09:31:05Z)",
+    "highway": "service",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM service road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.3245508,
+      17.3439549
+     ],
+     [
+      78.324582,
+      17.3433301
+     ],
+     [
+      78.3245065,
+      17.3414755
+     ],
+     [
+      78.3245231,
+      17.3389516
+     ],
+     [
+      78.3245145,
+      17.3388092
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W215338550",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 215338550 version 5 (2024-01-12T07:20:01Z)",
+    "highway": "residential",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM residential road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.3196317,
+      17.3472735
+     ],
+     [
+      78.3214452,
+      17.3472637
+     ],
+     [
+      78.3221836,
+      17.3472333
+     ],
+     [
+      78.323526,
+      17.3471866
+     ],
+     [
+      78.324256,
+      17.3471758
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W215349872",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 215349872 version 9 (2021-12-26T09:29:38Z)",
+    "highway": "unclassified",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM unclassified road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.3241603,
+      17.3437484
+     ],
+     [
+      78.3241636,
+      17.3446556
+     ],
+     [
+      78.3241908,
+      17.3453453
+     ],
+     [
+      78.3242064,
+      17.3455968
+     ],
+     [
+      78.324211,
+      17.3457071
+     ],
+     [
+      78.324222,
+      17.3459715
+     ],
+     [
+      78.3242356,
+      17.346215
+     ],
+     [
+      78.3242484,
+      17.3468161
+     ],
+     [
+      78.324255,
+      17.3471308
+     ],
+     [
+      78.324256,
+      17.3471758
+     ],
+     [
+      78.3242942,
+      17.3483704
+     ],
+     [
+      78.3243027,
+      17.3490075
+     ],
+     [
+      78.3243254,
+      17.349554
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W363901889",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 363901889 version 7 (2023-08-31T09:33:27Z)",
+    "highway": "residential",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM residential road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.3134115,
+      17.3377655
+     ],
+     [
+      78.3134528,
+      17.3377529
+     ],
+     [
+      78.3134806,
+      17.3377453
+     ],
+     [
+      78.3135671,
+      17.337729
+     ],
+     [
+      78.3136966,
+      17.3377209
+     ],
+     [
+      78.3138029,
+      17.3377194
+     ],
+     [
+      78.3143143,
+      17.3378106
+     ],
+     [
+      78.3151944,
+      17.3379657
+     ],
+     [
+      78.3155127,
+      17.3380411
+     ],
+     [
+      78.3160605,
+      17.3382245
+     ],
+     [
+      78.3169014,
+      17.3385735
+     ],
+     [
+      78.3178808,
+      17.3389822
+     ],
+     [
+      78.3180995,
+      17.3390735
+     ],
+     [
+      78.31829,
+      17.339153
+     ],
+     [
+      78.3184452,
+      17.3392227
+     ],
+     [
+      78.3190313,
+      17.3394858
+     ],
+     [
+      78.3193289,
+      17.3396828
+     ],
+     [
+      78.3194327,
+      17.3397515
+     ],
+     [
+      78.3197291,
+      17.3400033
+     ],
+     [
+      78.3199776,
+      17.3402105
+     ],
+     [
+      78.3210045,
+      17.3410665
+     ],
+     [
+      78.3220927,
+      17.3419797
+     ],
+     [
+      78.3221827,
+      17.3420597
+     ],
+     [
+      78.3223888,
+      17.3422299
+     ],
+     [
+      78.3230824,
+      17.3428245
+     ],
+     [
+      78.3235368,
+      17.343214
+     ],
+     [
+      78.3236627,
+      17.3433219
+     ],
+     [
+      78.3241603,
+      17.3437484
+     ],
+     [
+      78.324713,
+      17.3441865
+     ],
+     [
+      78.3247399,
+      17.3442092
+     ],
+     [
+      78.3255079,
+      17.3448916
+     ],
+     [
+      78.3267906,
+      17.3459694
+     ],
+     [
+      78.3269167,
+      17.3460754
+     ],
+     [
+      78.3274969,
+      17.3464952
+     ],
+     [
+      78.3276447,
+      17.3466021
+     ],
+     [
+      78.3279341,
+      17.3468277
+     ],
+     [
+      78.3281243,
+      17.3470074
+     ],
+     [
+      78.3281477,
+      17.3470296
+     ],
+     [
+      78.3282786,
+      17.3472013
+     ],
+     [
+      78.3283759,
+      17.3473704
+     ],
+     [
+      78.3286865,
+      17.3483155
+     ],
+     [
+      78.3290292,
+      17.3494487
+     ],
+     [
+      78.3293781,
+      17.3506815
+     ],
+     [
+      78.3295279,
+      17.3511043
+     ],
+     [
+      78.329652,
+      17.3513442
+     ],
+     [
+      78.3297174,
+      17.3514054
+     ],
+     [
+      78.3301724,
+      17.3523002
+     ],
+     [
+      78.3302157,
+      17.3523766
+     ],
+     [
+      78.3303946,
+      17.3526939
+     ],
+     [
+      78.3304613,
+      17.352812
+     ],
+     [
+      78.3305494,
+      17.3529679
+     ],
+     [
+      78.3306468,
+      17.3531037
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W380187098",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 380187098 version 17 (2026-05-06T04:19:45Z)",
+    "highway": "trunk",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM trunk road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.3307442,
+      17.3531019
+     ],
+     [
+      78.3306991,
+      17.3530538
+     ],
+     [
+      78.3306773,
+      17.3530257
+     ],
+     [
+      78.3305991,
+      17.3529247
+     ],
+     [
+      78.3304588,
+      17.352665
+     ],
+     [
+      78.3302985,
+      17.3523437
+     ],
+     [
+      78.3301256,
+      17.3520294
+     ],
+     [
+      78.3297857,
+      17.3514049
+     ],
+     [
+      78.3297317,
+      17.3513057
+     ],
+     [
+      78.3296107,
+      17.3510717
+     ],
+     [
+      78.3294637,
+      17.3506567
+     ],
+     [
+      78.329119,
+      17.3494474
+     ],
+     [
+      78.3287723,
+      17.3482916
+     ],
+     [
+      78.3286634,
+      17.3479387
+     ],
+     [
+      78.3285633,
+      17.3476158
+     ],
+     [
+      78.3284577,
+      17.3473352
+     ],
+     [
+      78.3283542,
+      17.3471554
+     ],
+     [
+      78.3282157,
+      17.3469738
+     ],
+     [
+      78.327994,
+      17.3467642
+     ],
+     [
+      78.3277,
+      17.346535
+     ],
+     [
+      78.3269734,
+      17.3460094
+     ],
+     [
+      78.3259909,
+      17.345186
+     ],
+     [
+      78.3255834,
+      17.3448445
+     ],
+     [
+      78.3253463,
+      17.3446313
+     ],
+     [
+      78.3247841,
+      17.344149
+     ],
+     [
+      78.3247567,
+      17.3441285
+     ],
+     [
+      78.3245508,
+      17.3439549
+     ],
+     [
+      78.3241892,
+      17.3436501
+     ],
+     [
+      78.3236707,
+      17.3432081
+     ],
+     [
+      78.3236032,
+      17.34315
+     ],
+     [
+      78.3226534,
+      17.342333
+     ],
+     [
+      78.3224483,
+      17.3421662
+     ],
+     [
+      78.3223704,
+      17.3421
+     ],
+     [
+      78.3222412,
+      17.3419903
+     ],
+     [
+      78.3221936,
+      17.3419508
+     ],
+     [
+      78.3202666,
+      17.3403392
+     ],
+     [
+      78.3197882,
+      17.3399392
+     ],
+     [
+      78.319488,
+      17.3396843
+     ],
+     [
+      78.3190761,
+      17.3394116
+     ],
+     [
+      78.3186419,
+      17.3392166
+     ],
+     [
+      78.3184158,
+      17.3391151
+     ],
+     [
+      78.3182357,
+      17.3390342
+     ],
+     [
+      78.3169454,
+      17.3384961
+     ],
+     [
+      78.3167159,
+      17.3384004
+     ],
+     [
+      78.316595,
+      17.33835
+     ],
+     [
+      78.3160931,
+      17.338145
+     ],
+     [
+      78.3157443,
+      17.3380282
+     ],
+     [
+      78.3155383,
+      17.3379593
+     ],
+     [
+      78.3154115,
+      17.3379292
+     ],
+     [
+      78.3152133,
+      17.3378822
+     ],
+     [
+      78.3143274,
+      17.3377261
+     ],
+     [
+      78.3140797,
+      17.337657
+     ],
+     [
+      78.3139677,
+      17.3376369
+     ],
+     [
+      78.313866,
+      17.3376288
+     ],
+     [
+      78.313808,
+      17.3376254
+     ],
+     [
+      78.3136943,
+      17.3376239
+     ],
+     [
+      78.3135474,
+      17.3376317
+     ],
+     [
+      78.3134506,
+      17.3376515
+     ],
+     [
+      78.3134233,
+      17.3376595
+     ],
+     [
+      78.3133817,
+      17.3376718
+     ],
+     [
+      78.3132708,
+      17.3377143
+     ],
+     [
+      78.3131208,
+      17.3377789
+     ],
+     [
+      78.3129917,
+      17.3378512
+     ],
+     [
+      78.312875,
+      17.3379267
+     ],
+     [
+      78.3127494,
+      17.3380179
+     ],
+     [
+      78.312625,
+      17.3381116
+     ],
+     [
+      78.3118448,
+      17.3387241
+     ],
+     [
+      78.3117317,
+      17.3387799
+     ],
+     [
+      78.311544,
+      17.3388727
+     ],
+     [
+      78.3112961,
+      17.3389659
+     ],
+     [
+      78.3108668,
+      17.3390812
+     ],
+     [
+      78.3104691,
+      17.3391045
+     ],
+     [
+      78.3102678,
+      17.3390936
+     ],
+     [
+      78.3100922,
+      17.339084
+     ],
+     [
+      78.3096544,
+      17.3390174
+     ],
+     [
+      78.3092673,
+      17.3389455
+     ],
+     [
+      78.309018,
+      17.3388869
+     ],
+     [
+      78.3084878,
+      17.3387621
+     ],
+     [
+      78.3081691,
+      17.3386897
+     ],
+     [
+      78.3077614,
+      17.3385822
+     ],
+     [
+      78.3072719,
+      17.3384682
+     ],
+     [
+      78.3069777,
+      17.3384081
+     ],
+     [
+      78.3065155,
+      17.3382865
+     ],
+     [
+      78.3060314,
+      17.3381648
+     ],
+     [
+      78.3055392,
+      17.3380471
+     ],
+     [
+      78.3053152,
+      17.3379831
+     ],
+     [
+      78.3051234,
+      17.3379229
+     ],
+     [
+      78.3048633,
+      17.3378218
+     ],
+     [
+      78.3046769,
+      17.3377296
+     ],
+     [
+      78.3045951,
+      17.3376822
+     ],
+     [
+      78.3044006,
+      17.3375414
+     ],
+     [
+      78.3041874,
+      17.3373865
+     ],
+     [
+      78.3038346,
+      17.3370844
+     ],
+     [
+      78.3035865,
+      17.3368757
+     ],
+     [
+      78.3033639,
+      17.3366862
+     ],
+     [
+      78.302975,
+      17.3363483
+     ],
+     [
+      78.3026572,
+      17.3360679
+     ],
+     [
+      78.3021556,
+      17.3356442
+     ],
+     [
+      78.3018082,
+      17.3353433
+     ],
+     [
+      78.3015601,
+      17.3351257
+     ],
+     [
+      78.30133,
+      17.3349263
+     ],
+     [
+      78.3010519,
+      17.3346853
+     ],
+     [
+      78.3006334,
+      17.3343217
+     ],
+     [
+      78.3003934,
+      17.3341079
+     ],
+     [
+      78.2999981,
+      17.3337647
+     ],
+     [
+      78.299814,
+      17.3336048
+     ],
+     [
+      78.2997382,
+      17.3335404
+     ],
+     [
+      78.2992642,
+      17.3331376
+     ],
+     [
+      78.2988068,
+      17.3327509
+     ],
+     [
+      78.2986993,
+      17.3326584
+     ],
+     [
+      78.2985896,
+      17.332564
+     ],
+     [
+      78.298206,
+      17.332226
+     ],
+     [
+      78.297864,
+      17.3319246
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W380187105",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 380187105 version 20 (2025-12-22T06:18:34Z)",
+    "highway": "trunk",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM trunk road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.3247567,
+      17.3441285
+     ],
+     [
+      78.324713,
+      17.3441865
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W380187108",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 380187108 version 1 (2015-11-14T04:13:14Z)",
+    "highway": "footway",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM footway road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.3221836,
+      17.3472333
+     ],
+     [
+      78.3222204,
+      17.348241
+     ],
+     [
+      78.3222587,
+      17.3491322
+     ],
+     [
+      78.3227028,
+      17.3491068
+     ],
+     [
+      78.3235711,
+      17.3490529
+     ],
+     [
+      78.3243027,
+      17.3490075
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W420174768",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 420174768 version 6 (2021-12-26T09:46:26Z)",
+    "highway": "residential",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM residential road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.3245882,
+      17.3468127
+     ],
+     [
+      78.3250667,
+      17.34682
+     ],
+     [
+      78.3269156,
+      17.3468287
+     ],
+     [
+      78.3274734,
+      17.3468313
+     ],
+     [
+      78.3274911,
+      17.3466418
+     ],
+     [
+      78.3274955,
+      17.3465937
+     ],
+     [
+      78.327502,
+      17.3465243
+     ],
+     [
+      78.3274969,
+      17.3464952
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "private",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W420174773",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 420174773 version 4 (2023-08-31T09:33:27Z)",
+    "highway": "service",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM service road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.323526,
+      17.3471866
+     ],
+     [
+      78.3235367,
+      17.34763
+     ],
+     [
+      78.3235373,
+      17.3476558
+     ],
+     [
+      78.3235711,
+      17.3490529
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W822076328",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 822076328 version 4 (2023-07-28T07:04:27Z)",
+    "highway": "service",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM service road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "digitalglobe",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.3236627,
+      17.3433219
+     ],
+     [
+      78.3236269,
+      17.3434588
+     ],
+     [
+      78.3236096,
+      17.3435553
+     ],
+     [
+      78.3236008,
+      17.3436874
+     ],
+     [
+      78.3236163,
+      17.3450595
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W822076330",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 822076330 version 1 (2020-07-02T04:54:07Z)",
+    "highway": "residential",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM residential road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "digitalglobe",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.3236008,
+      17.3436874
+     ],
+     [
+      78.3231534,
+      17.3436736
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W822076331",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 822076331 version 3 (2023-08-31T09:36:55Z)",
+    "highway": "residential",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM residential road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "digitalglobe",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.3198201,
+      17.3459011
+     ],
+     [
+      78.320227,
+      17.345903
+     ],
+     [
+      78.3206673,
+      17.3458917
+     ],
+     [
+      78.3210864,
+      17.3458813
+     ],
+     [
+      78.3214993,
+      17.3458692
+     ],
+     [
+      78.3218839,
+      17.34586
+     ],
+     [
+      78.3222726,
+      17.3458525
+     ],
+     [
+      78.3224262,
+      17.3458539
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W822085399",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 822085399 version 1 (2020-07-02T05:43:22Z)",
+    "highway": "residential",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM residential road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "digitalglobe",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.3218839,
+      17.34586
+     ],
+     [
+      78.3218739,
+      17.3451513
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W822085404",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 822085404 version 1 (2020-07-02T05:43:22Z)",
+    "highway": "residential",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM residential road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "digitalglobe",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      78.3222726,
+      17.3458525
+     ],
+     [
+      78.3222503,
+      17.3451482
+     ]
+    ],
+    "type": "LineString"
+   },
+   "properties": {
+    "access": "",
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W822085405",
+    "feature_type": "context_road",
+    "geometry_source": "OpenStreetMap way 822085405 version 1 (2020-07-02T05:43:22Z)",
+    "highway": "residential",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "OSM residential road",
+    "notes": "Context only: a public or neighbouring road near the campus, not a cart route. No width in OSM.",
+    "osm_source_tag": "digitalglobe",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  }
+ ],
+ "metadata": {
+  "crs": "EPSG:4326",
+  "generator": "mapping/scripts/build_campus_geojson.py",
+  "licence": "Map data (c) OpenStreetMap contributors, ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)",
+  "local_frame": "mapping/config/local_frame.yaml"
+ },
+ "name": "context_roads",
+ "type": "FeatureCollection"
+}
