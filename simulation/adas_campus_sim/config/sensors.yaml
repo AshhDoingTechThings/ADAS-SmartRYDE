@@ -1,0 +1,98 @@
+# =============================================================================
+# ADAS Campus Cruise - simulated sensor configuration
+# =============================================================================
+# Mount poses are relative to base_link (rear-axle centre at wheel height,
+# see vehicle_dimensions.yaml):  [x, y, z, roll, pitch, yaw]  (m, rad).
+# "z_ground" comments give the resulting height above the ground.
+#
+# All mount poses are PLACEHOLDERS until the real brackets are designed.
+# Rates/ranges marked "datasheet" come from the vendor documents listed in
+# docs/LIMITATIONS_AND_SAFETY.md (section "Sensor model sources"); values
+# marked "PLACEHOLDER" are engineering guesses and must be verified.
+# Simulated output is NOT real hardware data.
+# =============================================================================
+camera:
+  enabled: true
+  frame_id: camera_link
+  optical_frame_id: camera_optical_frame
+  # Arducam / Sony IMX477 (12.3 MP, 4056x3040 native). The simulation renders
+  # a downscaled 640x480 stream to keep the laptop real-time; lens FOV depends
+  # on the lens actually fitted -> PLACEHOLDER.
+  mount: [1.45, 0.0, 1.37, 0.0, 0.14, 0.0]   # z_ground 1.60 m, pitched 8 deg down
+  width: 640
+  height: 480
+  horizontal_fov_rad: 1.20                  # PLACEHOLDER (~69 deg, lens dependent)
+  update_rate_hz: 10.0                      # PLACEHOLDER (sim budget, sensor can do more)
+  clip_near: 0.1
+  clip_far: 120.0
+  noise_stddev: 0.007                       # PLACEHOLDER (gaussian, normalised pixel units)
+
+lidar:
+  enabled: true
+  frame_id: laser_frame
+  # Slamtec RPLIDAR A1M8 (2D, 360 deg). Datasheet: range 0.15-12 m,
+  # 5.5 Hz typical scan rate, <=1 deg angular resolution, 8000 samples/s.
+  # It is a 2D scanner - it is simulated as ONE horizontal plane, never as 3D.
+  # Mounted on a bracket ahead of the front bumper, the rear sector is
+  # occluded by the cart body, so the useful field of view is limited to
+  # +/-120 deg here (the physical sensor still spins 360 deg).
+  mount: [2.10, 0.0, 0.37, 0.0, 0.0, 0.0]   # z_ground 0.60 m
+  update_rate_hz: 5.5                       # datasheet (typical)
+  samples: 480                              # 240 deg / 0.5 deg
+  min_angle_rad: -2.0944                    # -120 deg (body occlusion, see above)
+  max_angle_rad: 2.0944                     # +120 deg
+  range_min: 0.15                           # datasheet
+  range_max: 12.0                           # datasheet
+  noise_stddev: 0.01                        # PLACEHOLDER (datasheet quotes % of range)
+
+ultrasonic:
+  enabled: true
+  # DFRobot A02YYUW waterproof ultrasonic sensor. Datasheet: 3-450 cm range,
+  # ~100 ms response. Beam width depends on mounting -> PLACEHOLDER 30 deg cone.
+  # Simulated with a narrow multi-ray gpu_lidar and reduced to sensor_msgs/Range
+  # (minimum valid ray) by adas_perception_bridge/ultrasonic_range_converter.
+  range_min: 0.03                           # datasheet
+  range_max: 4.5                            # datasheet
+  field_of_view_rad: 0.52                   # PLACEHOLDER (30 deg)
+  update_rate_hz: 10.0                      # datasheet (~100 ms response)
+  rays_horizontal: 9
+  rays_vertical: 3
+  noise_stddev: 0.01                        # PLACEHOLDER
+  sensors:
+    - name: ultrasonic_front_left
+      mount: [2.07, 0.45, 0.22, 0.0, 0.0, 0.52]    # z_ground 0.45 m, yaw +30 deg
+    - name: ultrasonic_front_center
+      mount: [2.07, 0.0, 0.22, 0.0, 0.0, 0.0]
+    - name: ultrasonic_front_right
+      mount: [2.07, -0.45, 0.22, 0.0, 0.0, -0.52]
+    - name: ultrasonic_rear
+      mount: [-0.37, 0.0, 0.22, 0.0, 0.0, 3.14159]
+
+imu:
+  enabled: true
+  frame_id: imu_link
+  # Bosch/CEVA BNO085/BNO086 class 9-axis IMU. Noise figures are PLACEHOLDERS.
+  mount: [0.80, 0.0, 0.10, 0.0, 0.0, 0.0]
+  update_rate_hz: 100.0
+  angular_velocity_noise_stddev: 0.003      # rad/s  PLACEHOLDER
+  angular_velocity_bias_stddev: 0.0005      # rad/s  PLACEHOLDER
+  linear_acceleration_noise_stddev: 0.03    # m/s^2  PLACEHOLDER
+  linear_acceleration_bias_stddev: 0.005    # m/s^2  PLACEHOLDER
+
+gnss:
+  enabled: true
+  frame_id: gps_link
+  # Basic (non-RTK) GNSS. Error model is a PLACEHOLDER (~2.5 m CEP class).
+  # NOTE: the simulated world datum is a PLACEHOLDER (lat 0, lon 0) because no
+  # surveyed VJIT control point exists. GNSS is published but NOT fused by
+  # default (see config/ekf.yaml and docs/ARCHITECTURE.md).
+  mount: [0.80, 0.0, 1.70, 0.0, 0.0, 0.0]  # roof, z_ground 1.93 m
+  update_rate_hz: 5.0
+  horizontal_noise_stddev: 1.5              # m  PLACEHOLDER
+  vertical_noise_stddev: 3.0                # m  PLACEHOLDER
+
+wheel_encoders:
+  # Simulated from Gazebo joint states (rear wheels + steering joints).
+  ticks_per_revolution: 1024                # PLACEHOLDER encoder resolution
+  velocity_noise_stddev: 0.01               # rad/s PLACEHOLDER
+  publish_rate_hz: 50.0

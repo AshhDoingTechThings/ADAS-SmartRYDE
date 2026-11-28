@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!-- Scenario obstacle: temporary road barrier PLACEHOLDER (3.2 m long, 1.0 m tall). Static.
+     Long axis along the model's +y axis. -->
+<sdf version="1.9">
+  <model name="road_barrier">
+    <static>true</static>
+    <link name="body">
+      <collision name="c"><pose>0 0 0.5 0 0 0</pose><geometry><box><size>0.3 3.2 1.0</size></box></geometry></collision>
+      <visual name="v"><pose>0 0 0.5 0 0 0</pose><geometry><box><size>0.3 3.2 1.0</size></box></geometry>
+        <material><ambient>0.95 0.8 0.05 1</ambient><diffuse>0.95 0.8 0.05 1</diffuse></material></visual>
+      <visual name="stripe"><pose>0.16 0 0.6 0 0 0</pose><geometry><box><size>0.02 3.2 0.2</size></box></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual>
+    </link>
+  </model>
+</sdf>

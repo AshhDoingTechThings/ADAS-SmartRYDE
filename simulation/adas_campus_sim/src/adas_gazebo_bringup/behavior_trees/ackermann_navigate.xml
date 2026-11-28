@@ -1,0 +1,41 @@
+<!--
+  Behaviour tree for a car-like (Ackermann) vehicle.
+  * Replans ONLY when the current path becomes invalid (blocked in the global
+    costmap) or the goal changes. Periodic replanning from the current pose was
+    harmful for a forward-only Dubins planner: near the goal or mid-turn it often
+    has no feasible path from a slightly offset pose ("no valid path found").
+  * Recovery = clear costmaps + wait. NO Spin and NO BackUp: a golf cart
+    cannot rotate in place and must not reverse blindly (no rear LiDAR
+    coverage in this sensor layout).
+-->
+<root BTCPP_format="4" main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="6" name="NavigateRecovery">
+      <PipelineSequence name="NavigateWithReplanningOnlyIfInvalid">
+        <RateController hz="1.0">
+          <RecoveryNode number_of_retries="1" name="ComputePathToPose">
+            <Fallback name="KeepPathUnlessInvalid">
+              <ReactiveSequence name="CheckIfNewPathNeeded">
+                <Inverter>
+                  <GlobalUpdatedGoal/>
+                </Inverter>
+                <IsPathValid path="{path}"/>
+              </ReactiveSequence>
+              <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased" error_code_id="{compute_path_error_code}"/>
+            </Fallback>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
+          </RecoveryNode>
+        </RateController>
+        <RecoveryNode number_of_retries="1" name="FollowPath">
+          <FollowPath path="{path}" controller_id="FollowPath" error_code_id="{follow_path_error_code}"/>
+          <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
+        </RecoveryNode>
+      </PipelineSequence>
+      <Sequence name="RecoveryActions">
+        <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
+        <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
+        <Wait wait_duration="3.0"/>
+      </Sequence>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

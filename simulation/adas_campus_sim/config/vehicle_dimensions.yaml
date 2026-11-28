@@ -1,0 +1,65 @@
+# =============================================================================
+# ADAS Campus Cruise - virtual golf cart parameters
+# =============================================================================
+# PLACEHOLDER - REPLACE WITH MEASURED DONOR-CART DATA.
+#
+# Every number below is a *provisional* value typical of the small 2-seat
+# electric golf-cart class. NONE of them were measured on the real donor cart.
+# The physics model is therefore NOT validated against the real vehicle.
+# Measure the real cart (see docs/HARDWARE_BRINGUP_PLAN.md, section 2) and
+# replace these values before drawing any conclusion about real behaviour.
+#
+# Frame convention (REP-103/REP-105):
+#   base_footprint : on the ground, directly below the centre of the REAR axle
+#   base_link      : centre of the rear axle, at wheel-centre height
+#   +x forward, +y left, +z up.
+# =============================================================================
+vehicle:
+  provisional: true
+  name: adas_golf_cart
+
+  # --- geometry [m] ---------------------------------------------------------
+  wheelbase: 1.65            # rear axle -> front axle
+  track_front: 0.90          # centre-to-centre of front tyres
+  track_rear: 0.98           # centre-to-centre of rear tyres
+  wheel_radius: 0.23
+  wheel_width: 0.20
+  rear_overhang: 0.35        # rear axle -> rear bumper
+  body_length: 2.40          # bumper to bumper
+  body_width: 1.20
+  chassis_bottom_height: 0.25  # above ground
+  chassis_top_height: 0.55     # above ground (deck / front cowl base)
+  roof_height: 1.85            # above ground
+
+  # --- mass properties --------------------------------------------------------
+  chassis_mass: 330.0        # kg, includes battery pack + one occupant (placeholder)
+  center_of_mass: [0.80, 0.0, 0.20]   # relative to base_link [m]
+  wheel_mass: 8.0
+  steering_knuckle_mass: 2.0
+  wheel_friction_mu: 1.0
+
+  # --- steering ---------------------------------------------------------------
+  # Bicycle-model steering angle limit. The real limit depends on the donor
+  # cart's steering rack; measure it.
+  max_steering_angle_deg: 30.0
+  max_steering_rate_deg_s: 40.0
+  steering_joint_limit_deg: 38.0   # inner wheel turns more than the bicycle angle
+
+  # --- longitudinal limits (simulation command limits) ---------------------
+  # Default top speed is walking pace until the model is calibrated.
+  max_speed: 0.5             # m/s  (configurable; spec default ~0.5 m/s)
+  hard_max_speed: 3.0        # m/s  absolute cap the adapter will never exceed
+  allow_reverse: false
+  max_acceleration: 0.5      # m/s^2
+  max_deceleration: 1.0      # m/s^2  normal (regenerative / coast) deceleration
+  brake_deceleration: 2.5    # m/s^2  simulated friction-brake deceleration
+  actuator_time_constant: 0.15   # s, first-order lag of throttle/brake actuators
+
+  # --- navigation footprint ---------------------------------------------------
+  footprint_padding: 0.05    # m added around the body rectangle for costmaps
+  # Planner turning radius = wheelbase / tan(max_steering_angle) plus margin.
+  # 1.65 / tan(30 deg) = 2.86 m  ->  3.2 m used by the planner (12 % margin).
+  planner_min_turning_radius: 3.2
+
+  # --- spawn defaults (overridden by scenarios) ------------------------------
+  spawn_z: 0.05
