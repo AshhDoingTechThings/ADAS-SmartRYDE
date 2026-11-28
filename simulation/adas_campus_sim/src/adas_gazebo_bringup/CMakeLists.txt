@@ -3,7 +3,7 @@ project(adas_gazebo_bringup)
 find_package(ament_cmake REQUIRED)
 
 set(WS_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../..)
-install(DIRECTORY launch rviz config behavior_trees DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY launch rviz behavior_trees DESTINATION share/${PROJECT_NAME})
 # Workspace-level, single-source-of-truth assets
 install(DIRECTORY ${WS_ROOT}/config/ DESTINATION share/${PROJECT_NAME}/ws_config)
 install(DIRECTORY ${WS_ROOT}/maps/ DESTINATION share/${PROJECT_NAME}/maps)

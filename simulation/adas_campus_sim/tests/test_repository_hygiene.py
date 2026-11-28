@@ -69,3 +69,22 @@ def test_no_machine_specific_absolute_paths_committed():
         if pattern.search(text):
             offenders.append(str(f.relative_to(WS)))
     assert not offenders, f"absolute home paths found in: {offenders}"
+
+
+def test_cmake_installed_directories_contain_committed_files():
+    """Regression (found by CI): an empty, untracked `config/` dir existed locally but not in a fresh
+    checkout, so `install(DIRECTORY ...)` failed on Ubuntu. Every installed directory must contain
+    committable files."""
+    committable = {str(f.relative_to(WS)) for f in _committable_files()}
+    problems = []
+    for cm in SRC.glob("*/CMakeLists.txt"):
+        pkg = cm.parent
+        for args in re.findall(r"install\(\s*DIRECTORY\s+(.*?)\s+DESTINATION", cm.read_text(), re.S):
+            for d in args.split():
+                d = d.replace("${WS_ROOT}", str(WS)).replace("${CMAKE_CURRENT_SOURCE_DIR}", str(pkg)).rstrip("/")
+                path = Path(d) if Path(d).is_absolute() else pkg / d
+                path = path.resolve()
+                rel = str(path.relative_to(WS)) if path.is_relative_to(WS) else str(path)
+                if not any(c == rel or c.startswith(rel + "/") for c in committable):
+                    problems.append(f"{cm.relative_to(WS)}: {d}")
+    assert not problems, f"installed directories with no committed files: {problems}"
