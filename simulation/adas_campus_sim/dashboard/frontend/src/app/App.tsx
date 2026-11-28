@@ -8,6 +8,7 @@ import { MissionControlPage } from "../pages/MissionControlPage";
 import { NavigationPage } from "../pages/NavigationPage";
 import { PerceptionPage } from "../pages/PerceptionPage";
 import { SafetyCenterPage } from "../pages/SafetyCenterPage";
+import { ScenarioLabPage } from "../pages/ScenarioLabPage";
 import { SensorDiagnosticsPage } from "../pages/SensorDiagnosticsPage";
 import { ROUTE_IDS, ROUTES } from "./routes";
 
@@ -28,6 +29,7 @@ export function App({ socketFactory }: { socketFactory?: (url: string) => WebSoc
       {route === "perception" && <PerceptionPage />}
       {route === "navigation" && <NavigationPage />}
       {route === "safety" && <SafetyCenterPage />}
+      {route === "scenarios" && <ScenarioLabPage onNavigate={navigate} />}
       {route === "sensors" && <SensorDiagnosticsPage />}
       {route === "about" && <AboutPage />}
     </AppShell>

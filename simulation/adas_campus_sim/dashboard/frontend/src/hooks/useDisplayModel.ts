@@ -1,6 +1,11 @@
-/** One view model for the map: the live vehicle pose, plan, LiDAR returns and goal. */
+/**
+ * One view model for the map / digital twin, from either the live link or the recorded replay.
+ * `source` tells every consumer which one it is; replay values are never presented as live.
+ */
 import { useMemo } from "react";
 import type { XY } from "../lib/geometry";
+import { frameAt, reportPlan, trailUntil } from "../lib/replay";
+import { useReplayStore } from "../stores/replayStore";
 import { useTelemetryStore } from "../stores/telemetryStore";
 import { useUiStore } from "../stores/uiStore";
 import { useLink } from "./useLink";
@@ -35,6 +40,27 @@ export function useDisplayModel(): DisplayModel {
   const scan = useTelemetryStore((s) => s.scan);
   const plan = useTelemetryStore((s) => s.plan);
   const trail = useTelemetryStore((s) => s.trail);
+  const report = useReplayStore((s) => s.report);
+  const track = useReplayStore((s) => s.track);
+  const t = useReplayStore((s) => s.t);
+
+  const replay = useMemo<DisplayModel | null>(() => {
+    if (mode !== "replay" || !report || !track) return null;
+    const f = frameAt(report, track, t);
+    return {
+      source: "replay",
+      pose: { x: f.x, y: f.y, yaw: f.yaw },
+      plan: reportPlan(report),
+      trail: trailUntil(track, t),
+      scanPoints: [],
+      goal: report.goal ? { x: report.goal.x, y: report.goal.y, yaw: report.goal.yaw } : null,
+      obstacles: report.obstacles.filter((o) => Array.isArray(o.poly)).map((o) => o.poly as XY[]),
+      safetyState: f.safetyState,
+      speed: f.speed,
+      simTime: f.t,
+    };
+  }, [mode, report, track, t]);
+
   const snap = link.snapshot;
   const live = useMemo<DisplayModel | null>(() => {
     if (mode !== "live" || !snap) return null;
@@ -56,5 +82,5 @@ export function useDisplayModel(): DisplayModel {
     };
   }, [mode, snap, scan, plan, trail]);
 
-  return live ?? EMPTY;
+  return replay ?? live ?? EMPTY;
 }

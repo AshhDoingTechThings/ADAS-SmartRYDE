@@ -1,4 +1,4 @@
-import { Box, Gauge, Info, type LucideIcon, Navigation, ScanSearch, Shield, Stethoscope } from "lucide-react";
+import { Box, FlaskConical, Gauge, Info, type LucideIcon, Navigation, ScanSearch, Shield, Stethoscope } from "lucide-react";
 
 export interface RouteDef {
   id: string;
@@ -12,6 +12,7 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "perception", label: "Perception", icon: ScanSearch },
   { id: "navigation", label: "Navigation", icon: Navigation },
   { id: "safety", label: "Safety Center", icon: Shield },
+  { id: "scenarios", label: "Scenario Lab", icon: FlaskConical },
   { id: "sensors", label: "Sensor Diagnostics", icon: Stethoscope },
   { id: "about", label: "System / About", icon: Info },
 ];

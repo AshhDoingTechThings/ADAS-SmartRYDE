@@ -9,14 +9,16 @@ import { CampusMap } from "../components/map/CampusMap";
 import { NavFeedbackPanel } from "../components/navigation/NavFeedbackPanel";
 import { SafetyStatePanel } from "../components/safety/SafetyStatePanel";
 import { StreamHealthTable } from "../components/sensors/StreamHealthTable";
+import { ReplaySummary } from "../components/vehicle/ReplaySummary";
 import { VehicleTelemetry } from "../components/vehicle/VehicleTelemetry";
 import { useDisplayModel } from "../hooks/useDisplayModel";
 import { useLink } from "../hooks/useLink";
 import { useMapData } from "../hooks/useMapData";
 import { useTelemetryStore } from "../stores/telemetryStore";
 import { useUiStore } from "../stores/uiStore";
+import { ScenarioResultsSummary } from "../components/scenarios/ScenarioResultsSummary";
 
-const TABS = ["Timeline", "Navigation", "Sensor health", "Errors"] as const;
+const TABS = ["Timeline", "Navigation", "Sensor health", "Scenario results", "Errors"] as const;
 
 export function DisconnectedBanner() {
   const link = useLink();
@@ -26,7 +28,7 @@ export function DisconnectedBanner() {
     <div className="mb-3 rounded-md border border-fault/60 bg-fault-soft px-3 py-2 text-sm text-fault" role="alert" data-testid="disconnected-banner">
       Backend disconnected — no live telemetry is shown.{" "}
       {link.connection === "connecting" ? "Connecting…" : `Reconnecting (attempt ${link.attempt}).`} Start it with{" "}
-      <code className="num text-ink">scripts/start_dashboard.sh</code>.
+      <code className="num text-ink">scripts/start_dashboard.sh</code>, or switch to Replay.
     </div>
   );
 }
@@ -59,11 +61,11 @@ export function MissionControlPage() {
             <YoloDetectionsPanel perception={s?.perception ?? null} replay={mode === "replay"} compact />
           </Panel>
           <Panel title="Safety" icon={<Shield size={14} />}>
-            <SafetyStatePanel safety={s?.safety ?? null} />
+            <SafetyStatePanel safety={s?.safety ?? null} {...(mode === "replay" ? { replayState: model.safetyState } : {})} />
           </Panel>
         </div>
-        <Panel title="Vehicle telemetry" icon={<Gauge size={14} />} className="xl:col-span-8">
-          <VehicleTelemetry vehicle={s?.vehicle ?? null} maxSpeed={map?.vehicle.max_speed ?? null} />
+        <Panel title={mode === "replay" ? "Recorded run" : "Vehicle telemetry"} icon={<Gauge size={14} />} className="xl:col-span-8">
+          {mode === "replay" ? <ReplaySummary /> : <VehicleTelemetry vehicle={s?.vehicle ?? null} maxSpeed={map?.vehicle.max_speed ?? null} />}
         </Panel>
         <Panel title="Active warnings" icon={<Activity size={14} />} className="xl:col-span-4">
           <EventTimeline events={events} levels={["warn", "error"]} emptyText="No warnings or errors" limit={6} />
@@ -86,6 +88,7 @@ export function MissionControlPage() {
         {tab === "Timeline" && <EventTimeline events={events} />}
         {tab === "Navigation" && <NavFeedbackPanel nav={s?.navigation ?? null} />}
         {tab === "Sensor health" && <StreamHealthTable streams={s?.streams ?? null} compact />}
+        {tab === "Scenario results" && <ScenarioResultsSummary />}
         {tab === "Errors" && <EventTimeline events={events} sources={["ros", "backend", "stream"]} levels={["warn", "error"]} emptyText="No ROS/backend errors" />}
       </Panel>
     </div>

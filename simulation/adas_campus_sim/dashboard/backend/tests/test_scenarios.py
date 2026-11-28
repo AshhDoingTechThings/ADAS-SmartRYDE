@@ -93,6 +93,8 @@ def _enable(client, ros2: Path) -> ScenarioService:
 def test_refused_while_external_simulator_running(client, tmp_path):
     _enable(client, _fake_ros2(tmp_path, tmp_path / "child.pid"))
     ctx_of(client).store.update("ros_graph", {"nodes": ["safety_supervisor", "gz_bridge", "amcl"]})
+    run = client.get("/api/scenarios").json()["run"]
+    assert run["enabled"] is False and "already running" in run["disabled_reason"]
     r = client.post("/api/scenarios/clear_road/start", json={"confirm": True})
     assert r.status_code == 409 and "already running" in r.json()["detail"]
 

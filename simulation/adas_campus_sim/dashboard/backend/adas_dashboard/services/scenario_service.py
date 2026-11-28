@@ -12,6 +12,8 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
+import re
 import shutil
 import time
 from collections import deque
@@ -30,6 +32,7 @@ from .results_service import ResultsService
 log = logging.getLogger("adas_dashboard.scenarios")
 
 LOG_LINE_MAX = 400
+ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 
 
 class ScenarioError(Exception):
@@ -132,6 +135,8 @@ class ScenarioService:
 
     def status(self) -> ScenarioRunStatus:
         ok, reason = self.availability()
+        if ok and not self.active and self._external_simulator_running():
+            ok, reason = False, "a simulator is already running (its nodes are in the ROS graph); stop it first"
         return ScenarioRunStatus(
             state=self._state, run_id=self._run_id, scenario=self._scenario, started_wall_time=self._started,
             ended_wall_time=self._ended, exit_code=self._exit_code,
@@ -158,7 +163,8 @@ class ScenarioService:
             (run_dir / "run.json").write_text(json.dumps({"scenario": name, "run_id": run_id, "gui": gui,
                                                           "started_utc": run_id[:16]}, indent=2))
             proc = ManagedProcess(argv, cwd=self._ws, log_path=run_dir / "run.log",
-                                  pid_file=self._runtime / "scenario.pgid")
+                                  pid_file=self._runtime / "scenario.pgid",
+                                  env={**os.environ, "RCUTILS_COLORIZED_OUTPUT": "0"})
             proc.start()
             self._proc = proc
             self._state, self._run_id, self._scenario = "running", run_id, name
@@ -230,7 +236,7 @@ class ScenarioService:
         with path.open("r", errors="replace") as fh:
             for line in fh:
                 total += 1
-                tail.append(line.rstrip("\n")[:LOG_LINE_MAX])
+                tail.append(ANSI_ESCAPE.sub("", line.rstrip("\n"))[:LOG_LINE_MAX])
         return RunLog(run_id=self._run_id, lines=list(tail), truncated=total > max_lines)
 
     async def shutdown(self) -> None:
