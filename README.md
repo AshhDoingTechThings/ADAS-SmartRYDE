@@ -131,6 +131,7 @@ Latest local validation (macOS, 2026-11-28, final configuration):
 | Map validation (18 checks) / SDF validation | pass / valid |
 | YOLO checkpoint (21 classes, names match dataset YAML, dry inference) | pass |
 | Mission Control backend / frontend unit tests | 155 pytest (incl. 5 rclpy) / 41 Vitest, plus 3 Playwright smoke tests |
+| Real-world YOLO validation (Phase 3) | **No independent ground truth yet → metrics NOT AVAILABLE**; qualitative baseline on 19 scanned VJIT photos: 3 detections at 0.40, people missed ([`test_results/real_world_yolo/`](simulation/adas_campus_sim/test_results/real_world_yolo/README.md)) |
 | Mission Control live integration (headless Gazebo) | 10 / 10 checks ([`test_results/dashboard/live_integration.json`](simulation/adas_campus_sim/test_results/dashboard/live_integration.json)) |
 | Gazebo scenario suite | **12 / 12 pass** (clear road, pedestrian crossing, standing pedestrian, parked vehicle, barrier, tight junction, LiDAR/camera/odometry loss, localization loss, E-stop, full A→C route) |
 
@@ -157,6 +158,7 @@ Full list: [`docs/LIMITATIONS_AND_SAFETY.md`](simulation/adas_campus_sim/docs/LI
 - **`yolo-checkpoint`**: CPU PyTorch + Ultralytics; checks that the campus checkpoint loads, its class names match the dataset YAML, and a dry inference runs.
 - **`dashboard-frontend`**: `npm ci`, TypeScript type check, ESLint, Vitest unit tests and the production build.
 - **`dashboard-backend`**: ruff, mypy (strict) and pytest in a plain Python 3.12 environment (ROS-disconnected mode).
+- **`perception-validation`**: ruff and unit tests of the real-world YOLO validation tools, plus a check that committed results never report metrics without ground truth.
 
 **Not run in CI:** the Gazebo scenario suite, the dashboard's live integration check and the Playwright browser tests (they need a running simulator). It needs GPU-rendered sensors and about 45 minutes of simulated driving, which GitHub-hosted runners can't provide reliably. Run it locally with `scripts/run_all_scenarios.sh`.
 

@@ -211,3 +211,44 @@ jobs:
 
       - name: Unit tests (ROS-disconnected mode; rclpy tests are skipped here and run in ros2-build-test)
         run: python -m pytest -v
+
+  perception-validation:
+    name: Real-world perception validation tools (ruff, pytest)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: simulation/adas_campus_sim
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: Set up Python
+        uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies (no PyTorch; the tested logic is numpy and Pillow only)
+        run: python -m pip install --upgrade pip && python -m pip install numpy pillow pyyaml pytest ruff opencv-python-headless
+
+      - name: Static checks (ruff)
+        run: ruff check --line-length 120 --select E,F,W,I,B,UP,SIM perception_validation
+
+      - name: Unit tests (class mapping, confidence, empty detections, serialization, metrics, hashing, extraction)
+        run: python -m pytest -v perception_validation/tests
+
+      - name: Committed results are well-formed and never claim metrics without ground truth
+        run: |
+          python - <<'PY2'
+          import json, pathlib
+          base = pathlib.Path("test_results/real_world_yolo")
+          m = json.loads((base / "quantitative/metrics.json").read_text())
+          assert m["status"] in ("OK", "NOT AVAILABLE"), m
+          if m["status"] != "OK":
+              assert "overall" not in m and "per_class" not in m, "metrics present without ground truth"
+          for f in base.glob("inference/*/frame_detections.json"):
+              d = json.loads(f.read_text())
+              names = d["meta"]["class_names"]
+              assert all(det["class_name"] == names[str(det["class_id"])] for fr in d["frames"] for det in fr["detections"])
+          print("ok")
+          PY2
+
