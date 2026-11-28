@@ -1,0 +1,118 @@
+# =============================================================================
+# Repeatable simulation scenarios (run by adas_campus_navigation/scenario_runner)
+# =============================================================================
+# Positions are in the PROVISIONAL blockout's map frame (metres). Every
+# scenario writes test_results/scenarios/<name>.json with pass/fail per check.
+# Launch:  ros2 launch adas_gazebo_bringup campus_sim.launch.py scenario:=<name>
+# Headless: scripts/run_scenario.sh <name>
+# =============================================================================
+defaults:
+  timeout_s: 420                # simulated seconds for the whole scenario
+  goal_tolerance_m: 1.0         # ground-truth distance to goal for "reached"
+  max_speed_tolerance: 0.08     # m/s above the configured max_speed still accepted (sim noise)
+  stop_speed: 0.05              # m/s "stopped"
+  collision_clearance_m: 0.25   # min ground-truth body-to-obstacle clearance
+
+scenarios:
+  clear_road:
+    number: 1
+    purpose: Start-to-goal on a clear PLACEHOLDER road.
+    route: clear_road
+    expected: Cart is armed, follows MAIN-ROAD and stops within tolerance of the goal; no faults.
+
+  pedestrian_crossing:
+    number: 2
+    purpose: A pedestrian crosses in front of the cart and pauses on the road.
+    route: {start: WEST_START, goal: {x: 58.0, y: 0.0, yaw: 0.0}}
+    pedestrian: {name: pedestrian_1, x: 30.0, y: -4.5, yaw: 1.5708}
+    trigger_front_bumper_distance_m: 6.0   # start walking when the bumper is this far before the crossing line
+    # continuous crossing at 0.8 m/s with a 2 s hesitation mid-road (scripted: the pedestrian does NOT react to the cart)
+    walk: [{speed: 0.8, duration: 5.6}, {speed: 0.0, duration: 2.0}, {speed: 0.8, duration: 7.0}, {speed: 0.0, duration: 1.0}]
+    expected: Cart slows in the caution corridor and stops (PROTECTIVE_STOP) while the pedestrian is in or near its path, without coming closer than the clearance threshold, then resumes and reaches the goal.
+
+  pedestrian_standing:
+    number: 2b
+    purpose: A pedestrian walks onto the road and STANDS in the cart's lane for 15 s, then leaves.
+    route: {start: WEST_START, goal: {x: 58.0, y: 0.0, yaw: 0.0}}
+    pedestrian: {name: pedestrian_1, x: 30.0, y: -4.5, yaw: 1.5708}
+    trigger_front_bumper_distance_m: 9.0
+    walk: [{speed: 0.8, duration: 5.6}, {speed: 0.0, duration: 15.0}, {speed: 0.8, duration: 7.0}, {speed: 0.0, duration: 1.0}]
+    expected: Cart slows in the caution corridor and stops (PROTECTIVE_STOP) or passes with clearance while the pedestrian stands in the lane; it never comes closer than the clearance threshold, then reaches the goal.
+
+  parked_vehicle:
+    number: 3
+    purpose: A parked car blocks the right half of the road.
+    route: {start: WEST_START, goal: {x: 58.0, y: 0.0, yaw: 0.0}}
+    obstacles: [{model: parked_car, name: parked_car_1, x: 30.0, y: -1.7, yaw: 0.0, length: 4.2, width: 1.8}]
+    expected: LiDAR marks the car in the costmaps, Hybrid-A* replans through the free half of the road, cart passes with clearance and reaches the goal.
+
+  barrier_narrowing:
+    number: 4
+    purpose: A temporary barrier narrows the road to ~2.8 m.
+    route: {start: WEST_START, goal: {x: 58.0, y: 0.0, yaw: 0.0}}
+    obstacles: [{model: road_barrier, name: barrier_1, x: 30.0, y: -1.4, yaw: 0.0, length: 0.3, width: 3.2}]
+    expected: Cart passes through the remaining gap with clearance (or stops safely if it cannot), reaching the goal.
+
+  tight_junction:
+    number: 5
+    purpose: Left turn at the MAIN-ROAD / SPUR-ROAD T-junction (Ackermann turning constraint).
+    route: tight_junction
+    curvature_tolerance: 0.15      # planned path may exceed 1/R_min by at most 15 % (smoother discretisation)
+    expected: Planned path curvature respects the minimum turning radius, steering never exceeds its limit, no rotation in place, goal reached.
+
+  lidar_loss:
+    number: 6
+    purpose: The LiDAR topic disappears for 3 s while driving.
+    route: {start: WEST_START, goal: {x: 40.0, y: 0.0, yaw: 0.0}}
+    fault: scan
+    trigger_x: 10.0
+    drop_duration_s: 3.0
+    expected: SENSOR_FAULT latches within the scan timeout, the cart brakes to a stop and stays stopped after the LiDAR returns until an explicit RESET + re-arm; then it completes the route.
+
+  stale_camera:
+    number: 7
+    purpose: The camera stream goes stale while driving.
+    route: {start: WEST_START, goal: {x: 40.0, y: 0.0, yaw: 0.0}}
+    fault: camera
+    trigger_x: 10.0
+    drop_duration_s: 3.0
+    expected: Same latched SENSOR_FAULT behaviour as lidar_loss (camera_required=true).
+
+  stale_odometry:
+    number: 7b
+    purpose: Wheel odometry goes stale while driving.
+    route: {start: WEST_START, goal: {x: 40.0, y: 0.0, yaw: 0.0}}
+    fault: odometry
+    trigger_x: 10.0
+    drop_duration_s: 3.0
+    expected: Same latched SENSOR_FAULT behaviour as lidar_loss.
+
+  localization_loss:
+    number: 8
+    purpose: Localization is corrupted (AMCL re-initialised 6 m away with large covariance).
+    route: {start: WEST_START, goal: {x: 40.0, y: 0.0, yaw: 0.0}}
+    trigger_x: 12.0
+    bad_pose_offset: {dx: 6.0, dy: 2.0, std: 3.0}
+    hold_s: 6.0
+    expected: Supervisor enters PROTECTIVE_STOP (LOCALIZATION_DEGRADED) and holds the cart stopped; after the operator re-initialises the pose it resumes and reaches the goal.
+
+  estop_reset:
+    number: 9
+    purpose: Operator E-stop while driving, then reset.
+    route: {start: WEST_START, goal: {x: 40.0, y: 0.0, yaw: 0.0}}
+    trigger_x: 12.0
+    hold_s: 6.0
+    max_stopping_distance_m: 1.0
+    expected: EMERGENCY_STOP latches immediately, cart stops within the stopping distance and stays stopped while Nav2 keeps requesting motion; arming is refused until RESET; after RESET + re-arm the route completes.
+
+  destination_reached:
+    number: 10
+    purpose: Full "A-BLOCK to C-BLOCK" route on the PLACEHOLDER blockout, then verify the cart stays stopped.
+    route: a_block_to_c_block
+    hold_s: 6.0
+    timeout_s: 600
+    expected: Goal reached within tolerance, then speed ~0, throttle 0 and brake applied for the whole hold period.
+
+aliases:
+  a_block_to_c_block: destination_reached
+  start_to_c_block: destination_reached
