@@ -1,0 +1,37 @@
+# Simulation-only safety supervisor parameters. NOT a certified safety system.
+safety_supervisor:
+  ros__parameters:
+    use_sim_time: true
+    rate_hz: 20.0
+    max_speed: 0.5                 # m/s walking-pace default (spec); overrides Nav2 if lower
+    allow_reverse: false
+    max_steering_angle_deg: 30.0
+    # Critical streams: stale -> latched SENSOR_FAULT while active.
+    scan_timeout: 0.6              # s  (RPLIDAR A1 ~5.5 Hz -> 0.18 s period)
+    odometry_timeout: 0.5          # s  (wheel odometry 50 Hz = 25 periods; 0.3 s caused one spurious
+                                   #     latch from a ~0.3 s scheduling stall under load in a full-route run)
+    camera_timeout: 0.6            # s  (camera 10 Hz)
+    camera_required: true          # set false to run without the camera stream
+    command_timeout: 0.5           # s  no drive request -> hold stopped (no state change)
+    protective_clear_time: 2.0     # s  stop-zone must stay clear before resuming
+    localization_max_std: 0.8      # m  AMCL 1-sigma position std threshold
+    localization_required: true    # autonomous mode needs AMCL pose
+    # Stop zone (base_link = rear axle centre)
+    front_x: 2.05
+    half_width: 0.60
+    lateral_margin: 0.20
+    zone_base_length: 1.2
+    zone_time_headway: 2.0
+    zone_max_length: 4.0
+    wheelbase: 1.65
+    zone_min_points: 2
+    ultrasonic_stop_distance: 0.6  # m  any front ultrasonic below this -> protective stop
+    near_field_margin: 0.45        # m  return this close to the front half of the body -> stop (any steering)
+    near_field_x_min: 0.8          # m  near-field guard covers base_link x >= this (ahead of the seats)
+    caution_lateral_margin: 1.2    # m  wide corridor beyond the half width ...
+    caution_length: 4.0            # m  ... this far ahead of the bumper ...
+    caution_speed: 0.25            # m/s ... caps the speed while anything is inside it
+    # Wall-clock watchdog: if simulation time stops advancing (Gazebo crash or
+    # pause) for this long, the supervisor faults (fail-safe).
+    sim_clock_watchdog_s: 3.0
+    sensor_config_file: ""         # filled by launch (config/sensors.yaml) for LiDAR mount pose
