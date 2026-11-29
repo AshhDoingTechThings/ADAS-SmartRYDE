@@ -10,7 +10,9 @@ behaviour planner. It never plans, decides or commands.
 2. **Static filter.** Returns on the static occupancy map (`maps/provisional_map/campus_map.yaml`), dilated
    by `static_margin` = 0.45 m, are removed, together with returns beyond `roi_range` = 12 m.
 3. **Clustering.** Consecutive returns closer than 0.35 m form one cluster, with a minimum of 2 points.
-   Each cluster gets its centroid, enclosing radius, convex hull and observed extent.
+   Scan-adjacent clusters that lie on one straight line (gap ≤ 1.0 m, residual ≤ 0.12 m) are re-joined:
+   a wall or barrier seen at grazing incidence otherwise breaks into person-sized pieces. Each cluster gets
+   its centroid, enclosing radius, convex hull and observed extent.
 4. **Association.** Greedy nearest neighbour, closest pairs first. The gate is 1.2 m + 0.5 s × speed
    (+1.5 m for camera-only tracks).
 5. **Kalman filter.** Constant velocity, with state `[x, y, vx, vy]`, process noise 1.0 m/s² and
@@ -19,10 +21,13 @@ behaviour planner. It never plans, decides or commands.
    past. When the observed outline changes (more of a car or barrier becomes visible: > 0.10 m for large
    clusters, > 0.25 m for person-sized ones), the velocity is reset instead of reading the centroid jump as
    motion. Leaving `STATIONARY` needs 1.5 × the stationary threshold (hysteresis).
-6. **Track management.** A track is published after 3 hits and deleted after 1.5 s without LiDAR or camera
-   observations.
+6. **Track management.** A track is published after 3 hits. A LiDAR track is deleted 1.5 s after LiDAR last
+   saw it; a camera-only track is kept alive by the camera. An unassociated cluster that continues an edge of
+   a large tracked object (within 0.5 m of its current or previous outline and 0.2 m of the edge line) is a
+   fragment of that object and joins its outline instead of becoming a new, unclassified track.
 7. **Motion class:**
-   - `STATIONARY` below 0.2 m/s, with continuous stationary time;
+   - `STATIONARY` below 0.2 m/s (0.5 m/s for objects larger than 1.2 m, whose outline drifts while the cart
+     passes), with continuous stationary time;
    - `ERRATIC` when the mean heading change exceeds 1.2 rad/s;
    - otherwise `MOVING_TOWARDS`, `MOVING_AWAY` or `CROSSING`, relative to the vehicle;
    - `UNKNOWN` while the track is young.
@@ -41,8 +46,11 @@ Two camera sources feed the tracker:
 | YOLOv8 train4 (`CAMERA_YOLO`) | `/perception/detections` | `OBSTACLE-PERSON`, `OBSTACLE-VEHICLE`, `BARRIERS` (other classes ignored) |
 | Simulated semantic camera (`CAMERA_SIM_SEMANTIC`), sim only | `/perception/semantic_detections` | Gazebo labels 1/2/3, mapped to the same names |
 
-Each track's ground point is projected into the image with the inverse of the ground homography record.
-A box matches when the projection falls within its horizontal extent (±25 px). If the box bottom is not
+Each track's outline (hull) is projected into the image with the inverse of the ground homography record.
+A box matches when the projected horizontal span overlaps the box (±25 px); this also works for a long
+barrier that is partly out of frame. A vehicle or barrier box labels every consistent cluster (a car side
+split in pieces). A person box labels its best match and other person-sized clusters, never the barrier or
+car the person stands next to. If the box bottom is not
 clipped by the image border, the foot row must also lie inside the band that corresponds to ±30 % range
 error. Matched boxes add class evidence, which decays with a 60 s half-life: a confirmed class persists while the camera cannot see the object (close range, beside the cart). Contradicting camera evidence raises a conflict immediately.
 
@@ -64,8 +72,8 @@ happens, and the behaviour layer rejects every bypass.
   an object into "not a person".
 - **Camera person without LiDAR → camera-only track.** Its position σ is 30 % of the range; it snaps to
   LiDAR geometry once seen.
-- **Disagreement → `sensor_conflict`, latched for the track's lifetime.** Examples: a static label on a
-  moving object; a person label on a cluster wider than 1.2 m; two person boxes on one cluster (group);
+- **Disagreement → `sensor_conflict`, latched for the track's lifetime** once the track is mature (≥ 2 s,
+  ≥ 6 observations). Examples: a static label on a moving person-sized object; a person label on a cluster wider than 1.2 m; two person boxes on one cluster (group);
   competing classes. A mislabelled object that stops moving is still not trusted as static.
 - **Input health.** `lidar_ok`, `camera_ok`, `localization_ok` and `calibration_valid` are published with
   every array. Unhealthy inputs never remove obstacles; they make the behaviour layer stop or wait.
