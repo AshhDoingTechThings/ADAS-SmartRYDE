@@ -52,6 +52,7 @@ class TrackerConfig:
     accel_noise: float = 1.0             # m/s^2 process noise (pedestrian-scale manoeuvres)
     meas_noise: float = 0.08             # m base measurement noise
     stationary_speed: float = 0.20       # m/s below this the track is STATIONARY
+    stationary_speed_large: float = 0.50 # m/s same for large objects (outline/centroid drift while passing)
     erratic_heading_rate: float = 1.2    # rad/s mean |heading change| over the history -> ERRATIC
     history_s: float = 2.0
     prediction_horizon: float = 8.0      # s
@@ -502,11 +503,15 @@ class ObstacleTracker:
         self._update_motion_state(now)
         return clusters
 
+    def _stationary_limit(self, t: Track) -> float:
+        base = self.cfg.stationary_speed_large if t.max_extent > self.cfg.person_max_extent else self.cfg.stationary_speed
+        return base * (1.5 if t.stationary_since is not None else 1.0)
+
     def _update_motion_state(self, now: float) -> None:
         for t in self.tracks:
             spd = float(np.hypot(*t.vel))
             # hysteresis: a stationary track must exceed 1.5x the threshold to count as moving again
-            limit = self.cfg.stationary_speed * (1.5 if t.stationary_since is not None else 1.0)
+            limit = self._stationary_limit(t)
             if spd < limit:
                 if t.stationary_since is None:
                     t.stationary_since = now
@@ -579,6 +584,10 @@ class ObstacleTracker:
                 # every LiDAR cluster that projects into the box at a consistent range is the same object
                 # (a car side split at grazing incidence, a person's two legs) -> all get the evidence
                 for t in inside:
+                    # a person box labels person-sized clusters only (legs, people side by side) - never the
+                    # barrier or car the person stands next to; vehicle/barrier boxes label every consistent cluster
+                    if ob.cls == PERSON and t is not best and t.max_extent > self.cfg.person_max_extent:
+                        continue
                     self._add_evidence(t, ob, now)
                 if ob.cls == PERSON:
                     per_track_persons[best.id] = per_track_persons.get(best.id, 0) + 1
@@ -658,7 +667,8 @@ class ObstacleTracker:
             others = [k for k, v in ev.items() if k != best and v >= self.cfg.class_min_evidence]
             if others:
                 conflicts.append(f"camera classes disagree ({best} vs {','.join(others)})")
-        if cls == STATIC and motion not in ("STATIONARY", "UNKNOWN"):
+        if cls == STATIC and motion not in ("STATIONARY", "UNKNOWN") and t.max_extent <= self.cfg.person_max_extent:
+            # person-sized object labelled static but moving: possibly a mislabelled person
             conflicts.append(f"{cls} label but LiDAR motion {spd:.2f} m/s")
         if cls == PERSON and t.extent > self.cfg.person_max_extent and not t.camera_only:
             conflicts.append(f"PERSON label on a {t.extent:.1f} m cluster (possible group)")
@@ -683,8 +693,7 @@ class ObstacleTracker:
         spd = float(np.hypot(*t.vel))
         if t.hits < self.cfg.confirm_hits or now - t.created < 0.5:
             return "UNKNOWN", spd
-        limit = self.cfg.stationary_speed * (1.5 if t.stationary_since is not None else 1.0)
-        if spd < limit:
+        if spd < self._stationary_limit(t):
             return "STATIONARY", spd
         # heading change rate over the velocity history
         hs = [(tt, math.atan2(vy, vx)) for tt, vx, vy in t.vel_hist if math.hypot(vx, vy) > 0.15]

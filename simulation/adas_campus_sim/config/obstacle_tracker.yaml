@@ -27,6 +27,7 @@ obstacle_tracker:
     accel_noise: 1.0
     meas_noise: 0.08
     stationary_speed: 0.20
+    stationary_speed_large: 0.50   # m/s for objects larger than person_max_extent (outline drift while passing)
     erratic_heading_rate: 1.2
     prediction_horizon: 8.0
     prediction_dt: 0.5

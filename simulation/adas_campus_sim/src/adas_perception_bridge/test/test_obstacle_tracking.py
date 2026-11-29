@@ -404,3 +404,22 @@ def test_barrier_split_in_the_middle_at_grazing_incidence_stays_one_track():
         tr.update_scan(np.vstack([b, a]), (0.0, 1.6), t)
         t += 0.2
     assert len(tr.tracks) == 1
+
+
+def test_person_box_does_not_label_the_barrier_next_to_the_person(tmp_path):
+    calib = load_calibration(write_calib(tmp_path), ["SIMULATION ONLY"], (640, 480))
+    tr = ObstacleTracker()
+    barrier = np.column_stack([np.linspace(7.4, 10.6, 40), np.full(40, -1.0)])   # along the road, beside the person
+    t = 0.0
+    for _ in range(6):
+        pts = np.vstack([barrier, circle(9.0, 0.0)])
+        tr.update_scan(pts[np.argsort(np.arctan2(pts[:, 1], pts[:, 0]))], (0.0, 0.0), t)
+        t += 0.2
+    t -= 0.2
+    box = person_box(H_SIM, 9.0, 0.0, half_w=60)          # wide box overlapping the barrier in the image
+    for k in range(3):
+        tr.add_camera([CameraObservation("CAMERA_SIM_SEMANTIC", PERSON, 0.95, *box, t + 0.1 * k)], calib, EGO, 480,
+                      t + 0.1 * k)
+    outs = {round(o.position[1]): o for o in tr.outputs(EGO, 2.05, t + 0.2)}
+    assert outs[0].semantic_class == PERSON
+    assert outs[-1].semantic_class != PERSON
