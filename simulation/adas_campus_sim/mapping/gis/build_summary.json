@@ -1,0 +1,22 @@
+{
+  "layers": {
+    "campus_boundary": 1,
+    "context_roads": 19,
+    "gps_camera_positions": 19,
+    "grounds": 1
+  },
+  "missing_layers": [
+    "roads",
+    "drivable_areas",
+    "footpaths",
+    "buildings",
+    "obstacles"
+  ],
+  "geopackage": "vjit_campus_candidate.gpkg",
+  "selected": [
+    "way/75444902",
+    "way/1015402350"
+  ],
+  "osm_roads_inside_boundary": [],
+  "osm_snapshot_retrieved": "2026-11-29"
+}

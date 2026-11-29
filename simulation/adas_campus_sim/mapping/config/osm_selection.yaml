@@ -1,0 +1,29 @@
+# Which OpenStreetMap elements from source_data/osm/ become campus GIS features, and why.
+# Every entry is reviewed by hand; nothing is pulled in automatically except context roads.
+snapshot: source_data/osm/osm_snapshot_2026-11-29.json
+
+features:
+  - osm: way/75444902
+    layer: campus_boundary
+    feature_type: campus_site_outline
+    name: Vidya Jyothi Institute of Technology (site outline)
+    confidence: ESTIMATED
+    notes: >-
+      Tagged building=university in OSM, but at about 200 m x 385 m with 9 nodes it outlines the whole
+      site, not a building. Coarse sketch of unknown source and accuracy (no source tag); not checked
+      against any survey. Its operator tag (Anurag University) is not confirmed by any project evidence.
+  - osm: way/1015402350
+    layer: grounds
+    feature_type: playground
+    name: VJIT Ground
+    confidence: ESTIMATED
+    notes: >-
+      Four-node rectangle sharing two corner nodes with the site outline, so its position depends on
+      that outline. Not checked against any independent source. Its position does not match the open
+      field seen on the local-only Google Maps screenshot under the most plausible visual alignment
+      (see GEOREFERENCING_REPORT.md), so treat it as uncertain.
+
+# OSM highways intersecting this buffer around the campus boundary are kept as context only.
+# They are outside the campus or on its edge and are NOT part of any drivable cart network.
+context_roads:
+  buffer_m: 60

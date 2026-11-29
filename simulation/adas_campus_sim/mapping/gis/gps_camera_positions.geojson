@@ -1,0 +1,543 @@
+{
+ "features": [
+  {
+   "geometry": {
+    "coordinates": [
+     78.323985,
+     17.345658
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2024-02-28",
+    "capture_time": "09:57",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "PRIMARY",
+    "feature_id": "GPS-01",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "NoteCam overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": 4.6,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-01 page-1_photo1",
+    "notes": "Camera position, not a feature. Stated accuracy 4.6 m. Same photograph reprinted as GPS-13 (page 7). Camera position only; the building is some unknown distance in front of the camera.",
+    "position_fix_group": "F01",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "Main building front facade with VIDYA JYOTHI INSTITUTE OF TECHNOLOGY and VJIT signage; lawn and paved strip in foreground"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     78.324131,
+     17.345849
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2024-02-28",
+    "capture_time": "09:56",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "UNIQUE",
+    "feature_id": "GPS-02",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "NoteCam overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": 5.4,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-02 page-2_photo1",
+    "notes": "Camera position, not a feature. Stated accuracy 5.4 m. Road heading not recorded; no compass bearing in the overlay.",
+    "position_fix_group": "F02",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "Tree-lined internal road with a painted kerb and lawns on both sides"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     78.32353,
+     17.346633
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2024-02-28",
+    "capture_time": "09:52",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "PRIMARY",
+    "feature_id": "GPS-03",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "NoteCam overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": 3.0,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-03 page-2_photo2",
+    "notes": "Camera position, not a feature. Stated accuracy 3.0 m. Longitude printed with 5 decimals only (78.32353; about ±0.5 m rounding). Elevation uncertainty ±18 m is the largest of the NoteCam set. Same photograph reprinted as GPS-19 (page 9).",
+    "position_fix_group": "F03",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "Palms and a lattice stepping-stone path seen from above"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     78.323927,
+     17.345672
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2024-02-28",
+    "capture_time": "09:58",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "UNIQUE",
+    "feature_id": "GPS-04",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "NoteCam overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": 2.1,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-04 page-2_photo3",
+    "notes": "Camera position, not a feature. Stated accuracy 2.1 m. Within about 6 m of GPS-01/14/15 (same lawn session 09:57-09:58).",
+    "position_fix_group": "F04",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "Lawn with white-banded trees and a paved strip; low buildings behind"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     78.323729,
+     17.346655
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2024-02-28",
+    "capture_time": "09:54",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "UNIQUE",
+    "feature_id": "GPS-05",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "NoteCam overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": 71.3,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-05 page-2_photo4",
+    "notes": "Camera position, not a feature. Stated accuracy 71.3 m. Stated accuracy 71.3 m: unusable for georeferencing or check points. Kept for completeness.",
+    "position_fix_group": "F05",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "Stepping-stone path through a lawn between two buildings"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     78.323915,
+     17.346443
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2023-08-30",
+    "capture_time": "12:28",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "UNIQUE",
+    "feature_id": "GPS-06",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "GPS Map Camera overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": null,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-06 page-3_photo1",
+    "notes": "Camera position, not a feature. No accuracy printed. No accuracy printed. The address line comes from the app's reverse geocoder (a Google place lookup), not from a survey, so \"VJIT CANTEEN\" is the nearest named place, not proof that the camera stood at the canteen. Time printed as 12:28 PM GMT +05:30.",
+    "position_fix_group": "F06",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "Barricade with a sign (\"Driving is...\") in a corridor between buildings; water tank"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     78.324033,
+     17.344216
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2023-08-30",
+    "capture_time": "11:40",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "PRIMARY",
+    "feature_id": "GPS-07",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "GPS Map Camera overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": null,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-07 page-3_photo2+photo3",
+    "notes": "Camera position, not a feature. No accuracy printed. One photograph that the Phase 3 extractor split into two crops (page-3_photo2 and page-3_photo3) at the burned-in caption. No accuracy printed. Identical coordinates to GPS-08 and GPS-11 (fix group F07), which show different scenes, so the app did not refresh the fix between shots.",
+    "position_fix_group": "F07",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "Security guard behind a barricade across a road; kerbed lawns either side"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     78.324033,
+     17.344216
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2023-08-30",
+    "capture_time": "11:40",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "SAME_FIX_AS_GPS-07",
+    "feature_id": "GPS-08",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "GPS Map Camera overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": null,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-08 page-4_photo1",
+    "notes": "Camera position, not a feature. No accuracy printed. Same scene, fix and minute as GPS-07 but a different crop and caption (probably the same capture reused). Counted once.",
+    "position_fix_group": "F07",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "Same guard and barricade scene as GPS-07"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     78.324056,
+     17.344147
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2023-09-30",
+    "capture_time": "11:39",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "UNIQUE",
+    "feature_id": "GPS-09",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "GPS Map Camera overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": null,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-09 page-4_photo2",
+    "notes": "Camera position, not a feature. No accuracy printed. Date printed 30/09/23, one month after the other GPS Map Camera shots, yet only one minute earlier in the day (11:39 vs 11:40). Recorded as printed; the date may be wrong. No accuracy printed.",
+    "position_fix_group": "F08",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "Building wall with a \"NO PARKING\" sign"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     78.324034,
+     17.344199
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2023-08-30",
+    "capture_time": "11:40",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "UNIQUE",
+    "feature_id": "GPS-10",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "GPS Map Camera overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": null,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-10 page-5_photo1",
+    "notes": "Camera position, not a feature. No accuracy printed. No accuracy printed. About 2 m from fix group F07 (same minute).",
+    "position_fix_group": "F09",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "Paved footpath with a kerb beside a tree-lined road; a van on the road"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     78.324002,
+     17.344384
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2023-08-30",
+    "capture_time": "11:44",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "UNIQUE",
+    "feature_id": "GPS-11",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "GPS Map Camera overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": null,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-11 page-5_blank_slot",
+    "notes": "Camera position, not a feature. No accuracy printed. The Phase 3 extractor skipped this slot because the image is empty. Overlay read from the 400 dpi page render. No accuracy printed.",
+    "position_fix_group": "F10",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "None (the photograph area is blank in the scan; only the overlay was printed)"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     78.324033,
+     17.344216
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2023-08-30",
+    "capture_time": "11:40",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "SAME_FIX_AS_GPS-07",
+    "feature_id": "GPS-12",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "GPS Map Camera overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": null,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-12 page-6_photo1",
+    "notes": "Camera position, not a feature. No accuracy printed. A different scene with exactly the same coordinates and minute as GPS-07: a stale or cached fix. Probably indoors or under cover. Counted once.",
+    "position_fix_group": "F07",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "Department of Mechanical Engineering banners and anti-plastic posters on a wall"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     78.323985,
+     17.345658
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2024-02-28",
+    "capture_time": "09:57",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "DUPLICATE_OF_GPS-01",
+    "feature_id": "GPS-13",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "NoteCam overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": 4.6,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-13 page-7_photo1",
+    "notes": "Camera position, not a feature. Stated accuracy 4.6 m. Same photograph as GPS-01 (pHash distance 2 in the Phase 3 leakage audit). Counted once.",
+    "position_fix_group": "F01",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "Same as GPS-01"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     78.323959,
+     17.345669
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2024-02-28",
+    "capture_time": "09:57",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "UNIQUE",
+    "feature_id": "GPS-14",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "NoteCam overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": 8.2,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-14 page-7_photo2",
+    "notes": "Camera position, not a feature. Stated accuracy 8.2 m. ",
+    "position_fix_group": "F11",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "Lawn with a paved strip and palms; buildings behind"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     78.323944,
+     17.345673
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2024-02-28",
+    "capture_time": "09:57",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "UNIQUE",
+    "feature_id": "GPS-15",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "NoteCam overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": 2.2,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-15 page-7_photo3",
+    "notes": "Camera position, not a feature. Stated accuracy 2.2 m. OCR read the longitude as 78.323844; a second visual check at 400 dpi reads the fourth decimal as 9 (same glyph as the 9 in 579.76). If it were 8 the point would move 10.6 m west.",
+    "position_fix_group": "F12",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "Lawn with a paved strip and trees; buildings behind"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     78.324101,
+     17.345756
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2024-02-28",
+    "capture_time": "09:57",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "UNIQUE",
+    "feature_id": "GPS-16",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "NoteCam overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": 3.0,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-16 page-8_photo1",
+    "notes": "Camera position, not a feature. Stated accuracy 3.0 m. The road surface is visible in the foreground: the camera stood on or at the edge of a road (heading unknown).",
+    "position_fix_group": "F13",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "Road edge with a raised kerb; lawn with trees and a cone; building behind the trees"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     78.323909,
+     17.345867
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2024-02-28",
+    "capture_time": "10:29",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "UNIQUE",
+    "feature_id": "GPS-17",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "NoteCam overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": 5.0,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-17 page-8_photo2",
+    "notes": "Camera position, not a feature. Stated accuracy 5.0 m. ",
+    "position_fix_group": "F14",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "Gardener watering; paved courtyard and trees"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     78.323865,
+     17.344402
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2024-02-28",
+    "capture_time": "10:04",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "UNIQUE",
+    "feature_id": "GPS-18",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "NoteCam overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": 20.1,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-18 page-9_photo1",
+    "notes": "Camera position, not a feature. Stated accuracy 20.1 m. Stated accuracy 20.1 m: too coarse for a control point. The note names A-Block, but the camera is not at a known point of A-Block.",
+    "position_fix_group": "F15",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "Courtyard with planters and stepping stones; building behind"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     78.32353,
+     17.346633
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "capture_date": "2024-02-28",
+    "capture_time": "09:52",
+    "confidence": "ESTIMATED",
+    "coordinate_type": "CAMERA_CAPTURE_POSITION",
+    "duplicate_status": "DUPLICATE_OF_GPS-03",
+    "feature_id": "GPS-19",
+    "feature_type": "gps_camera_position",
+    "geometry_source": "NoteCam overlay (phone GNSS), printed on the photograph, transcribed by eye",
+    "horizontal_accuracy_m": 3.0,
+    "measured_or_estimated": "MEASURED",
+    "name": "GPS-19 page-9_photo2",
+    "notes": "Camera position, not a feature. Stated accuracy 3.0 m. Same photograph as GPS-03 (pHash distance 4). Counted once.",
+    "position_fix_group": "F03",
+    "source_file": "mapping/source_data/gps_control_points.csv",
+    "verification_status": "TRANSCRIPTION_VERIFIED_POSITION_UNVERIFIED",
+    "visible_landmark": "Same as GPS-03"
+   },
+   "type": "Feature"
+  }
+ ],
+ "metadata": {
+  "crs": "EPSG:4326",
+  "generator": "mapping/scripts/build_campus_geojson.py",
+  "local_frame": "mapping/config/local_frame.yaml"
+ },
+ "name": "gps_camera_positions",
+ "type": "FeatureCollection"
+}

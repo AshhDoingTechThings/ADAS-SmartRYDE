@@ -1,0 +1,54 @@
+{
+ "features": [
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       78.3225192,
+       17.3471628
+      ],
+      [
+       78.322461,
+       17.3462272
+      ],
+      [
+       78.323377,
+       17.346223
+      ],
+      [
+       78.3233932,
+       17.3471388
+      ],
+      [
+       78.3225192,
+       17.3471628
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "properties": {
+    "confidence": "ESTIMATED",
+    "feature_id": "OSM-W1015402350",
+    "feature_type": "playground",
+    "geometry_source": "OpenStreetMap way 1015402350 version 1 (2021-12-26T09:19:03Z)",
+    "measured_or_estimated": "ESTIMATED",
+    "name": "VJIT Ground",
+    "notes": "Four-node rectangle sharing two corner nodes with the site outline, so its position depends on that outline. Not checked against any independent source. Its position does not match the open field seen on the local-only Google Maps screenshot under the most plausible visual alignment (see GEOREFERENCING_REPORT.md), so treat it as uncertain.",
+    "osm_tags": "{\"amenity\": \"university\", \"name\": \"VJIT Ground\"}",
+    "source_file": "mapping/source_data/osm/osm_snapshot_2026-11-29.json",
+    "verification_status": "UNVERIFIED (no survey or independent source)"
+   },
+   "type": "Feature"
+  }
+ ],
+ "metadata": {
+  "crs": "EPSG:4326",
+  "generator": "mapping/scripts/build_campus_geojson.py",
+  "licence": "Map data (c) OpenStreetMap contributors, ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)",
+  "local_frame": "mapping/config/local_frame.yaml"
+ },
+ "name": "grounds",
+ "type": "FeatureCollection"
+}
