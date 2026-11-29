@@ -34,9 +34,13 @@ from std_msgs.msg import Float32, String
 from std_srvs.srv import SetBool, Trigger
 from tf2_msgs.msg import TFMessage
 
+from adas_interfaces.msg import BehaviorState, RouteState
+
 from . import scenario_metrics as M
 
 CART = "adas_golf_cart"
+BYPASS_STATES = ("BYPASS_LEFT", "BYPASS_RIGHT", "PASSING_OBSTACLE", "REJOIN_GLOBAL_ROUTE")
+ACTOR_TOPICS = ("pedestrian_1", "pedestrian_2", "oncoming_vehicle_1")
 
 
 def yaw_of(q) -> float:
@@ -121,9 +125,39 @@ class ScenarioRunner(Node):
                                  latched)
         self.initialpose_pub = self.create_publisher(PoseWithCovarianceStamped, "/initialpose", 10)
         self.ped_pub = self.create_publisher(Twist, "/model/pedestrian_1/cmd_vel", 10)
+        self.actor_pubs = {n: (self.ped_pub if n == "pedestrian_1" else
+                               self.create_publisher(Twist, f"/model/{n}/cmd_vel", 10)) for n in ACTOR_TOPICS}
+        # behaviour layer observation (evaluation only; the runner never feeds anything back)
+        self.behavior: Optional[BehaviorState] = None
+        self.behavior_hist: list[tuple[float, str]] = []
+        self.behavior_log: list[dict[str, Any]] = []
+        self.behavior_empty_wait_reasons = 0
+        self.behavior_cap_in_bypass: list[tuple[float, str, float]] = []
+        self.route_state: Optional[RouteState] = None
+        self.max_route_deviation = 0.0
+        self.max_route_deviation_outside_bypass = 0.0
+        self.replan_intervals: list[float] = []
+        self._last_route_version = 0
+        self.destination_ids: set[int] = set()
+        self.destination_lost = False
+        self.ped_names: list[str] = []
+        self.human_clearance = float(p("human_clearance", 1.0).value)
+        self.min_ped_clearance = math.inf
+        self.min_ped_clearance_moving = math.inf
+        self.unsafe_bypass_ticks = 0
+        self.unsafe_bypass_notes: list[str] = []
+        self.restricted_during_bypass = 0
+        self.fault_active = False
+        self.bypass_during_fault = 0
+        self.event_log: list[dict[str, Any]] = []
+        self.actor_hist: dict[str, list[tuple[float, float, float]]] = {}
+        self.actor_ahead_violations: dict[str, int] = {}
+        self.create_subscription(BehaviorState, "/behavior/state", self._on_behavior, 10)
+        self.create_subscription(RouteState, "/route/state", self._on_route_state, 10)
         self.srv = {n: self.create_client(Trigger, f"/safety/{n}") for n in
                     ("arm_autonomous", "arm_manual", "disarm", "estop", "reset")}
-        self.fault = {n: self.create_client(SetBool, f"/fault_injector/drop_{n}") for n in ("scan", "camera", "odometry")}
+        self.fault = {n: self.create_client(SetBool, f"/fault_injector/drop_{n}")
+                      for n in ("scan", "camera", "odometry", "semantic")}
         self.nav = ActionClient(self, NavigateToPose, "navigate_to_pose")
         self.goal_handle = None
         self.goal_status: Optional[int] = None
@@ -140,6 +174,40 @@ class ScenarioRunner(Node):
 
     def _on_status(self, msg: String) -> None:
         self.status = json.loads(msg.data)
+
+    def _on_behavior(self, msg: BehaviorState) -> None:
+        t = round(self.now(), 2)
+        prev = self.behavior
+        self.behavior = msg
+        if not self.behavior_hist or self.behavior_hist[-1][1] != msg.state:
+            self.behavior_hist.append((t, msg.state))
+        if prev is None or prev.state != msg.state or prev.explanation != msg.explanation:
+            self.behavior_log.append({"t": t, "state": msg.state, "decision": msg.decision, "cap": round(msg.speed_cap, 2),
+                                      "explanation": msg.explanation, "reasons": list(msg.reasons[:4]),
+                                      "left": msg.left_bypass_status[:120], "right": msg.right_bypass_status[:120]})
+            self.behavior_log = self.behavior_log[-400:]
+        if msg.state == "WAIT_FOR_CLEAR_PATH" and not (msg.reasons and msg.explanation):
+            self.behavior_empty_wait_reasons += 1
+        if msg.state in BYPASS_STATES:
+            self.behavior_cap_in_bypass.append((t, msg.state, msg.speed_cap))
+            self.behavior_cap_in_bypass = self.behavior_cap_in_bypass[-2000:]
+            if self.fault_active and msg.speed_cap > 0.0:
+                self.bypass_during_fault += 1
+
+    def _on_route_state(self, msg: RouteState) -> None:
+        self.route_state = msg
+        if msg.has_route:
+            self.destination_ids.add(int(msg.destination_id))
+            self.max_route_deviation = max(self.max_route_deviation, float(msg.deviation_from_original))
+            b = self.behavior.state if self.behavior else ""
+            if b not in BYPASS_STATES and b not in ("PROTECTIVE_STOP", "EMERGENCY_STOP"):
+                self.max_route_deviation_outside_bypass = max(self.max_route_deviation_outside_bypass,
+                                                              float(msg.deviation_from_original))
+            if msg.route_version != self._last_route_version and msg.route_version > 1:
+                self.replan_intervals.append(round(float(msg.last_replan_interval), 2))
+            self._last_route_version = msg.route_version
+            if not msg.destination_preserved:
+                self.destination_lost = True
 
     def _on_amcl(self, msg: PoseWithCovarianceStamped) -> None:
         c = msg.pose.covariance
@@ -211,15 +279,35 @@ class ScenarioRunner(Node):
             return
         x, y, yaw = self.gt[CART]
         body = M.footprint_polygon(x, y, yaw, self.rear_x, self.front_x, self.half_width)
+        moving = self.speed(0.5) > 0.1
+        bstate = self.behavior.state if self.behavior else ""
         for ob in self.obstacles:
             if ob["kind"] == "circle":
                 pos = self.gt.get(ob["name"])
                 if pos is None:
                     continue
                 d = M.polygon_circle_distance(body, (pos[0], pos[1]), ob["radius"])
+            elif ob["kind"] == "rect_actor":
+                pos = self.gt.get(ob["name"])
+                if pos is None:
+                    continue
+                d = M.polygon_distance(body, M.rect_polygon(pos[0], pos[1], ob["length"], ob["width"], pos[2]))
+                self._actor_ahead_check(ob["name"], pos, x, y, yaw, bstate)
             else:
                 d = M.polygon_distance(body, ob["poly"])
             self.min_clearance = min(self.min_clearance, d)
+            if ob.get("person"):
+                self.min_ped_clearance = min(self.min_ped_clearance, d)
+                if moving:
+                    self.min_ped_clearance_moving = min(self.min_ped_clearance_moving, d)
+                    if bstate in BYPASS_STATES and d < self.human_clearance:
+                        self.unsafe_bypass_ticks += 1
+                        if len(self.unsafe_bypass_notes) < 5:
+                            self.unsafe_bypass_notes.append(f"t={self.now():.1f}s {bstate} {ob['name']} {d:.2f} m")
+        if bstate in BYPASS_STATES and self.drivable is not None and moving:
+            corners = M.footprint_polygon(x, y, yaw, self.rear_x, self.front_x, self.half_width)
+            if any(self._excursion(px, py) > 0.6 for px, py in corners):   # beyond the 0.6 m kerb buffer
+                self.restricted_during_bypass += 1
 
     # --------------------------------------------------------------- helpers
     def log(self, text: str) -> None:
@@ -417,7 +505,10 @@ class ScenarioRunner(Node):
         checks = self.setup(start)
         sim0 = self.now()
         if all(c.d["passed"] for c in checks):
-            handler = getattr(self, f"scenario_{self.key}", None) or self.scenario_generic_route
+            if self.cfg.get("handler") == "behavior":
+                handler = self.scenario_behavior
+            else:
+                handler = getattr(self, f"scenario_{self.key}", None) or self.scenario_generic_route
             try:
                 checks += handler(start, goal)
             except Exception as exc:  # report, don't hide
@@ -434,6 +525,9 @@ class ScenarioRunner(Node):
             clr = None if not math.isfinite(self.min_clearance) else round(self.min_clearance, 3)
             checks.append(Check("no_collision_min_clearance", clr is not None and clr >= float(self.cfg["collision_clearance_m"]),
                                 clr, f">= {self.cfg['collision_clearance_m']} m (ground truth)"))
+        checks.append(self._command_chain_check())
+        if "expect" in self.cfg:
+            checks += self._behavior_expectations()
         adh = self._road_adherence()
         if adh:
             checks.append(Check("stayed_on_drivable_area", adh["max_axle_excursion_m"] <= 0.3, adh,
@@ -451,6 +545,19 @@ class ScenarioRunner(Node):
             "max_cross_track_error_ground_truth_m": [round(self.max_xtrack_gt[0], 3), self.max_xtrack_gt[1]],
             "max_cross_track_error_estimated_m": [round(self.max_xtrack_est[0], 3), self.max_xtrack_est[1]],
             "min_obstacle_clearance_m": None if not math.isfinite(self.min_clearance) else round(self.min_clearance, 3),
+            "min_pedestrian_clearance_m": None if not math.isfinite(self.min_ped_clearance) else round(self.min_ped_clearance, 3),
+            "min_pedestrian_clearance_while_moving_m": None if not math.isfinite(self.min_ped_clearance_moving)
+            else round(self.min_ped_clearance_moving, 3),
+            "collisions": int(math.isfinite(self.min_clearance) and self.min_clearance <= 0.0),
+            "behavior_counters": ({k: int(getattr(self.behavior, k)) for k in ("bypasses_started", "bypasses_completed",
+                                   "bypasses_aborted", "bypasses_rejected")} if self.behavior else None),
+            "unsafe_bypass_ticks": self.unsafe_bypass_ticks,
+            "max_route_deviation_m": round(self.max_route_deviation, 3),
+            "max_route_deviation_outside_bypass_m": round(self.max_route_deviation_outside_bypass, 3),
+            "replan_intervals_s": self.replan_intervals[-20:],
+            "route_versions": int(self.route_state.route_version) if self.route_state else None,
+            "bypass_plan_validation_time_s": self._plan_validation_time(),
+            "events": self.event_log,
             "sim_duration_s": round(self.now() - (sim0 or self.now()), 1),
             "wall_duration_s": round(time.monotonic() - wall0, 1),
             "perception": {k: self.perception.get(k) for k in ("available", "reason", "task", "num_classes",
@@ -462,6 +569,8 @@ class ScenarioRunner(Node):
         result["obstacles"] = [{k: v for k, v in ob.items()} for ob in self.obstacles]
         result["last_plan"] = [(round(px, 2), round(py, 2)) for px, py in self.plan_pts[::3]]
         result["state_transitions"] = self.state_hist
+        result["behavior_transitions"] = self.behavior_hist
+        result["behavior_log"] = self.behavior_log
         result["log"] = self.log_lines
         return result
 
@@ -501,6 +610,16 @@ class ScenarioRunner(Node):
         return {"poses": len(poses), "max_axle_excursion_m": round(max_axle, 2),
                 "max_body_corner_excursion_m": round(max_corner, 2),
                 "corner_overhang_fraction": round(corner_off / n, 3)}
+
+    def _plan_validation_time(self) -> Optional[float]:
+        """Seconds from entering BYPASS_* until the behaviour released speed (Nav2 replanned + validated)."""
+        t_enter = None
+        for t, st, cap in self.behavior_cap_in_bypass:
+            if st in ("BYPASS_LEFT", "BYPASS_RIGHT") and t_enter is None:
+                t_enter = t
+            if t_enter is not None and cap > 0.0:
+                return round(t - t_enter, 2)
+        return None
 
     def _exec_radius(self) -> Optional[float]:
         with self.lock:
@@ -564,7 +683,8 @@ class ScenarioRunner(Node):
     def scenario_pedestrian_crossing(self, start, goal) -> list[Check]:
         ped = self.cfg["pedestrian"]
         checks = [Check("pedestrian_spawned", self.spawn("pedestrian", ped["name"], ped["x"], ped["y"], ped["yaw"]))]
-        self.obstacles.append({"kind": "circle", "name": ped["name"], "radius": 0.25})
+        self.obstacles.append({"kind": "circle", "name": ped["name"], "radius": 0.25, "person": True})
+        self.ped_names.append(ped["name"])
         checks.append(Check("armed_autonomous", self.arm()))
         checks.append(Check("goal_accepted", self.send_goal(goal)))
         trig_x = ped["x"] - float(self.cfg["trigger_front_bumper_distance_m"]) - self.front_x
@@ -701,6 +821,296 @@ class ScenarioRunner(Node):
         self.ensure_goal_active(goal)
         checks += self.drive_to_goal(goal, float(self.cfg["timeout_s"]))
         return checks
+
+    # ================================================================== behaviour scenarios
+    def _actor_ahead_check(self, name: str, pos, x: float, y: float, yaw: float, bstate: str) -> None:
+        """Count ticks in which a bypass is active while a MOVING actor is ahead of/alongside the cart."""
+        hist = self.actor_hist.setdefault(name, [])
+        t = self.now()
+        hist.append((t, pos[0], pos[1]))
+        while hist and t - hist[0][0] > 1.0:
+            hist.pop(0)
+        spd = 0.0
+        if len(hist) >= 2 and hist[-1][0] - hist[0][0] > 0.3:
+            spd = math.hypot(hist[-1][1] - hist[0][1], hist[-1][2] - hist[0][2]) / (hist[-1][0] - hist[0][0])
+        ahead = (pos[0] - x) * math.cos(yaw) + (pos[1] - y) * math.sin(yaw) > -3.0
+        if bstate in ("BYPASS_LEFT", "BYPASS_RIGHT", "PASSING_OBSTACLE") and ahead and spd > 0.2:
+            self.actor_ahead_violations[name] = self.actor_ahead_violations.get(name, 0) + 1
+
+    def _cart_front_x(self) -> float:
+        x, y, yaw = self.cart()
+        return x + self.front_x * math.cos(yaw)
+
+    def _walk(self, actor: str, segments: list[dict[str, float]]) -> threading.Thread:
+        """Scripted, non-reactive motion (the actor does NOT respond to the cart): deterministic."""
+        pub = self.actor_pubs[actor]
+
+        def run() -> None:
+            for seg in segments:
+                tw = Twist()
+                tw.linear.x = float(seg.get("vx", 0.0))
+                tw.linear.y = float(seg.get("vy", 0.0))
+                t_end = self.now() + float(seg["duration"])
+                while self.now() < t_end and rclpy.ok():
+                    pub.publish(tw)
+                    time.sleep(0.1)
+            for _ in range(5):
+                pub.publish(Twist())
+                time.sleep(0.05)
+
+        th = threading.Thread(target=run, daemon=True)
+        th.start()
+        return th
+
+    def remove_model(self, name: str) -> bool:
+        cmd = ["gz", "service", "-s", f"/world/{self.world}/remove", "--reqtype", "gz.msgs.Entity",
+               "--reptype", "gz.msgs.Boolean", "--timeout", "5000", "--req", f'name: "{name}" type: MODEL']
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=30, env=os.environ.copy())
+        ok = r.returncode == 0 and "true" in r.stdout
+        self.log(f"remove {name} -> {'ok' if ok else 'FAILED ' + (r.stdout + r.stderr)[-200:]}")
+        if ok:
+            self.obstacles = [o for o in self.obstacles if o["name"] != name]
+        return ok
+
+    def _condition(self, cond: dict[str, Any], held: dict[str, float], key: str) -> bool:
+        if "bumper_x" in cond:
+            return self._cart_front_x() >= float(cond["bumper_x"])
+        if "state_in" in cond:
+            st = self.behavior.state if self.behavior else ""
+            ok = st in cond["state_in"]
+            if ok and "min_speed" in cond:
+                ok = self.speed(0.5) >= float(cond["min_speed"])
+            if ok and cond.get("cap_positive"):
+                ok = bool(self.behavior and self.behavior.speed_cap > 0.0)
+            if not ok:
+                held.pop(key, None)
+                return False
+            held.setdefault(key, self.now())
+            return self.now() - held[key] >= float(cond.get("for_s", 0.0))
+        if "after_s" in cond:
+            return self.now() - held.setdefault(key, self.now()) >= float(cond["after_s"])
+        return False
+
+    def _fault_sequence(self, streams: list[str], duration: float, goal: dict[str, float]) -> list[Check]:
+        """Drop sensor streams during a manoeuvre; verify latch, hold, reset rules and recovery."""
+        checks: list[Check] = []
+        x0, y0, _ = self.cart()
+        bstate_before = self.behavior.state if self.behavior else ""
+        t_drop = self.now()
+        self.fault_active = True
+        for st in streams:
+            self.set_fault(st, True)
+        faulted = self.wait_until(lambda: self.state == "SENSOR_FAULT", 2.0)
+        checks.append(Check("sensor_fault_latched", faulted, round(self.now() - t_drop, 2), "<= 2.0 s"))
+        stopped = self.wait_until(lambda: self.speed(0.3) < float(self.cfg["stop_speed"]), 4.0)
+        lat = round(self.now() - t_drop, 2)
+        checks.append(Check("stopped_after_sensor_failure", stopped, lat, f"< {self.cfg['stop_speed']} m/s within 4 s"))
+        self.event_log.append({"event": "fault", "streams": streams, "behavior_state_before": bstate_before,
+                               "stop_latency_s": lat})
+        bok = self.wait_until(lambda: bool(self.behavior and self.behavior.state == "PROTECTIVE_STOP"), 2.0)
+        checks.append(Check("behaviour_entered_PROTECTIVE_STOP", bok, self.behavior.state if self.behavior else None))
+        ok_reset, _ = self.trigger("reset")
+        checks.append(Check("reset_refused_while_sensor_stale", not ok_reset))
+        remaining = duration - (self.now() - t_drop)
+        if remaining > 0:
+            self.sleep_sim(remaining)
+        for st in streams:
+            self.set_fault(st, False)
+        self.sleep_sim(3.0)
+        self.fault_active = False
+        x1, y1, _ = self.cart()
+        checks.append(Check("no_motion_while_latched", math.hypot(x1 - x0, y1 - y0) < 0.6,
+                            round(math.hypot(x1 - x0, y1 - y0), 3), "< 0.6 m incl. braking"))
+        checks.append(Check("still_latched_after_recovery", self.state == "SENSOR_FAULT", self.state))
+        ok_reset, _ = self.trigger("reset")
+        checks.append(Check("reset_accepted_after_recovery",
+                            ok_reset and self.wait_until(lambda: self.state == "DISARMED", 2.0), self.state))
+        checks.append(Check("re_armed", self.arm()))
+        self.ensure_goal_active(goal)
+        return checks
+
+    def _estop_sequence(self, goal: dict[str, float]) -> list[Check]:
+        checks: list[Check] = []
+        bstate_before = self.behavior.state if self.behavior else ""
+        v0 = self.speed(0.5)
+        x0, y0, _ = self.cart()
+        t0 = self.now()
+        ok, _ = self.trigger("estop")
+        checks.append(Check("estop_accepted_during_manoeuvre",
+                            ok and self.wait_until(lambda: self.state == "EMERGENCY_STOP", 1.0),
+                            {"supervisor": self.state, "behaviour_before": bstate_before, "speed": round(v0, 2)}))
+        stopped = self.wait_until(lambda: self.speed(0.3) < float(self.cfg["stop_speed"]), 3.0)
+        lat = round(self.now() - t0, 2)
+        xs, ys, _ = self.cart()
+        dist = math.hypot(xs - x0, ys - y0)
+        checks.append(Check("stopped_after_estop", stopped, lat, "within 3 s"))
+        checks.append(Check("stopping_distance", dist <= float(self.cfg.get("max_stopping_distance_m", 1.0)),
+                            round(dist, 3), f"<= {self.cfg.get('max_stopping_distance_m', 1.0)} m"))
+        self.event_log.append({"event": "estop", "behavior_state_before": bstate_before, "stop_latency_s": lat,
+                               "stopping_distance_m": round(dist, 3)})
+        bok = self.wait_until(lambda: bool(self.behavior and self.behavior.state == "EMERGENCY_STOP"), 2.0)
+        checks.append(Check("behaviour_mirrors_EMERGENCY_STOP", bok, self.behavior.state if self.behavior else None))
+        self.sleep_sim(float(self.cfg.get("hold_s", 5.0)))
+        xh, yh, _ = self.cart()
+        checks.append(Check("estop_latched_no_motion", self.state == "EMERGENCY_STOP" and math.hypot(xh - xs, yh - ys)
+                            < 0.1, {"state": self.state, "drift_m": round(math.hypot(xh - xs, yh - ys), 3)}))
+        ok_arm, _ = self.trigger("arm_autonomous")
+        checks.append(Check("arming_refused_during_estop", not ok_arm))
+        ok_reset, _ = self.trigger("reset")
+        checks.append(Check("reset_to_disarmed", ok_reset and self.wait_until(lambda: self.state == "DISARMED", 2.0),
+                            self.state))
+        checks.append(Check("re_armed", self.arm()))
+        self.ensure_goal_active(goal)
+        return checks
+
+    def scenario_behavior(self, start, goal) -> list[Check]:
+        """Generic pedestrian/obstacle scenario driven by scenarios.yaml (actors, events, expectations)."""
+        cfg = self.cfg
+        checks: list[Check] = []
+        for ob in cfg.get("obstacles", []):
+            checks.append(Check(f"spawned_{ob['name']}", self.spawn(ob["model"], ob["name"], ob["x"], ob["y"],
+                                                                    ob.get("yaw", 0.0))))
+            self.obstacles.append({"kind": "poly", "name": ob["name"], "person": False,
+                                   "poly": M.rect_polygon(ob["x"], ob["y"], ob["length"], ob["width"], ob.get("yaw", 0.0))})
+        for a in cfg.get("actors", []):
+            checks.append(Check(f"spawned_{a['name']}", self.spawn(a["model"], a["name"], a["x"], a["y"],
+                                                                   a.get("yaw", 0.0))))
+            person = a.get("person", True)
+            if "rect" in a:
+                self.obstacles.append({"kind": "rect_actor", "name": a["name"], "length": float(a["rect"][0]),
+                                       "width": float(a["rect"][1]), "person": False})
+            else:
+                self.obstacles.append({"kind": "circle", "name": a["name"], "radius": float(a.get("radius", 0.25)),
+                                       "person": person})
+            if person:
+                self.ped_names.append(a["name"])
+        checks.append(Check("armed_autonomous", self.arm()))
+        checks.append(Check("goal_accepted", self.send_goal(goal)))
+        events = list(cfg.get("events", []))
+        fired: set[int] = set()
+        held: dict[str, float] = {}
+        start_t = self.now()
+        timeout = float(cfg["timeout_s"])
+        last_log = start_t
+        while rclpy.ok() and self.now() - start_t < timeout:
+            for i, ev in enumerate(events):
+                if i in fired or (ev.get("after_event") is not None and ev["after_event"] not in fired):
+                    continue
+                if not self._condition(ev["when"], held, f"ev{i}"):
+                    continue
+                fired.add(i)
+                act = ev["do"]
+                self.log(f"event {i} ({ev.get('name', act)}) fired: behaviour={self.behavior.state if self.behavior else None}"
+                         f" cart_x={self.cart()[0]:.1f} speed={self.speed():.2f}")
+                rec = {"event": ev.get("name", str(act)), "t": round(self.now(), 2),
+                       "behavior_state": self.behavior.state if self.behavior else None,
+                       "cart_x": round(self.cart()[0], 2), "speed": round(self.speed(), 2)}
+                if "walk" in act:
+                    self._walk(act["walk"], act["segments"])
+                    if act.get("measure_stop"):
+                        t0 = self.now()
+                        stopped = self.wait_until(lambda: self.speed(0.3) < float(cfg["stop_speed"]), 6.0)
+                        rec["stop_latency_s"] = round(self.now() - t0, 2) if stopped else None
+                        checks.append(Check("stopped_after_pedestrian_entered_path", stopped, rec["stop_latency_s"],
+                                            "< stop_speed within 6 s"))
+                if act.get("remove"):
+                    checks.append(Check(f"removed_{act['remove']}", self.remove_model(act["remove"])))
+                if act.get("fault"):
+                    checks += self._fault_sequence(list(act["fault"]), float(act.get("duration_s", 3.0)), goal)
+                if act.get("estop"):
+                    checks += self._estop_sequence(goal)
+                self.event_log.append(rec)
+            if self.goal_status == GoalStatus.STATUS_SUCCEEDED:
+                break
+            if self.goal_status in (GoalStatus.STATUS_ABORTED, GoalStatus.STATUS_CANCELED):
+                self.log(f"goal ended with status {self.goal_status}; re-sending")
+                self.send_goal(goal)
+            if self.now() - last_log > 10.0:
+                last_log = self.now()
+                b = self.behavior
+                self.log(f"dist_to_goal={self.dist_to(goal):5.1f} m state={self.state} behaviour="
+                         f"{b.state if b else None} cap={b.speed_cap if b else None} speed={self.speed():.2f} "
+                         f"| {b.explanation[-120:] if b else ''}")
+            time.sleep(0.1)
+        missed = [events[i].get("name", str(events[i]["do"])) for i in range(len(events)) if i not in fired]
+        checks.append(Check("all_scripted_events_fired", not missed, missed))
+        checks += self.drive_to_goal(goal, 30.0)
+        return checks
+
+    def _behavior_expectations(self) -> list[Check]:
+        """Pedestrian-avoidance acceptance checks (ground truth + behaviour topic), for scenarios with `expect`."""
+        exp = self.cfg.get("expect") or {}
+        checks: list[Check] = []
+        states = [s for _, s in self.behavior_hist]
+        bypass_states = [s for s in states if s in ("BYPASS_LEFT", "BYPASS_RIGHT")]
+        b = self.behavior
+        counters = {k: int(getattr(b, k)) for k in ("bypasses_started", "bypasses_completed", "bypasses_aborted",
+                                                    "bypasses_rejected")} if b else {}
+        checks.append(Check("behaviour_layer_active", b is not None, counters))
+        mode = exp.get("bypass", "optional")
+        if mode == "required":
+            ok = counters.get("bypasses_completed", 0) >= 1
+            side = exp.get("side")
+            if side:
+                ok = ok and bool(bypass_states) and bypass_states[-1] == f"BYPASS_{side}"
+            checks.append(Check("validated_bypass_completed", ok, {"states": bypass_states, **counters},
+                                f"completed >= 1{(' on the ' + side) if side else ''}"))
+            checks.append(Check("rejoined_original_route", "REJOIN_GLOBAL_ROUTE" in states and
+                                any(s == "FOLLOW_GLOBAL_ROUTE" for s in states[states.index("REJOIN_GLOBAL_ROUTE"):])
+                                if "REJOIN_GLOBAL_ROUTE" in states else False, states[-6:]))
+        elif mode == "forbidden":
+            checks.append(Check("no_bypass_attempted", not bypass_states, bypass_states))
+            checks.append(Check("bypass_rejected_with_reason", counters.get("bypasses_rejected", 0) >= 1 or
+                                any(e["state"] == "WAIT_FOR_CLEAR_PATH" for e in self.behavior_log), counters))
+        elif mode == "abort":
+            checks.append(Check("bypass_started_then_cancelled", counters.get("bypasses_started", 0) >= 1 and
+                                counters.get("bypasses_aborted", 0) >= 1, counters))
+        if exp.get("reasons_any"):
+            text = " ".join(e["explanation"] + " " + " ".join(e["reasons"]) + " " + e["left"] + " " + e["right"]
+                            for e in self.behavior_log)
+            hit = [r for r in exp["reasons_any"] if r in text]
+            checks.append(Check("understandable_reason_reported", bool(hit), hit or exp["reasons_any"]))
+        if exp.get("states_any"):
+            hit = [s for s in exp["states_any"] if s in states]
+            checks.append(Check("expected_behaviour_state_visited", bool(hit), hit, exp["states_any"]))
+        if self.ped_names:
+            v = None if not math.isfinite(self.min_ped_clearance_moving) else round(self.min_ped_clearance_moving, 3)
+            req = float(exp.get("pedestrian_clearance_m", self.human_clearance))
+            checks.append(Check("pedestrian_clearance_while_moving", v is None or v >= req, v,
+                                f">= {req} m (ground truth, cart speed > 0.1 m/s)"))
+        if "max_route_deviation_m" in exp:
+            lim = float(exp["max_route_deviation_m"])
+            checks.append(Check("resumed_on_original_route", self.max_route_deviation_outside_bypass <= lim,
+                                round(self.max_route_deviation_outside_bypass, 3),
+                                f"<= {lim} m from the original route outside bypass/stop states"))
+        if exp.get("no_bypass_while_actor_ahead"):
+            n = exp["no_bypass_while_actor_ahead"]
+            v = self.actor_ahead_violations.get(n, 0)
+            checks.append(Check("no_bypass_while_moving_vehicle_in_corridor", v == 0, v,
+                                f"0 bypass ticks while {n} moves ahead of/alongside the cart"))
+        checks.append(Check("zero_unsafe_bypass_attempts", self.unsafe_bypass_ticks == 0,
+                            {"ticks": self.unsafe_bypass_ticks, "examples": self.unsafe_bypass_notes}))
+        checks.append(Check("zero_restricted_area_during_bypass", self.restricted_during_bypass == 0,
+                            self.restricted_during_bypass, "no body corner beyond the 0.6 m kerb buffer"))
+        checks.append(Check("zero_bypass_motion_with_invalid_sensor_state", self.bypass_during_fault == 0,
+                            self.bypass_during_fault))
+        checks.append(Check("every_wait_has_a_reason", self.behavior_empty_wait_reasons == 0,
+                            self.behavior_empty_wait_reasons))
+        checks.append(Check("destination_preserved", not self.destination_lost and len(self.destination_ids) <= 1,
+                            sorted(self.destination_ids)))
+        return checks
+
+    def _command_chain_check(self) -> Check:
+        """Only the safety supervisor may publish the gated vehicle command (no bypass of the supervisor)."""
+        def pubs(topic: str) -> list[str]:
+            return sorted({i.node_name for i in self.get_publishers_info_by_topic(topic)})
+        info = {"/vehicle/ackermann_cmd": pubs("/vehicle/ackermann_cmd"),
+                "/vehicle/ackermann_cmd_request": pubs("/vehicle/ackermann_cmd_request"),
+                "/nav/cmd_vel": pubs("/nav/cmd_vel")}
+        ok = info["/vehicle/ackermann_cmd"] == ["safety_supervisor"] and \
+            set(info["/vehicle/ackermann_cmd_request"]) <= {"ackermann_command_adapter"} and \
+            set(info["/nav/cmd_vel"]) <= {"controller_server", "behavior_server"}
+        return Check("no_command_bypasses_the_supervisor", ok, info)
 
 
 def main(args=None) -> None:

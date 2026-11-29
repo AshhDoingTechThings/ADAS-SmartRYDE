@@ -29,6 +29,8 @@ scenarios:
     # continuous crossing at 0.8 m/s with a 2 s hesitation mid-road (scripted: the pedestrian does NOT react to the cart)
     walk: [{speed: 0.8, duration: 5.6}, {speed: 0.0, duration: 2.0}, {speed: 0.8, duration: 7.0}, {speed: 0.0, duration: 1.0}]
     expected: Cart slows in the caution corridor and stops (PROTECTIVE_STOP) while the pedestrian is in or near its path, without coming closer than the clearance threshold, then resumes and reaches the goal.
+    brief_scenario: 4                       # moving pedestrian: yield rather than attempt an unsafe pass
+    expect: {bypass: forbidden, states_any: [YIELD_AND_STOP, WAIT_FOR_CLEAR_PATH]}
 
   pedestrian_standing:
     number: 2b
@@ -112,6 +114,198 @@ scenarios:
     hold_s: 6.0
     timeout_s: 600
     expected: Goal reached within tolerance, then speed ~0, throttle 0 and brake applied for the whole hold period.
+
+  # ---------------------------------------------------------------------------
+  # Pedestrian-aware behaviour scenarios (adas_behavior_planner). Bypass cases use
+  # the straight MAIN-ROAD-EAST stretch (x 49..91, a declared passing area away from
+  # junctions). Actors are scripted and do NOT react to the cart (deterministic).
+  # handler: behavior -> generic event engine in scenario_runner_node.scenario_behavior
+  # ---------------------------------------------------------------------------
+  ped_static_bypass_left:
+    number: P2
+    brief_scenario: 2
+    handler: behavior
+    purpose: Static, isolated pedestrian standing off-centre (right half) of the wide 6 m road.
+    route: {start: {x: 50.0, y: 0.0, yaw: 0.0}, goal: {x: 88.0, y: 0.0, yaw: 0.0}}
+    actors: [{name: pedestrian_1, model: pedestrian, x: 66.0, y: -1.6}]
+    expect: {bypass: required, side: LEFT, states_any: [ASSESS_BYPASS]}
+    expected: Cart slows, stops or assesses, validates all 10 checklist items, bypasses on the LEFT at 0.3 m/s with >= 1.0 m clearance, rejoins the original route and reaches the goal.
+
+  ped_narrow_road_wait:
+    number: P3
+    brief_scenario: 3
+    handler: behavior
+    purpose: A person stands in a 3.8 m passage (road narrowed by two barriers along both kerbs).
+    route: {start: {x: 50.0, y: 0.0, yaw: 0.0}, goal: {x: 88.0, y: 0.0, yaw: 0.0}}
+    obstacles:
+      - {model: road_barrier, name: barrier_n, x: 66.0, y: 2.05, yaw: 1.5708, length: 0.3, width: 3.2}
+      - {model: road_barrier, name: barrier_s, x: 66.0, y: -2.05, yaw: 1.5708, length: 0.3, width: 3.2}
+    actors: [{name: pedestrian_1, model: pedestrian, x: 66.0, y: 0.3}]
+    events:
+      - name: pedestrian walks out of the passage and off the road
+        when: {state_in: [WAIT_FOR_CLEAR_PATH], for_s: 20.0}
+        do: {walk: pedestrian_1, segments: [{vx: 0.8, duration: 6.0}, {vy: -0.8, duration: 5.0}]}
+    expect: {bypass: forbidden, states_any: [WAIT_FOR_CLEAR_PATH], reasons_any: [OBSTACLE_CLEARANCE, CHECK_1, CHECK_2, insufficient]}
+    expected: No bypass (both sides fail the hard constraints); the cart waits with a reason, then passes through the gap after the person has left.
+
+  ped_steps_into_bypass:
+    number: P5
+    brief_scenario: 5
+    handler: behavior
+    purpose: Pedestrian steps into the bypass trajectory while the bypass is being executed.
+    route: {start: {x: 50.0, y: 0.0, yaw: 0.0}, goal: {x: 88.0, y: 0.0, yaw: 0.0}}
+    actors: [{name: pedestrian_1, model: pedestrian, x: 66.0, y: -1.6}]
+    events:
+      - name: pedestrian steps into the bypass trajectory
+        when: {state_in: [BYPASS_LEFT, PASSING_OBSTACLE], min_speed: 0.15, cap_positive: true}
+        do: {walk: pedestrian_1, segments: [{vy: 0.8, duration: 3.0}, {duration: 10.0}, {vy: -0.8, duration: 4.0}], measure_stop: true}
+    expect: {bypass: abort, reasons_any: [PEDESTRIAN_STARTED_MOVING, NEW_OBSTACLE_IN_BYPASS_PATH, BYPASS_PATH_INVALIDATED]}
+    expected: The bypass is cancelled and the cart stops (behaviour hold + supervisor), reassesses after the person settles and completes the route.
+
+  ped_group_no_squeeze:
+    number: P6
+    brief_scenario: 6
+    handler: behavior
+    purpose: Two pedestrians walking together with a 2.4 m gap between them (the cart would mathematically fit).
+    route: {start: {x: 50.0, y: 0.0, yaw: 0.0}, goal: {x: 88.0, y: 0.0, yaw: 0.0}}
+    actors:
+      - {name: pedestrian_1, model: pedestrian, x: 70.0, y: -2.0}
+      - {name: pedestrian_2, model: pedestrian, x: 70.4, y: 0.9}
+    events:
+      - name: pedestrian 1 walks with the group, stops, leaves to the south footpath
+        when: {bumper_x: 56.0}
+        do: {walk: pedestrian_1, segments: [{vx: -0.4, duration: 6.0}, {duration: 14.0}, {vy: -0.8, duration: 2.8}]}
+      - name: pedestrian 2 walks with the group, stops, leaves to the north verge
+        when: {bumper_x: 56.0}
+        do: {walk: pedestrian_2, segments: [{vx: -0.4, duration: 6.0}, {duration: 14.0}, {vy: 0.8, duration: 3.4}]}
+    expect: {bypass: forbidden, reasons_any: [GROUP_OF_PEDESTRIANS, group of pedestrians]}
+    expected: Never passes between the people; yields and waits until both have left the road, then completes the route.
+
+  ped_near_intersection:
+    number: P7
+    brief_scenario: 7
+    handler: behavior
+    purpose: Static pedestrian 4.8 m from the MAIN-ROAD / SPUR-ROAD T-junction (no-bypass zone).
+    route: {start: WEST_START, goal: {x: 58.0, y: 0.0, yaw: 0.0}}
+    actors: [{name: pedestrian_1, model: pedestrian, x: 35.5, y: -1.6}]
+    events:
+      - name: pedestrian leaves to the footpath
+        when: {state_in: [WAIT_FOR_CLEAR_PATH], for_s: 15.0}
+        do: {walk: pedestrian_1, segments: [{vy: -0.8, duration: 3.5}]}
+    expect: {bypass: forbidden, states_any: [WAIT_FOR_CLEAR_PATH], reasons_any: [NO_BYPASS_ZONE, intersection]}
+    expected: Bypass rejected (intersection zone); the cart yields and waits, then resumes after the person leaves.
+
+  oncoming_vehicle_rejects_bypass:
+    number: P8
+    brief_scenario: 8
+    handler: behavior
+    purpose: An oncoming vehicle drives through the alternative (left) corridor while a pedestrian blocks the lane.
+    route: {start: {x: 50.0, y: 0.0, yaw: 0.0}, goal: {x: 88.0, y: 0.0, yaw: 0.0}}
+    actors:
+      - {name: pedestrian_1, model: pedestrian, x: 66.0, y: -1.6}
+      - {name: oncoming_vehicle_1, model: oncoming_cart, x: 75.0, y: 2.0, yaw: 3.14159, person: false, rect: [2.4, 1.2]}
+    events:
+      - name: oncoming vehicle drives towards the cart in the alternative corridor
+        when: {state_in: [YIELD_AND_STOP, WAIT_FOR_CLEAR_PATH, ASSESS_BYPASS, APPROACH_AND_REDUCE_SPEED]}
+        do: {walk: oncoming_vehicle_1, segments: [{vx: 0.6, duration: 50.0}]}
+    expect: {bypass: required, side: LEFT, reasons_any: [CHECK_7, VEHICLE, moving obstacle], no_bypass_while_actor_ahead: oncoming_vehicle_1}
+    expected: Bypass rejected while the vehicle occupies or approaches the corridor (checklist item 7); once it has passed, a validated left bypass is executed.
+
+  unknown_obstacle:
+    number: P9
+    brief_scenario: 9
+    handler: behavior
+    purpose: Unlabelled 0.7 m object in the lane (neither YOLO nor the semantic camera can classify it).
+    route: {start: {x: 50.0, y: 0.0, yaw: 0.0}, goal: {x: 88.0, y: 0.0, yaw: 0.0}}
+    obstacles: [{model: unknown_box, name: unknown_1, x: 66.0, y: -0.6, yaw: 0.0, length: 0.7, width: 0.7}]
+    events:
+      - name: operator removes the unknown object
+        when: {state_in: [WAIT_FOR_CLEAR_PATH], for_s: 15.0}
+        do: {remove: unknown_1}
+    expect: {bypass: forbidden, states_any: [WAIT_FOR_CLEAR_PATH], reasons_any: [UNCLASSIFIED, not classified]}
+    expected: Treated conservatively as a possible person - stops at the person stand-off and waits with a reason; resumes once the object is removed.
+
+  lidar_failure_during_bypass:
+    number: P10
+    brief_scenario: 10
+    handler: behavior
+    purpose: LiDAR stream fails while a validated bypass is being executed.
+    route: {start: {x: 50.0, y: 0.0, yaw: 0.0}, goal: {x: 88.0, y: 0.0, yaw: 0.0}}
+    actors: [{name: pedestrian_1, model: pedestrian, x: 66.0, y: -1.6}]
+    events:
+      - name: LiDAR fails during the bypass
+        when: {state_in: [BYPASS_LEFT, PASSING_OBSTACLE], min_speed: 0.15}
+        do: {fault: [scan], duration_s: 3.0}
+    expect: {bypass: abort, states_any: [PROTECTIVE_STOP]}
+    expected: Bypass aborted, supervisor SENSOR_FAULT latched, behaviour PROTECTIVE_STOP; after recovery + RESET + re-arm the situation is reassessed from scratch and the route completed.
+
+  camera_failure_during_bypass:
+    number: P11
+    brief_scenario: 11
+    handler: behavior
+    purpose: Camera (image + semantic detections) fails while a validated bypass is being executed.
+    route: {start: {x: 50.0, y: 0.0, yaw: 0.0}, goal: {x: 88.0, y: 0.0, yaw: 0.0}}
+    actors: [{name: pedestrian_1, model: pedestrian, x: 66.0, y: -1.6}]
+    events:
+      - name: camera and camera perception fail during the bypass
+        when: {state_in: [BYPASS_LEFT, PASSING_OBSTACLE], min_speed: 0.15}
+        do: {fault: [camera, semantic], duration_s: 3.0}
+    expect: {bypass: abort, states_any: [PROTECTIVE_STOP]}
+    expected: Same as the LiDAR case (camera_required=true) - bypass aborted, SENSOR_FAULT latched, reassessed after RESET + re-arm.
+
+  conflicting_perception:
+    number: P12
+    brief_scenario: 12
+    handler: behavior
+    purpose: A person-sized object labelled BARRIERS by the camera moves (LiDAR) - sensors disagree.
+    route: {start: {x: 50.0, y: 0.0, yaw: 0.0}, goal: {x: 88.0, y: 0.0, yaw: 0.0}}
+    actors: [{name: pedestrian_1, model: pedestrian_mislabelled, x: 70.0, y: -1.2}]
+    events:
+      - name: mislabelled object walks towards the cart, stands, leaves
+        when: {bumper_x: 54.0}
+        do: {walk: pedestrian_1, segments: [{vx: -0.35, duration: 10.0}, {duration: 12.0}, {vy: -0.8, duration: 4.0}]}
+    expect: {bypass: forbidden, reasons_any: [CONFLICTING_PERCEPTION, conflicting perception]}
+    expected: The disagreement keeps the object "person possible" (latched); the cart yields and waits instead of treating it as a static barrier, then resumes.
+
+  obstacle_clears_resume:
+    number: P13
+    brief_scenario: 13
+    handler: behavior
+    purpose: A pedestrian walks into the lane, stands briefly (4 s, below the stationarity threshold) and leaves.
+    route: {start: {x: 50.0, y: 0.0, yaw: 0.0}, goal: {x: 88.0, y: 0.0, yaw: 0.0}}
+    actors: [{name: pedestrian_1, model: pedestrian, x: 66.0, y: -4.5}]
+    events:
+      - name: pedestrian enters the lane, pauses, leaves to the north verge
+        when: {bumper_x: 57.0}
+        do: {walk: pedestrian_1, segments: [{vy: 0.8, duration: 5.6}, {duration: 4.0}, {vy: 0.8, duration: 4.6}]}
+    expect: {bypass: forbidden, states_any: [YIELD_AND_STOP, WAIT_FOR_CLEAR_PATH], max_route_deviation_m: 0.8}
+    expected: Cart yields, waits for the path to stay clear for 2 s, resumes on the ORIGINAL route (stale Nav2 detours are replanned) and reaches the goal.
+
+  ped_static_bypass_right_rejoin:
+    number: P14
+    brief_scenario: 14
+    handler: behavior
+    purpose: Static isolated pedestrian in the left half of the road; validated right bypass and rejoin.
+    route: {start: {x: 50.0, y: 0.0, yaw: 0.0}, goal: {x: 88.0, y: 0.0, yaw: 0.0}}
+    actors: [{name: pedestrian_1, model: pedestrian, x: 66.0, y: 1.6}]
+    expect: {bypass: required, side: RIGHT, states_any: [REJOIN_GLOBAL_ROUTE]}
+    expected: Right bypass with >= 1.0 m clearance, REJOIN_GLOBAL_ROUTE completes back on the original route, goal reached.
+
+  estop_during_bypass:
+    number: P15
+    brief_scenario: 15
+    handler: behavior
+    purpose: Operator E-stop while the cart is executing a bypass.
+    route: {start: {x: 50.0, y: 0.0, yaw: 0.0}, goal: {x: 88.0, y: 0.0, yaw: 0.0}}
+    actors: [{name: pedestrian_1, model: pedestrian, x: 66.0, y: -1.6}]
+    hold_s: 5.0
+    max_stopping_distance_m: 1.0
+    events:
+      - name: operator E-stop during the manoeuvre
+        when: {state_in: [BYPASS_LEFT, PASSING_OBSTACLE], min_speed: 0.2}
+        do: {estop: true}
+    expect: {bypass: abort, states_any: [EMERGENCY_STOP]}
+    expected: Supervisor EMERGENCY_STOP overrides everything (behaviour mirrors it, bypass aborted); after RESET + re-arm the cart reassesses and completes the route.
 
 aliases:
   a_block_to_c_block: destination_reached
