@@ -184,6 +184,8 @@ class PedestrianBehavior:
 
     # ------------------------------------------------------------------ helpers
     def _go(self, new: str, now: float, why: str) -> None:
+        if new == FOLLOW:
+            self._last_reject_key = None
         if new != self.state:
             self.events.append((now, self.state, new, why))
             self.events = self.events[-300:]
@@ -246,6 +248,22 @@ class PedestrianBehavior:
         out.sort(key=lambda r: r.d_bumper)
         return out
 
+    def _road_persons(self, inp: Inputs) -> list[ObstacleView]:
+        """Person-like tracks that count for group/crowd rules: camera-confirmed persons anywhere, or
+        unclassified person-possible objects on the road / kerb buffer (not mis-localised roadside returns)."""
+        grid = self.planner.grid
+        out = []
+        for o in inp.obstacles:
+            if not o.person_like:
+                continue
+            if o.cls == "PERSON" or grid is None:
+                out.append(o)
+                continue
+            from .drivable import BUFFER, ROAD
+            if int(grid.classify(o.pos[None, :])[0]) in (ROAD, BUFFER):
+                out.append(o)
+        return out
+
     def _sensor_reasons(self, inp: Inputs) -> list[str]:
         r = []
         if not inp.lidar_ok:
@@ -268,7 +286,7 @@ class PedestrianBehavior:
         cfg = self.cfg
         ob = rel.ob
         out = []
-        persons = [o for o in inp.obstacles if o.person_like]
+        persons = self._road_persons(inp)
         if ob.person_like:
             group = [o for o in persons if o.id != ob.id and float(np.hypot(*(o.pos - ob.pos))) <= cfg.group_radius]
             if group or "group" in ob.conflict_reason:
@@ -355,7 +373,7 @@ class PedestrianBehavior:
         add(not blocking, ("moving obstacle in the alternative corridor: " + ", ".join(blocking)) if blocking
             else "no moving obstacle conflicts with the corridor")
         zone_hits = [r for r in (sel.reasons if sel else []) if r.startswith("NO_BYPASS_ZONE")]
-        persons = [o for o in inp.obstacles if o.person_like and float(np.hypot(*(o.pos - ob.pos))) <= cfg.crowd_radius]
+        persons = [o for o in self._road_persons(inp) if float(np.hypot(*(o.pos - ob.pos))) <= cfg.crowd_radius]
         crowd = len(persons) >= cfg.crowd_count
         if sel is None:
             zone_hits = sorted({r for c in byp for r in c.reasons if r.startswith("NO_BYPASS_ZONE")})
@@ -478,8 +496,10 @@ class PedestrianBehavior:
 
         others = [o for o in inp.obstacles if o.id != ob.id]
         prohib = self.prohibitions(inp, rel, others)
-        must_yield = ob.person_like and (ob.motion not in ("STATIONARY",) or "GROUP_OF_PEDESTRIANS" in prohib
-                                         or ob.conflict or ob.tracking_confidence < cfg.min_tracking_confidence)
+        # Yield (hold) immediately for a moving / unpredictable person, a group or conflicting perception.
+        # A young or uncertain but stationary track is approached at reduced speed up to the stand-off point.
+        must_yield = ob.person_like and (ob.motion in ("MOVING_TOWARDS", "MOVING_AWAY", "CROSSING", "ERRATIC")
+                                         or "GROUP_OF_PEDESTRIANS" in prohib or ob.conflict)
         stop_cap = self._cap_to_stop(rel.d_bumper, standoff, cfg.approach_speed)
         stopped = abs(inp.speed) < cfg.stopped_speed
 
@@ -541,6 +561,13 @@ class PedestrianBehavior:
                     self._go(WAIT, now, "BYPASS_NOT_PERMITTED")
                 else:
                     self._go(ASSESS, now, "ASSESS_WHILE_STOPPED")
+
+        if self.state == WAIT and not must_yield and rel.d_bumper > standoff + 1.0:
+            # stopped well before the stand-off point behind a stationary object: creep closer (stop profile)
+            self._go(APPROACH, now, "CLOSE_UP_TO_STANDOFF")
+            cap, hold, decision = stop_cap, stop_cap == 0.0, "CONTINUE_REDUCED"
+            if rel.d_bumper <= cfg.assess_distance and not prohib:
+                self._go(ASSESS, now, "ASSESS_WHILE_APPROACHING")
 
         if self.state == WAIT:
             cap, hold, decision = 0.0, True, "STOP_AND_WAIT"
@@ -735,9 +762,11 @@ class PedestrianBehavior:
                 self._go(FOLLOW, now, "REJOIN_COMPLETE")
                 return self._out(now, "CONTINUE", cfg.max_speed, False, ["REJOIN_COMPLETE"], [], None, nav_ok,
                                  nav_viol, [], [], False)
-        cands = []
-        if ref_ob is not None:
-            cands = self.planner.plan(inp.obstacles, ctx, ref_ob)
+        # candidate display during the manoeuvre (decision above does not depend on it): every 5th tick
+        self._bypass_ticks = getattr(self, "_bypass_ticks", 0) + 1
+        if ref_ob is not None and (self._bypass_ticks % 5 == 1 or not getattr(self, "_bypass_cands", None)):
+            self._bypass_cands = self.planner.plan(inp.obstacles, ctx, ref_ob)
+        cands = getattr(self, "_bypass_cands", []) if ref_ob is not None else []
         selected = LEFT if self.bypass_side == "LEFT" else RIGHT
         return self._out(now, decision, cap, hold, reasons, cands, selected, nav_ok, nav_viol, discs, polys, False,
                          primary=ob or ob_old, in_route=True)
@@ -770,8 +799,11 @@ class PedestrianBehavior:
     def _reject(self, now: float, why: list[str], cmap: dict[str, Candidate], quiet: bool = False) -> None:
         self.left_status = self._side_status(cmap.get(LEFT)) if LEFT in cmap else self.left_status
         self.right_status = self._side_status(cmap.get(RIGHT)) if RIGHT in cmap else self.right_status
-        if not quiet:
+        key = why[0].split("(")[0]
+        if not quiet and key != getattr(self, "_last_reject_key", None):
+            # count distinct rejection episodes, not every re-assessment of the same situation
             self.counters["bypasses_rejected"] += 1
+            self._last_reject_key = key
         main = self._human(why[0])
         sides = []
         for side, st in (("Left", self.left_status), ("Right", self.right_status)):

@@ -99,6 +99,9 @@ class ObstacleTrackerNode(Node):
         self.scan_stamp: Optional[float] = None
         self.camera_stamps: dict[str, float] = {}
         self.assoc_stats = {"associated": 0, "camera_only": 0, "ignored": 0}
+        self.camera_msgs: dict[str, int] = {}
+        self.camera_boxes: dict[str, int] = {}
+        self.create_timer(5.0, self._log_stats)
 
         self.create_subscription(LaserScan, "/scan", self._on_scan, qos_profile_sensor_data)
         self.create_subscription(Detection2DArray, "/perception/detections",
@@ -141,9 +144,16 @@ class ObstacleTrackerNode(Node):
             self.tracker.update_scan(base_to_map(pts, ego), (float(sensor[0]), float(sensor[1])), now)
         self._publish(msg.header.stamp, now)
 
+    def _log_stats(self) -> None:
+        self.get_logger().info(
+            f"[TRACKER] tracks={len(self.tracker.tracks)} camera msgs={self.camera_msgs} boxes={self.camera_boxes} "
+            f"association={self.assoc_stats}", throttle_duration_sec=4.0)
+
     def _on_detections(self, msg: Detection2DArray, source: str) -> None:
         now = self._now()
         self.camera_stamps[source] = now
+        self.camera_msgs[source] = self.camera_msgs.get(source, 0) + 1
+        self.camera_boxes[source] = self.camera_boxes.get(source, 0) + len(msg.detections)
         if self.ego is None:
             return
         obs: list[CameraObservation] = []

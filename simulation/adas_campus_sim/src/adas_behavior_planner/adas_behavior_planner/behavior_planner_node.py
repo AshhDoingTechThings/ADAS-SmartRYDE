@@ -193,7 +193,7 @@ class BehaviorPlannerNode(Node):
         self._publish_mask(out.keepout_discs + patch, out.keepout_polygons)
         self._publish_state(out, inp)
         self.tick_count += 1
-        if self.tick_count % 2 == 0:
+        if self.tick_count % 5 == 0:          # display topics at 2 Hz
             self._publish_plan(out)
             self._publish_markers(out)
         if out.previous_state != getattr(self, "_logged_prev", None) or out.state != getattr(self, "_logged_state", None):
@@ -240,10 +240,19 @@ class BehaviorPlannerNode(Node):
         self.speed_pub.publish(m)
 
     def _publish_mask(self, discs: list, polys: list, force: bool = False) -> None:
-        key = (tuple((round(x, 1), round(y, 1), round(r, 1)) for x, y, r in discs),
-               tuple(tuple(np.round(p, 1).ravel()) for p in polys))
+        # quantised key + 1 Hz limit: track jitter must not make Nav2 reprocess the filter mask every tick;
+        # appearing / disappearing shapes are published immediately
+        q = 0.25
+        key = (tuple((round(x / q), round(y / q), round(r / q)) for x, y, r in discs),
+               tuple(tuple(np.round(p / q).astype(int).ravel()) for p in polys))
         if key == self.last_mask_key and not force:
             return
+        now = self._now()
+        count_changed = self.last_mask_key is None or (len(key[0]), len(key[1])) != (len(self.last_mask_key[0]),
+                                                                                       len(self.last_mask_key[1]))
+        if not force and not count_changed and now - getattr(self, "_last_mask_pub", -1e9) < 1.0:
+            return
+        self._last_mask_pub = now
         self.last_mask_key = key
         res = self.mask_res
         m = OccupancyGrid()

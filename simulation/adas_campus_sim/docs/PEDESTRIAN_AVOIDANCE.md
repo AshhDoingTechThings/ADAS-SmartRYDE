@@ -191,7 +191,7 @@ is never used here. Any status other than `SIMULATION_GROUND_TRUTH` or `SURVEYED
 | `/route/state` | `adas_interfaces/RouteState` | route_manager → behavior_planner, dashboard | reliable, 2 Hz |
 | `/route/original_path` | `nav_msgs/Path` | route_manager → RViz | transient local |
 | `/behavior/state` | `adas_interfaces/BehaviorState` | behavior_planner → dashboard, scenario runner | reliable, 10 Hz |
-| `/behavior/local_plan` | `adas_interfaces/LocalPlan` | behavior_planner → dashboard | reliable, 5 Hz |
+| `/behavior/local_plan` | `adas_interfaces/LocalPlan` | behavior_planner → dashboard | reliable, 2 Hz |
 | `/behavior/motion_restriction` | `adas_interfaces/MotionRestriction` | behavior_planner → **safety_supervisor** | reliable, 10 Hz, timeout 0.5 s |
 | `/speed_limit` | `nav2_msgs/SpeedLimit` | behavior_planner → controller_server | transient local |
 | `/behavior/keepout_mask` | `nav_msgs/OccupancyGrid` | behavior_planner → global costmap `behavior_keepout_filter` | transient local |

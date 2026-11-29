@@ -248,3 +248,33 @@ def test_conflict_stays_latched_after_the_object_stops(tmp_path):
     o = tr.outputs(EGO, 2.05, t - 0.2)[0]
     assert o.motion == "STATIONARY"
     assert o.sensor_conflict and o.person_possible and "earlier conflict" in o.conflict_reason
+
+
+def test_unmatched_box_near_a_lidar_track_does_not_create_a_duplicate(tmp_path):
+    calib = load_calibration(write_calib(tmp_path), ["SIMULATION ONLY"], (640, 480))
+    tr = ObstacleTracker()
+    t = run(tr, [(9.0, 0.5)] * 6)
+    # foot row says ~11 m (box bottom misplaced, e.g. partly occluded legs) but same bearing as the LiDAR track
+    u1, v1, u2, v2 = person_box(H_SIM, 11.5, 0.64)
+    st = tr.add_camera([CameraObservation("CAMERA_YOLO", PERSON, 0.9, u1, v1, u2, v2, t)], calib, EGO, 480, t)
+    assert st["camera_only"] == 0 and st["associated"] == 1
+    assert len(tr.tracks) == 1
+
+
+def test_static_person_stays_stationary_while_the_vehicle_drives_past():
+    """The visible arc changes as the sensor passes; the corrected centre must not 'move'."""
+    tr = ObstacleTracker()
+    person_xy = np.array([10.0, -1.6])
+    t, states = 0.0, []
+    for k in range(60):                                   # sensor drives along y = 0 from x = 2 to x = 14 at 1 m/s
+        sx = 2.0 + 0.2 * k
+        bearing = math.atan2(person_xy[1] - 0.0, person_xy[0] - sx)
+        a = np.linspace(bearing + math.pi - 1.0, bearing + math.pi + 1.0, 8)   # arc facing the sensor
+        pts = np.column_stack([person_xy[0] + 0.25 * np.cos(a), person_xy[1] + 0.25 * np.sin(a)])
+        tr.update_scan(pts, (sx, 0.0), t)
+        out = tr.outputs((sx - 2.1, 0.0, 0.0), 2.05, t)
+        if out and k > 10:
+            states.append(out[0].motion)
+            assert np.hypot(*(np.array(out[0].position) - person_xy)) < 0.15
+        t += 0.2
+    assert set(states) == {"STATIONARY"}, states

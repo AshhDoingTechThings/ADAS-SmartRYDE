@@ -41,7 +41,10 @@ class PlannerConfig:
     occupancy_margin: float = 0.15       # swept footprint -> predicted occupancy disc [m]
     road_edge_margin: float = 0.40       # bypass footprint must stay this far inside the verified road [m]
     min_turning_radius: float = 3.2      # Hybrid-A* minimum turning radius [m]
-    curvature_tolerance: float = 0.05
+    curvature_tolerance: float = 0.05       # candidates (own two-arc geometry)
+    nav_curvature_tolerance: float = 0.15   # Nav2's smoothed Hybrid-A* path (same tolerance as the regression check;
+                                            # 1/3.2 m * 1.15 = 0.36 1/m, physical limit 1/2.86 m = 0.35 1/m)
+    nearby_margin: float = 4.0              # obstacles farther than this from the route window are not evaluated
     max_lateral_accel: float = 0.6       # [m/s^2]
     max_speed: float = 0.5               # established simulation cap - never raised here
     approach_speed: float = 0.30
@@ -186,8 +189,9 @@ class LocalPlanner:
     # ------------------------------------------------------------------ constraint evaluation
     def evaluate(self, cand: Candidate, obstacles: list[ObstacleView], offsets: Optional[np.ndarray],
                  ctx: Context, strict: bool = True, bypass: bool = False,
-                 object_clearance: Optional[float] = None) -> Candidate:
+                 object_clearance: Optional[float] = None, curvature_tolerance: Optional[float] = None) -> Candidate:
         cfg = self.cfg
+        k_tol = cfg.curvature_tolerance if curvature_tolerance is None else curvature_tolerance
         obj_clear = cfg.object_clearance if object_clearance is None else object_clearance
         fp = cfg.footprint
         reasons: list[str] = []
@@ -263,7 +267,7 @@ class LocalPlanner:
         k = curvature(path)
         kmax = float(np.max(np.abs(k))) if len(k) else 0.0
         cand.max_curvature = kmax
-        if kmax > (1.0 + cfg.curvature_tolerance) / cfg.min_turning_radius:
+        if kmax > (1.0 + k_tol) / cfg.min_turning_radius:
             reasons.append(f"CURVATURE_LIMIT({kmax:.3f} > {1.0 / cfg.min_turning_radius:.3f} 1/m)")
         if cand.speed ** 2 * kmax > cfg.max_lateral_accel:
             reasons.append(f"LATERAL_ACCELERATION_LIMIT({cand.speed ** 2 * kmax:.2f} m/s^2)")
@@ -325,6 +329,7 @@ class LocalPlanner:
         """Evaluate KEEP_ROUTE, SLOW_FOLLOW, STOP_AND_WAIT and the best BYPASS_LEFT / BYPASS_RIGHT."""
         cfg = self.cfg
         win, s0, l0 = self.local_route(ctx)
+        obstacles = self._nearby(obstacles, win)
         s = cumulative_s(win)
         base_offs = l0 - lateral_shift(s, max(cfg.transition_length, 1e-3), l0)
         route_path = offset_path(win, base_offs)
@@ -357,7 +362,10 @@ class LocalPlanner:
             best: Optional[Candidate] = None
             closest: Optional[Candidate] = None
             k = 1
-            while k * cfg.offset_step <= cfg.max_offset + 1e-9:
+            after_valid = 0
+            while k * cfg.offset_step <= cfg.max_offset + 1e-9 and after_valid <= 2:
+                if best is not None:
+                    after_valid += 1
                 target = sign * k * cfg.offset_step
                 k += 1
                 # skip offsets that obviously overlap the obstacle laterally
@@ -396,7 +404,20 @@ class LocalPlanner:
             cs = cumulative_s(pts)
             pts = pts[(cs >= s_ego - 0.5) & (cs <= s_ego + max_len)]
         cand = Candidate("NAV2_PLAN", pts, speed)
-        return self.evaluate(cand, obstacles, None, ctx, strict=False, bypass=False, object_clearance=object_clearance)
+        return self.evaluate(cand, self._nearby(obstacles, pts), None, ctx, strict=False, bypass=False,
+                             object_clearance=object_clearance, curvature_tolerance=self.cfg.nav_curvature_tolerance)
+
+    def _nearby(self, obstacles: list[ObstacleView], path: np.ndarray) -> list[ObstacleView]:
+        """Only obstacles that can matter for this path (prediction included)."""
+        if len(path) == 0:
+            return obstacles
+        lo, hi = path.min(axis=0) - self.cfg.nearby_margin, path.max(axis=0) + self.cfg.nearby_margin
+        out = []
+        for o in obstacles:
+            pts = np.vstack([o.pos[None, :], o.pred_pos]) if len(o.pred_pos) else o.pos[None, :]
+            if np.any(np.all((pts >= lo) & (pts <= hi), axis=1)):
+                out.append(o)
+        return out
 
     def visibility(self, lidar_xy: tuple[float, float], targets: np.ndarray, obstacles: list[ObstacleView],
                    exclude: Optional[int] = None) -> tuple[bool, str]:

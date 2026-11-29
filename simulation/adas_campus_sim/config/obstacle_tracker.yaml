@@ -20,7 +20,7 @@ obstacle_tracker:
     cluster_gap: 0.35
     cluster_min_points: 2
     roi_range: 12.0
-    static_margin: 0.30
+    static_margin: 0.45            # m dilation of the static map (absorbs ~0.3 m localisation error)
     gate: 1.2
     confirm_hits: 3
     max_coast: 1.5

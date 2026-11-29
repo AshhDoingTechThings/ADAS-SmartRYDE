@@ -18,8 +18,11 @@ Services (std_srvs/SetBool, data=true -> drop, false -> restore)
 """
 from __future__ import annotations
 
+import time
+
 import rclpy
 import rclpy.executors
+from rclpy.clock import Clock, ClockType
 from rclpy.node import Node
 from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rosidl_runtime_py.utilities import get_message
@@ -36,20 +39,54 @@ STREAMS = {
 class SensorFaultInjector(Node):
     def __init__(self) -> None:
         super().__init__("sensor_fault_injector")
-        self.dropping = {k: False for k in STREAMS}
-        self.dropped_count = {k: 0 for k in STREAMS}
-        sub_qos = QoSProfile(depth=5, reliability=ReliabilityPolicy.BEST_EFFORT, history=HistoryPolicy.KEEP_LAST)
+        # Which streams this instance relays (the launch runs the camera in its own process so that a stalled
+        # large-image transport link on macOS UDP-only DDS cannot take the LiDAR down with it).
+        keys = [k for k in self.declare_parameter("streams", list(STREAMS)).value if k in STREAMS]
+        self.resubscribe_after = float(self.declare_parameter("resubscribe_after_s", 2.0).value)
+        self.streams = {k: STREAMS[k] for k in keys}
+        self.dropping = {k: False for k in self.streams}
+        self.dropped_count = {k: 0 for k in self.streams}
+        self.last_rx: dict[str, float] = {}
+        self.resubscriptions = {k: 0 for k in self.streams}
+        self.sub_qos = QoSProfile(depth=5, reliability=ReliabilityPolicy.BEST_EFFORT, history=HistoryPolicy.KEEP_LAST)
         pub_qos = QoSProfile(depth=5, reliability=ReliabilityPolicy.RELIABLE, history=HistoryPolicy.KEEP_LAST)
         self.pubs = {}
-        for key, (src, dst, typ) in STREAMS.items():
+        self.subs = {}
+        for key, (src, dst, typ) in self.streams.items():
             cls = get_message(typ)
             self.pubs[key] = self.create_publisher(cls, dst, pub_qos)
-            self.create_subscription(cls, src, lambda raw, k=key: self._relay(k, raw), sub_qos, raw=True)
+            self.subs[key] = self.create_subscription(cls, src, lambda raw, k=key: self._relay(k, raw), self.sub_qos,
+                                                      raw=True)
             self.create_service(SetBool, f"/fault_injector/drop_{key}",
                                 lambda req, res, k=key: self._set(k, req, res))
-        self.get_logger().info("[FAULT-INJECTOR] relaying " + ", ".join(f"{s}->{d}" for s, d, _ in STREAMS.values()))
+        # wall-clock watchdog for the simulation transport link (never for a deliberate drop)
+        self.create_timer(0.5, self._watchdog, clock=Clock(clock_type=ClockType.STEADY_TIME))
+        self.get_logger().info("[FAULT-INJECTOR] relaying " +
+                               ", ".join(f"{s}->{d}" for s, d, _ in self.streams.values()))
+
+    def _watchdog(self) -> None:
+        """Recreate a subscription whose raw input fell silent although the publisher is still there.
+
+        Works around a macOS UDP-only Fast-DDS reader stall seen under load. Consumers still see any gap
+        (the safety supervisor latches SENSOR_FAULT if it exceeds its timeout), so nothing is masked.
+        """
+        now = time.monotonic()
+        for key, (src, _dst, typ) in self.streams.items():
+            last = self.last_rx.get(key)
+            if last is None or now - last < self.resubscribe_after:
+                continue
+            if self.count_publishers(src) == 0:
+                continue
+            self.destroy_subscription(self.subs[key])
+            self.subs[key] = self.create_subscription(get_message(typ), src, lambda raw, k=key: self._relay(k, raw),
+                                                      self.sub_qos, raw=True)
+            self.resubscriptions[key] += 1
+            self.last_rx[key] = now
+            self.get_logger().error(f"[FAULT-INJECTOR] {src} silent for {self.resubscribe_after:.1f} s with a live "
+                                    f"publisher -> resubscribed (#{self.resubscriptions[key]})")
 
     def _relay(self, key: str, raw: bytes) -> None:
+        self.last_rx[key] = time.monotonic()
         if self.dropping[key]:
             self.dropped_count[key] += 1
             return

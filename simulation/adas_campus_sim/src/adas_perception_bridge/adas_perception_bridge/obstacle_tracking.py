@@ -405,6 +405,15 @@ class ObstacleTracker:
                 keep &= ~self.static.is_static(pts)
             pts = pts[keep]
         clusters = [Cluster.from_points(c) for c in cluster_points(pts, cfg.cluster_gap, cfg.cluster_min_points)]
+        # A LiDAR only sees the facing arc of a round object: the centroid of the visible points lies
+        # ~0.8 r in front of the true centre and slides as the viewing angle changes (a passing vehicle
+        # would see a static person "move"). Push small clusters back along the sensor ray.
+        for c in clusters:
+            if c.extent <= cfg.person_max_extent:
+                ray = c.centroid - np.asarray(sensor_xy, dtype=float)
+                n = float(np.hypot(*ray))
+                if n > 1e-6:
+                    c.centroid = c.centroid + ray / n * 0.8 * max(c.extent / 2.0, 0.1)
 
         for t in self.tracks:
             self._predict(t, now)
@@ -446,7 +455,9 @@ class ObstacleTracker:
     def _update_motion_state(self, now: float) -> None:
         for t in self.tracks:
             spd = float(np.hypot(*t.vel))
-            if spd < self.cfg.stationary_speed:
+            # hysteresis: a stationary track must exceed 1.5x the threshold to count as moving again
+            limit = self.cfg.stationary_speed * (1.5 if t.stationary_since is not None else 1.0)
+            if spd < limit:
                 if t.stationary_since is None:
                     t.stationary_since = now
             else:
@@ -502,6 +513,28 @@ class ObstacleTracker:
                 g = pixel_to_ground(calib.H, [[0.5 * (ob.u1 + ob.u2), ob.v2]])[0]
                 if np.all(np.isfinite(g)) and 0.0 < g[0] and float(np.hypot(*g)) <= self.cfg.camera_only_max_range:
                     mx, my = ex + g[0] * c - g[1] * s, ey + g[0] * s + g[1] * c
+                    # A LiDAR track within the monocular range uncertainty is the same object: give it the
+                    # evidence instead of creating a duplicate person (a duplicate would look like a group).
+                    # Monocular error is mostly along the range: tight bearing gate, loose range gate.
+                    g_rng, g_brg = float(np.hypot(*g)), math.atan2(g[1], g[0])
+                    lidar_near = []
+                    for t in self.tracks:
+                        if t.camera_only:
+                            continue
+                        rx = (t.pos[0] - ex) * c + (t.pos[1] - ey) * s
+                        ry = -(t.pos[0] - ex) * s + (t.pos[1] - ey) * c
+                        if rx <= 0.0:
+                            continue
+                        d_brg = abs((math.atan2(ry, rx) - g_brg + math.pi) % (2 * math.pi) - math.pi)
+                        d_rng = abs(math.hypot(rx, ry) - g_rng)
+                        if d_brg <= 0.08 and d_rng <= max(1.0, 2.0 * self.cfg.camera_only_std_frac * g_rng):
+                            lidar_near.append((d_brg, t))
+                    if lidar_near:
+                        t = min(lidar_near, key=lambda q: q[0])[1]
+                        self._add_evidence(t, ob, now)
+                        per_track_persons[t.id] = per_track_persons.get(t.id, 0) + 1
+                        stats["associated"] += 1
+                        continue
                     near = [t for t in self.tracks if t.camera_only and np.hypot(t.pos[0] - mx, t.pos[1] - my) < 2.0]
                     std = self.cfg.camera_only_std_frac * float(np.hypot(*g))
                     if near:
@@ -558,8 +591,8 @@ class ObstacleTracker:
             conflicts.append(f"PERSON label on a {t.extent:.1f} m cluster (possible group)")
         if t.persons_in_box_max >= 2:
             conflicts.append(f"{t.persons_in_box_max} person detections associated with one LiDAR cluster (group)")
-        if ev.get(PERSON, 0.0) >= 0.2 and cls != PERSON:
-            conflicts.append("weak PERSON evidence on a non-person object")
+        if ev.get(PERSON, 0.0) >= 0.2 and cls in (VEHICLE, STATIC):
+            conflicts.append(f"PERSON evidence on an object classified {cls}")
         if conflicts and not t.conflict_latched:
             t.conflict_latched = conflicts[0]
         elif not conflicts and t.conflict_latched:
@@ -576,7 +609,8 @@ class ObstacleTracker:
         spd = float(np.hypot(*t.vel))
         if t.hits < self.cfg.confirm_hits or now - t.created < 0.5:
             return "UNKNOWN", spd
-        if spd < self.cfg.stationary_speed:
+        limit = self.cfg.stationary_speed * (1.5 if t.stationary_since is not None else 1.0)
+        if spd < limit:
             return "STATIONARY", spd
         # heading change rate over the velocity history
         hs = [(tt, math.atan2(vy, vx)) for tt, vx, vy in t.vel_hist if math.hypot(vx, vy) > 0.15]

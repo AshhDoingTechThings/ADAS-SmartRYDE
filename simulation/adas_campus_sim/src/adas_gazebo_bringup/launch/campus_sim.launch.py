@@ -159,7 +159,10 @@ def _setup(context, *args, **kwargs):
             arguments=["-world", WORLD_NAME, "-name", MODEL_NAME, "-topic", "robot_description",
                        "-x", f"{sx}", "-y", f"{sy}", "-z", f"{vehicle.get('spawn_z', 0.05)}", "-Y", f"{syaw}"])]),
         Node(package="adas_campus_navigation", executable="sensor_fault_injector", name="sensor_fault_injector",
-             parameters=[sim], output="log"),
+             parameters=[sim, {"streams": ["scan", "odometry", "semantic"]}], output="screen"),
+        # camera images (~0.9 MB at 10 Hz) relayed by a separate process (transport isolation on macOS UDP DDS)
+        Node(package="adas_campus_navigation", executable="sensor_fault_injector", name="sensor_fault_injector_camera",
+             parameters=[sim, {"streams": ["camera"]}], output="screen"),
         Node(package="adas_perception_bridge", executable="ultrasonic_range_converter",
              name="ultrasonic_range_converter", parameters=[sim, {"sensor_config_file": str(sensor_cfg)}], output="log"),
         Node(package="adas_vehicle_control", executable="wheel_odometry", name="wheel_odometry",
@@ -221,7 +224,7 @@ def _setup(context, *args, **kwargs):
         fx = float(vehicle["body_length"]) - float(vehicle["rear_overhang"])
         actions.append(TimerAction(period=10.0, actions=[
             Node(package="adas_perception_bridge", executable="obstacle_tracker", name="obstacle_tracker",
-                 output="log", parameters=[str(cfg_dir / "obstacle_tracker.yaml"), {
+                 output="screen", parameters=[str(cfg_dir / "obstacle_tracker.yaml"), {
                      "static_map_yaml": str(share / "maps" / "provisional_map" / "campus_map.yaml"),
                      "sensor_config_file": str(sensor_cfg), "front_x": fx,
                      "calibration_file": str(share / "calibration" / "sim_camera_ground_homography.yaml"),
