@@ -53,6 +53,7 @@ class SupervisorConfig:
     protective_clear_time: float = 2.0         # s the protective condition must be absent
     localization_max_std: float = 0.8          # m, 1-sigma position std from AMCL covariance
     localization_timeout: float = 0.0          # s; 0 disables staleness check (AMCL publishes on motion)
+    behavior_timeout: float = 0.5              # s; behaviour restriction older than this -> hold (when required)
 
 
 @dataclass
@@ -76,6 +77,13 @@ class Inputs:
     manual_request: Optional[DriveRequest] = None
     speed_limit: Optional[float] = None        # extra cap (e.g. caution corridor occupied)
     speed_limit_reason: str = ""
+    # Behaviour-layer restriction (adas_behavior_planner). It can only LOWER the speed; it never raises
+    # the cap, never steers and never clears a supervisor state. When required, a missing or stale
+    # restriction holds the vehicle stopped in autonomous mode (fail-safe).
+    behavior_required: bool = False
+    behavior_limit: Optional[float] = None
+    behavior_reason: str = ""
+    behavior_stamp: Optional[float] = None
 
 
 @dataclass
@@ -254,6 +262,20 @@ class SafetySupervisor:
         if inputs.speed_limit is not None and abs(speed) > inputs.speed_limit:
             speed = math.copysign(inputs.speed_limit, speed)
             reasons.append(inputs.speed_limit_reason or "SPEED_LIMITED")
+        if mode == State.AUTONOMOUS_SIM and inputs.behavior_required:
+            stale = inputs.behavior_stamp is None or now - inputs.behavior_stamp > self.cfg.behavior_timeout
+            if stale or inputs.behavior_limit is None:
+                return Output(self.state, 0.0, self._last_steering, True, reasons,
+                              hold_reason="BEHAVIOR_RESTRICTION_STALE")
+            limit = max(0.0, min(inputs.behavior_limit, self.cfg.max_speed))
+            if limit <= 1e-3:
+                self._last_steering = steer
+                return Output(self.state, 0.0, steer, True, reasons,
+                              hold_reason=f"BEHAVIOR_HOLD({inputs.behavior_reason})" if inputs.behavior_reason
+                              else "BEHAVIOR_HOLD")
+            if abs(speed) > limit:
+                speed = math.copysign(limit, speed)
+                reasons.append(f"BEHAVIOR_LIMIT({limit:.2f})")
         self._last_steering = steer
         return Output(self.state, speed, steer, False, reasons)
 

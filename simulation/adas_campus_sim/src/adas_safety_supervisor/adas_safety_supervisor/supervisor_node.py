@@ -14,6 +14,7 @@ Subscriptions
   /amcl_pose                      geometry_msgs/PoseWithCovarianceStamped
   /ultrasonic/<name>              sensor_msgs/Range
   /safety/estop_button            std_msgs/Bool  (True latches E-stop; emulates a latching button)
+  /behavior/motion_restriction    adas_interfaces/MotionRestriction (behaviour layer; can only LOWER speed)
 Publications
   /vehicle/ackermann_cmd          ackermann_msgs/AckermannDriveStamped  (gated command)
   /safety/stop_active             std_msgs/Bool
@@ -45,6 +46,8 @@ from sensor_msgs.msg import Image, LaserScan, Range
 from std_msgs.msg import Bool, ColorRGBA, String
 from std_srvs.srv import Trigger
 from visualization_msgs.msg import Marker, MarkerArray
+
+from adas_interfaces.msg import MotionRestriction
 
 from .state_machine import DriveRequest, Inputs, SafetySupervisor, State, SupervisorConfig
 from .stop_zone import StopZoneConfig, caution_in_corridor, obstacle_in_zone, scan_to_points, zone_outline
@@ -96,6 +99,12 @@ class SupervisorNode(Node):
             caution_length=float(p("caution_length", 4.0).value),
             caution_speed=float(p("caution_speed", 0.25).value))
         self.us_stop = float(p("ultrasonic_stop_distance", 0.6).value)
+        self.behavior_required = bool(p("behavior_restriction_required", False).value)
+        cfg.behavior_timeout = float(p("behavior_restriction_timeout", 0.5).value)
+        self.behavior_limit: Optional[float] = None
+        self.behavior_reason = ""
+        self.behavior_state = ""
+        self.behavior_stamp: Optional[float] = None
         self.watchdog_s = float(p("sim_clock_watchdog_s", 3.0).value)
         sensor_file = str(p("sensor_config_file", "").value)
         self.lidar_mount = (2.10, 0.0, 0.0)
@@ -140,6 +149,7 @@ class SupervisorNode(Node):
             self.create_subscription(Range, f"/ultrasonic/{name}",
                                      lambda msg, n=name: self._on_range(n, msg), sensor_qos)
         self.create_subscription(Bool, "/safety/estop_button", self._on_estop_button, 10)
+        self.create_subscription(MotionRestriction, "/behavior/motion_restriction", self._on_behavior, 10)
 
         self.cmd_pub = self.create_publisher(AckermannDriveStamped, "/vehicle/ackermann_cmd", 10)
         self.stop_pub = self.create_publisher(Bool, "/safety/stop_active", 10)
@@ -158,7 +168,8 @@ class SupervisorNode(Node):
         self._publish_state()
         self.get_logger().info(
             f"[SAFETY] simulation-only supervisor up. state=DISARMED max_speed={cfg.max_speed} m/s "
-            f"critical={list(timeouts)}. NOT A CERTIFIED SAFETY SYSTEM.")
+            f"critical={list(timeouts)} behaviour restriction required={self.behavior_required}. "
+            "NOT A CERTIFIED SAFETY SYSTEM.")
 
     # ------------------------------------------------------------ callbacks
     def _now(self) -> float:
@@ -191,6 +202,14 @@ class SupervisorNode(Node):
     def _on_range(self, name: str, msg: Range) -> None:
         self.us_ranges[name] = msg.range if math.isfinite(msg.range) else math.inf
         self.us_stamps[name] = self._now()
+
+    def _on_behavior(self, msg: MotionRestriction) -> None:
+        # a restriction can only lower the speed: NaN/negative values are treated as a hold
+        v = float(msg.max_speed)
+        self.behavior_limit = 0.0 if (not math.isfinite(v) or v < 0.0 or msg.hold) else v
+        self.behavior_reason = f"{msg.state}:{msg.reason}"[:80]
+        self.behavior_state = msg.state
+        self.behavior_stamp = self._now()
 
     def _on_estop_button(self, msg: Bool) -> None:
         if msg.data:
@@ -239,7 +258,9 @@ class SupervisorNode(Node):
             localization_std=loc_std, localization_stamp=self.loc_stamp,
             autonomous_request=self.auto_req, manual_request=self.manual_req,
             speed_limit=self.zone_cfg.caution_speed if caution else None,
-            speed_limit_reason=f"CAUTION_OBSTACLE_NEAR({cdist:.1f}m)" if caution else ""))
+            speed_limit_reason=f"CAUTION_OBSTACLE_NEAR({cdist:.1f}m)" if caution else "",
+            behavior_required=self.behavior_required, behavior_limit=self.behavior_limit,
+            behavior_reason=self.behavior_reason, behavior_stamp=self.behavior_stamp))
         prev_state = self.last_output.state if self.last_output else None
         self.last_output = out
 
@@ -297,6 +318,9 @@ class SupervisorNode(Node):
             "sensor_age_s": {k: (None if v is None else round(now - v, 3)) for k, v in self.stamps.items()},
             "ultrasonic_m": {k: round(v, 2) for k, v in self.us_ranges.items()},
             "events": len(self.sup.events),
+            "behavior": {"required": self.behavior_required, "state": self.behavior_state,
+                         "limit": None if self.behavior_limit is None else round(self.behavior_limit, 3),
+                         "age_s": None if self.behavior_stamp is None else round(now - self.behavior_stamp, 3)},
         }
         self.status_pub.publish(String(data=json.dumps(status)))
 
