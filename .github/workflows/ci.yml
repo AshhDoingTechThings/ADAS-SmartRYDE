@@ -213,7 +213,7 @@ jobs:
         run: python -m pytest -v
 
   perception-validation:
-    name: Real-world perception validation tools (ruff, pytest)
+    name: Real-world perception validation and camera calibration tools (ruff, pytest)
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -227,14 +227,22 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install dependencies (no PyTorch; the tested logic is numpy and Pillow only)
+      - name: Install dependencies (no PyTorch; the tested logic is numpy, Pillow and OpenCV only)
         run: python -m pip install --upgrade pip && python -m pip install numpy pillow pyyaml pytest ruff opencv-python-headless
 
       - name: Static checks (ruff)
-        run: ruff check --line-length 120 --select E,F,W,I,B,UP,SIM perception_validation
+        run: ruff check --line-length 120 --select E,F,W,I,B,UP,SIM perception_validation calibration
 
       - name: Unit tests (class mapping, confidence, empty detections, serialization, metrics, hashing, extraction)
         run: python -m pytest -v perception_validation/tests
+
+      - name: Camera ground-homography tests (analytic model, least-squares fit, residuals, undistortion, checkerboards)
+        run: python -m pytest -v calibration/tests
+
+      - name: Simulated-camera homography record is up to date
+        run: |
+          python -m calibration.ground_homography analytic --out /tmp/sim_H.yaml
+          diff calibration/sim_camera_ground_homography.yaml /tmp/sim_H.yaml
 
       - name: Committed results are well-formed and never claim metrics without ground truth
         run: |

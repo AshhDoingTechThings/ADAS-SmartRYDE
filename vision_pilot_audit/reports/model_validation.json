@@ -1,0 +1,1455 @@
+{
+ "runtime": {
+  "onnxruntime": "1.32.0",
+  "providers_available": [
+   "CoreMLExecutionProvider",
+   "AzureExecutionProvider",
+   "CPUExecutionProvider"
+  ],
+  "machine": "arm64",
+  "system": "Darwin",
+  "python": "3.13.7"
+ },
+ "method": "Python re-implementation of Vision Pilot pre/post-processing (C++ binary not buildable on macOS)",
+ "sim_camera_geometry": {
+  "image": [
+   640,
+   480
+  ],
+  "hfov_deg": 68.8,
+  "height_m": 1.6,
+  "pitch_down_deg": 8.0,
+  "camera_behind_front_bumper_m": 0.6,
+  "H_raw_to_ground": [
+   [
+    -0.0,
+    0.0047418,
+    -5.20983542
+   ],
+   [
+    0.00928173,
+    -0.0,
+    -2.97015518
+   ],
+   [
+    0.0,
+    -0.00574433,
+    1.0
+   ]
+  ],
+  "rows_of_canonical_points_15m_150m": [
+   222.3,
+   179.1,
+   222.3,
+   179.1
+  ],
+  "note": "AutoDrive's warp C is defined by ground points 15-150 m ahead; for this camera they fall in the rows listed, so AutoDrive sees only that narrow band, upsampled to 1024x512. 0-15 m is outside the band.",
+  "pixel_of_ground_point_5m_ahead": [
+   320.0,
+   305.1
+  ]
+ },
+ "models": {
+  "autospeed_fp32": {
+   "file": "autospeed_fp32.onnx",
+   "size_bytes": 38015647,
+   "providers": {
+    "CPUExecutionProvider": {
+     "load": "OK",
+     "load_ms": 11.6,
+     "inputs": [
+      [
+       "input",
+       [
+        "batch_size",
+        3,
+        512,
+        1024
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "outputs": [
+      [
+       "output",
+       [
+        "batch_size",
+        8,
+        10752
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "cases": {
+      "sim_camera_gazebo": {
+       "timing": {
+        "median_ms": 23.7,
+        "min_ms": 23.4,
+        "max_ms": 24.4,
+        "runs": 10
+       },
+       "raw_class_score_min_max": [
+        0.0,
+        0.0043
+       ],
+       "detections_as_shipped_double_sigmoid": [],
+       "detections_single_sigmoid_corrected": []
+      },
+      "black": {
+       "timing": {
+        "median_ms": 23.5,
+        "min_ms": 23.4,
+        "max_ms": 23.5,
+        "runs": 2
+       },
+       "raw_class_score_min_max": [
+        0.0,
+        0.0
+       ],
+       "detections_as_shipped_double_sigmoid": [],
+       "detections_single_sigmoid_corrected": []
+      },
+      "mid_gray": {
+       "timing": {
+        "median_ms": 23.7,
+        "min_ms": 23.6,
+        "max_ms": 23.9,
+        "runs": 2
+       },
+       "raw_class_score_min_max": [
+        0.0,
+        0.0003
+       ],
+       "detections_as_shipped_double_sigmoid": [],
+       "detections_single_sigmoid_corrected": []
+      },
+      "uniform_noise": {
+       "timing": {
+        "median_ms": 23.7,
+        "min_ms": 23.6,
+        "max_ms": 23.8,
+        "runs": 2
+       },
+       "raw_class_score_min_max": [
+        0.0,
+        0.0003
+       ],
+       "detections_as_shipped_double_sigmoid": [],
+       "detections_single_sigmoid_corrected": []
+      }
+     },
+     "wrong_shape_input": "REJECTED: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input for the following indices",
+     "nan_input_outputs_all_finite": true,
+     "peak_rss_mb_after": 250.3,
+     "peak_rss_increase_mb": 180.9
+    },
+    "CoreMLExecutionProvider": {
+     "load": "OK",
+     "load_ms": 1288.5,
+     "inputs": [
+      [
+       "input",
+       [
+        "batch_size",
+        3,
+        512,
+        1024
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "outputs": [
+      [
+       "output",
+       [
+        "batch_size",
+        8,
+        10752
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "cases": {
+      "sim_camera_gazebo": {
+       "timing": {
+        "median_ms": 10.1,
+        "min_ms": 9.9,
+        "max_ms": 10.9,
+        "runs": 10
+       },
+       "raw_class_score_min_max": [
+        0.0,
+        0.0044
+       ],
+       "detections_as_shipped_double_sigmoid": [],
+       "detections_single_sigmoid_corrected": []
+      },
+      "black": {
+       "timing": {
+        "median_ms": 9.9,
+        "min_ms": 9.9,
+        "max_ms": 9.9,
+        "runs": 2
+       },
+       "raw_class_score_min_max": [
+        0.0,
+        0.0
+       ],
+       "detections_as_shipped_double_sigmoid": [],
+       "detections_single_sigmoid_corrected": []
+      },
+      "mid_gray": {
+       "timing": {
+        "median_ms": 10.2,
+        "min_ms": 10.1,
+        "max_ms": 10.3,
+        "runs": 2
+       },
+       "raw_class_score_min_max": [
+        0.0,
+        0.0002
+       ],
+       "detections_as_shipped_double_sigmoid": [],
+       "detections_single_sigmoid_corrected": []
+      },
+      "uniform_noise": {
+       "timing": {
+        "median_ms": 10.1,
+        "min_ms": 9.9,
+        "max_ms": 10.3,
+        "runs": 2
+       },
+       "raw_class_score_min_max": [
+        0.0,
+        0.0002
+       ],
+       "detections_as_shipped_double_sigmoid": [],
+       "detections_single_sigmoid_corrected": []
+      }
+     },
+     "wrong_shape_input": "REJECTED: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input for the following indices",
+     "nan_input_outputs_all_finite": true,
+     "peak_rss_mb_after": 421.7,
+     "peak_rss_increase_mb": 171.4
+    }
+   }
+  },
+  "autospeed_int8": {
+   "file": "autospeed_int8.onnx",
+   "size_bytes": 11080280,
+   "providers": {
+    "CPUExecutionProvider": {
+     "load": "OK",
+     "load_ms": 44.6,
+     "inputs": [
+      [
+       "input",
+       [
+        "batch_size",
+        3,
+        512,
+        1024
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "outputs": [
+      [
+       "output",
+       [
+        "batch_size",
+        8,
+        10752
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "cases": {
+      "sim_camera_gazebo": {
+       "timing": {
+        "median_ms": 38.7,
+        "min_ms": 36.4,
+        "max_ms": 42.2,
+        "runs": 10
+       },
+       "raw_class_score_min_max": [
+        0.0,
+        0.0017
+       ],
+       "detections_as_shipped_double_sigmoid": [],
+       "detections_single_sigmoid_corrected": []
+      },
+      "black": {
+       "timing": {
+        "median_ms": 39.3,
+        "min_ms": 37.1,
+        "max_ms": 41.5,
+        "runs": 2
+       },
+       "raw_class_score_min_max": [
+        0.0,
+        0.0005
+       ],
+       "detections_as_shipped_double_sigmoid": [],
+       "detections_single_sigmoid_corrected": []
+      },
+      "mid_gray": {
+       "timing": {
+        "median_ms": 41.0,
+        "min_ms": 40.7,
+        "max_ms": 41.2,
+        "runs": 2
+       },
+       "raw_class_score_min_max": [
+        0.0,
+        0.0024
+       ],
+       "detections_as_shipped_double_sigmoid": [],
+       "detections_single_sigmoid_corrected": []
+      },
+      "uniform_noise": {
+       "timing": {
+        "median_ms": 41.1,
+        "min_ms": 40.3,
+        "max_ms": 42.0,
+        "runs": 2
+       },
+       "raw_class_score_min_max": [
+        0.0,
+        0.0003
+       ],
+       "detections_as_shipped_double_sigmoid": [],
+       "detections_single_sigmoid_corrected": []
+      }
+     },
+     "wrong_shape_input": "REJECTED: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input for the following indices",
+     "nan_input_outputs_all_finite": true,
+     "peak_rss_mb_after": 425.5,
+     "peak_rss_increase_mb": 3.8
+    },
+    "CoreMLExecutionProvider": {
+     "load": "OK",
+     "load_ms": 3872.1,
+     "inputs": [
+      [
+       "input",
+       [
+        "batch_size",
+        3,
+        512,
+        1024
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "outputs": [
+      [
+       "output",
+       [
+        "batch_size",
+        8,
+        10752
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "cases": {
+      "sim_camera_gazebo": {
+       "run": "FAILED",
+       "error": "[ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running 14807871345733494044_CoreML_14807871345733494044_0 node. Name:'CoreMLExecutionProvider_14807871345733494044_CoreML_14807871345733494044_0_0' Status Message: Error executing model: Unable to compute the prediction using a neu"
+      },
+      "black": {
+       "run": "FAILED",
+       "error": "[ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running 14807871345733494044_CoreML_14807871345733494044_0 node. Name:'CoreMLExecutionProvider_14807871345733494044_CoreML_14807871345733494044_0_0' Status Message: Error executing model: Unable to compute the prediction using a neu"
+      },
+      "mid_gray": {
+       "run": "FAILED",
+       "error": "[ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running 14807871345733494044_CoreML_14807871345733494044_0 node. Name:'CoreMLExecutionProvider_14807871345733494044_CoreML_14807871345733494044_0_0' Status Message: Error executing model: Unable to compute the prediction using a neu"
+      },
+      "uniform_noise": {
+       "run": "FAILED",
+       "error": "[ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running 14807871345733494044_CoreML_14807871345733494044_0 node. Name:'CoreMLExecutionProvider_14807871345733494044_CoreML_14807871345733494044_0_0' Status Message: Error executing model: Unable to compute the prediction using a neu"
+      }
+     },
+     "wrong_shape_input": "REJECTED: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input for the following indices",
+     "nan_input_outputs_all_finite": "RUN FAILED: [ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running 14807871345733494044_CoreML_14807871345733494044_0 node. Name:'CoreMLExecutionProvid",
+     "peak_rss_mb_after": 431.9,
+     "peak_rss_increase_mb": 6.4
+    }
+   }
+  },
+  "autosteer_fp32": {
+   "file": "autosteer_fp32.onnx",
+   "size_bytes": 33266514,
+   "providers": {
+    "CPUExecutionProvider": {
+     "load": "OK",
+     "load_ms": 168.4,
+     "inputs": [
+      [
+       "input",
+       [
+        "batch_size",
+        3,
+        512,
+        1024
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "outputs": [
+      [
+       "lane_value",
+       [
+        "batch_size",
+        1,
+        64,
+        1
+       ],
+       "tensor(float)"
+      ],
+      [
+       "height",
+       [
+        "batch_size",
+        1,
+        64,
+        1
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "cases": {
+      "sim_camera_gazebo": {
+       "timing": {
+        "median_ms": 17.4,
+        "min_ms": 17.3,
+        "max_ms": 23.9,
+        "runs": 10
+       },
+       "xp_min": 0.3832,
+       "xp_max": 0.5743,
+       "h_min": -0.2785,
+       "h_max": 3.1547,
+       "waypoints_h_ge_0_5": 13,
+       "rows": 64,
+       "lateral_fusion_replica": {
+        "projected_points": 13,
+        "path_valid": true,
+        "inliers": 13,
+        "x_range_m": [
+         1.7,
+         5.4
+        ],
+        "cte_m": -0.128,
+        "yaw_rad": 0.0158
+       }
+      },
+      "black": {
+       "timing": {
+        "median_ms": 17.3,
+        "min_ms": 17.3,
+        "max_ms": 17.3,
+        "runs": 2
+       },
+       "xp_min": 0.4698,
+       "xp_max": 0.5086,
+       "h_min": -0.2785,
+       "h_max": 1.3933,
+       "waypoints_h_ge_0_5": 13,
+       "rows": 64,
+       "lateral_fusion_replica": {
+        "projected_points": 13,
+        "path_valid": true,
+        "inliers": 13,
+        "x_range_m": [
+         1.7,
+         2.3
+        ],
+        "cte_m": -0.02,
+        "yaw_rad": -0.0474
+       }
+      },
+      "mid_gray": {
+       "timing": {
+        "median_ms": 17.6,
+        "min_ms": 17.4,
+        "max_ms": 17.7,
+        "runs": 2
+       },
+       "xp_min": 0.4751,
+       "xp_max": 0.5083,
+       "h_min": -0.2785,
+       "h_max": 1.6246,
+       "waypoints_h_ge_0_5": 8,
+       "rows": 64,
+       "lateral_fusion_replica": {
+        "projected_points": 8,
+        "path_valid": false,
+        "inliers": 8,
+        "x_range_m": [
+         1.7,
+         2.0
+        ],
+        "cte_m": -0.024,
+        "yaw_rad": -0.0325
+       }
+      },
+      "uniform_noise": {
+       "timing": {
+        "median_ms": 17.2,
+        "min_ms": 17.0,
+        "max_ms": 17.3,
+        "runs": 2
+       },
+       "xp_min": 0.4749,
+       "xp_max": 0.5121,
+       "h_min": -0.2785,
+       "h_max": -0.0458,
+       "waypoints_h_ge_0_5": 0,
+       "rows": 64,
+       "lateral_fusion_replica": {
+        "projected_points": 0,
+        "path_valid": false
+       }
+      }
+     },
+     "wrong_shape_input": "REJECTED: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input for the following indices",
+     "nan_input_outputs_all_finite": false,
+     "peak_rss_mb_after": 470.5,
+     "peak_rss_increase_mb": 38.6
+    },
+    "CoreMLExecutionProvider": {
+     "load": "OK",
+     "load_ms": 969.7,
+     "inputs": [
+      [
+       "input",
+       [
+        "batch_size",
+        3,
+        512,
+        1024
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "outputs": [
+      [
+       "lane_value",
+       [
+        "batch_size",
+        1,
+        64,
+        1
+       ],
+       "tensor(float)"
+      ],
+      [
+       "height",
+       [
+        "batch_size",
+        1,
+        64,
+        1
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "cases": {
+      "sim_camera_gazebo": {
+       "timing": {
+        "median_ms": 10.0,
+        "min_ms": 9.7,
+        "max_ms": 10.9,
+        "runs": 10
+       },
+       "xp_min": 0.3833,
+       "xp_max": 0.5737,
+       "h_min": -0.2786,
+       "h_max": 3.1816,
+       "waypoints_h_ge_0_5": 13,
+       "rows": 64,
+       "lateral_fusion_replica": {
+        "projected_points": 13,
+        "path_valid": true,
+        "inliers": 13,
+        "x_range_m": [
+         1.7,
+         5.4
+        ],
+        "cte_m": -0.129,
+        "yaw_rad": 0.0194
+       }
+      },
+      "black": {
+       "timing": {
+        "median_ms": 10.1,
+        "min_ms": 10.1,
+        "max_ms": 10.1,
+        "runs": 2
+       },
+       "xp_min": 0.4695,
+       "xp_max": 0.5088,
+       "h_min": -0.2786,
+       "h_max": 1.3896,
+       "waypoints_h_ge_0_5": 13,
+       "rows": 64,
+       "lateral_fusion_replica": {
+        "projected_points": 13,
+        "path_valid": true,
+        "inliers": 13,
+        "x_range_m": [
+         1.7,
+         2.3
+        ],
+        "cte_m": -0.02,
+        "yaw_rad": -0.0482
+       }
+      },
+      "mid_gray": {
+       "timing": {
+        "median_ms": 10.2,
+        "min_ms": 10.2,
+        "max_ms": 10.2,
+        "runs": 2
+       },
+       "xp_min": 0.4751,
+       "xp_max": 0.5083,
+       "h_min": -0.2786,
+       "h_max": 1.6279,
+       "waypoints_h_ge_0_5": 8,
+       "rows": 64,
+       "lateral_fusion_replica": {
+        "projected_points": 8,
+        "path_valid": false,
+        "inliers": 8,
+        "x_range_m": [
+         1.7,
+         2.0
+        ],
+        "cte_m": -0.024,
+        "yaw_rad": -0.0481
+       }
+      },
+      "uniform_noise": {
+       "timing": {
+        "median_ms": 10.0,
+        "min_ms": 9.9,
+        "max_ms": 10.1,
+        "runs": 2
+       },
+       "xp_min": 0.4751,
+       "xp_max": 0.5122,
+       "h_min": -0.2786,
+       "h_max": -0.0395,
+       "waypoints_h_ge_0_5": 0,
+       "rows": 64,
+       "lateral_fusion_replica": {
+        "projected_points": 0,
+        "path_valid": false
+       }
+      }
+     },
+     "wrong_shape_input": "REJECTED: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input for the following indices",
+     "nan_input_outputs_all_finite": true,
+     "peak_rss_mb_after": 529.5,
+     "peak_rss_increase_mb": 59.0
+    }
+   }
+  },
+  "autosteer_int8": {
+   "file": "autosteer_int8.onnx",
+   "size_bytes": 9085835,
+   "providers": {
+    "CPUExecutionProvider": {
+     "load": "OK",
+     "load_ms": 28.7,
+     "inputs": [
+      [
+       "input_0",
+       [
+        1,
+        3,
+        512,
+        1024
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "outputs": [
+      [
+       "output_xp",
+       [
+        1,
+        1,
+        64,
+        1
+       ],
+       "tensor(float)"
+      ],
+      [
+       "output_h_vector",
+       [
+        1,
+        1,
+        64,
+        1
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "cases": {
+      "sim_camera_gazebo": {
+       "timing": {
+        "median_ms": 25.8,
+        "min_ms": 24.7,
+        "max_ms": 26.9,
+        "runs": 10
+       },
+       "xp_min": 0.3754,
+       "xp_max": 0.5391,
+       "h_min": -0.2783,
+       "h_max": 2.7116,
+       "waypoints_h_ge_0_5": 13,
+       "rows": 64,
+       "lateral_fusion_replica": {
+        "projected_points": 13,
+        "path_valid": true,
+        "inliers": 13,
+        "x_range_m": [
+         1.7,
+         5.4
+        ],
+        "cte_m": -0.086,
+        "yaw_rad": -0.0634
+       }
+      },
+      "black": {
+       "timing": {
+        "median_ms": 26.0,
+        "min_ms": 25.1,
+        "max_ms": 26.8,
+        "runs": 2
+       },
+       "xp_min": 0.4673,
+       "xp_max": 0.515,
+       "h_min": -0.2783,
+       "h_max": 1.3594,
+       "waypoints_h_ge_0_5": 12,
+       "rows": 64,
+       "lateral_fusion_replica": {
+        "projected_points": 12,
+        "path_valid": true,
+        "inliers": 12,
+        "x_range_m": [
+         1.7,
+         2.2
+        ],
+        "cte_m": -0.019,
+        "yaw_rad": -0.1067
+       }
+      },
+      "mid_gray": {
+       "timing": {
+        "median_ms": 29.2,
+        "min_ms": 28.7,
+        "max_ms": 29.6,
+        "runs": 2
+       },
+       "xp_min": 0.4785,
+       "xp_max": 0.5092,
+       "h_min": -0.2783,
+       "h_max": 1.6084,
+       "waypoints_h_ge_0_5": 7,
+       "rows": 64,
+       "lateral_fusion_replica": {
+        "projected_points": 7,
+        "path_valid": false,
+        "inliers": 7,
+        "x_range_m": [
+         1.7,
+         2.0
+        ],
+        "cte_m": -0.03,
+        "yaw_rad": 0.2547
+       }
+      },
+      "uniform_noise": {
+       "timing": {
+        "median_ms": 25.6,
+        "min_ms": 25.0,
+        "max_ms": 26.1,
+        "runs": 2
+       },
+       "xp_min": 0.4652,
+       "xp_max": 0.5286,
+       "h_min": -0.2783,
+       "h_max": -0.1311,
+       "waypoints_h_ge_0_5": 0,
+       "rows": 64,
+       "lateral_fusion_replica": {
+        "projected_points": 0,
+        "path_valid": false
+       }
+      }
+     },
+     "wrong_shape_input": "REJECTED: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input_0 for the following indices",
+     "nan_input_outputs_all_finite": true,
+     "peak_rss_mb_after": 529.7,
+     "peak_rss_increase_mb": 0.2
+    },
+    "CoreMLExecutionProvider": {
+     "load": "OK",
+     "load_ms": 1655.4,
+     "inputs": [
+      [
+       "input_0",
+       [
+        1,
+        3,
+        512,
+        1024
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "outputs": [
+      [
+       "output_xp",
+       [
+        1,
+        1,
+        64,
+        1
+       ],
+       "tensor(float)"
+      ],
+      [
+       "output_h_vector",
+       [
+        1,
+        1,
+        64,
+        1
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "cases": {
+      "sim_camera_gazebo": {
+       "timing": {
+        "median_ms": 51.5,
+        "min_ms": 50.4,
+        "max_ms": 52.5,
+        "runs": 10
+       },
+       "xp_min": 0.3784,
+       "xp_max": 0.5356,
+       "h_min": -0.2783,
+       "h_max": 2.7116,
+       "waypoints_h_ge_0_5": 12,
+       "rows": 64,
+       "lateral_fusion_replica": {
+        "projected_points": 12,
+        "path_valid": true,
+        "inliers": 12,
+        "x_range_m": [
+         1.7,
+         5.4
+        ],
+        "cte_m": -0.079,
+        "yaw_rad": -0.015
+       }
+      },
+      "black": {
+       "timing": {
+        "median_ms": 51.2,
+        "min_ms": 50.8,
+        "max_ms": 51.5,
+        "runs": 2
+       },
+       "xp_min": 0.4761,
+       "xp_max": 0.5137,
+       "h_min": -0.2783,
+       "h_max": 1.3594,
+       "waypoints_h_ge_0_5": 11,
+       "rows": 64,
+       "lateral_fusion_replica": {
+        "projected_points": 11,
+        "path_valid": false,
+        "inliers": 11,
+        "x_range_m": [
+         1.7,
+         2.2
+        ],
+        "cte_m": -0.038,
+        "yaw_rad": 0.2014
+       }
+      },
+      "mid_gray": {
+       "timing": {
+        "median_ms": 51.2,
+        "min_ms": 51.1,
+        "max_ms": 51.4,
+        "runs": 2
+       },
+       "xp_min": 0.4885,
+       "xp_max": 0.5122,
+       "h_min": -0.2783,
+       "h_max": 1.6084,
+       "waypoints_h_ge_0_5": 7,
+       "rows": 64,
+       "lateral_fusion_replica": {
+        "projected_points": 7,
+        "path_valid": false,
+        "inliers": 7,
+        "x_range_m": [
+         1.7,
+         2.0
+        ],
+        "cte_m": -0.018,
+        "yaw_rad": 0.1435
+       }
+      },
+      "uniform_noise": {
+       "timing": {
+        "median_ms": 51.5,
+        "min_ms": 51.0,
+        "max_ms": 52.0,
+        "runs": 2
+       },
+       "xp_min": 0.469,
+       "xp_max": 0.5234,
+       "h_min": -0.2783,
+       "h_max": -0.1311,
+       "waypoints_h_ge_0_5": 0,
+       "rows": 64,
+       "lateral_fusion_replica": {
+        "projected_points": 0,
+        "path_valid": false
+       }
+      }
+     },
+     "wrong_shape_input": "REJECTED: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input_0 for the following indices",
+     "nan_input_outputs_all_finite": true,
+     "peak_rss_mb_after": 796.5,
+     "peak_rss_increase_mb": 266.8
+    }
+   }
+  },
+  "autodrive_fp32": {
+   "file": "autodrive_fp32.onnx",
+   "size_bytes": 43015192,
+   "providers": {
+    "CPUExecutionProvider": {
+     "load": "OK",
+     "load_ms": 86.0,
+     "inputs": [
+      [
+       "image_prev",
+       [
+        "batch_size",
+        3,
+        512,
+        1024
+       ],
+       "tensor(float)"
+      ],
+      [
+       "image_curr",
+       [
+        "batch_size",
+        3,
+        512,
+        1024
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "outputs": [
+      [
+       "distance",
+       [
+        "batch_size",
+        1
+       ],
+       "tensor(float)"
+      ],
+      [
+       "curvature",
+       [
+        "batch_size",
+        1
+       ],
+       "tensor(float)"
+      ],
+      [
+       "flag_logit",
+       [
+        "batch_size",
+        1
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "cases": {
+      "sim_camera_gazebo": {
+       "timing": {
+        "median_ms": 29.0,
+        "min_ms": 28.1,
+        "max_ms": 29.5,
+        "runs": 10
+       },
+       "dist_raw": 0.6655,
+       "distance_m_vp_formula": 50.17,
+       "curvature_raw": -0.0023,
+       "curvature_1pm": -0.00049,
+       "flag_logit": -4.367,
+       "cipo_prob": 0.0125,
+       "cipo_confirmed_p_ge_0_4": false,
+       "dist_raw_outside_0_1": false
+      },
+      "black": {
+       "timing": {
+        "median_ms": 27.9,
+        "min_ms": 27.6,
+        "max_ms": 28.1,
+        "runs": 2
+       },
+       "dist_raw": 0.8692,
+       "distance_m_vp_formula": 19.62,
+       "curvature_raw": -0.0041,
+       "curvature_1pm": -0.00086,
+       "flag_logit": -2.163,
+       "cipo_prob": 0.1031,
+       "cipo_confirmed_p_ge_0_4": false,
+       "dist_raw_outside_0_1": false
+      },
+      "mid_gray": {
+       "timing": {
+        "median_ms": 28.0,
+        "min_ms": 27.9,
+        "max_ms": 28.1,
+        "runs": 2
+       },
+       "dist_raw": 0.9064,
+       "distance_m_vp_formula": 14.03,
+       "curvature_raw": -0.001,
+       "curvature_1pm": -0.00021,
+       "flag_logit": -1.832,
+       "cipo_prob": 0.1379,
+       "cipo_confirmed_p_ge_0_4": false,
+       "dist_raw_outside_0_1": false
+      },
+      "uniform_noise": {
+       "timing": {
+        "median_ms": 27.7,
+        "min_ms": 27.6,
+        "max_ms": 27.8,
+        "runs": 2
+       },
+       "dist_raw": 0.6663,
+       "distance_m_vp_formula": 50.06,
+       "curvature_raw": 0.0002,
+       "curvature_1pm": 3e-05,
+       "flag_logit": -0.621,
+       "cipo_prob": 0.3495,
+       "cipo_confirmed_p_ge_0_4": false,
+       "dist_raw_outside_0_1": false
+      }
+     },
+     "wrong_shape_input": "REJECTED: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: image_prev for the following indices",
+     "nan_input_outputs_all_finite": true,
+     "peak_rss_mb_after": 807.8,
+     "peak_rss_increase_mb": 11.3
+    },
+    "CoreMLExecutionProvider": {
+     "load": "OK",
+     "load_ms": 1249.5,
+     "inputs": [
+      [
+       "image_prev",
+       [
+        "batch_size",
+        3,
+        512,
+        1024
+       ],
+       "tensor(float)"
+      ],
+      [
+       "image_curr",
+       [
+        "batch_size",
+        3,
+        512,
+        1024
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "outputs": [
+      [
+       "distance",
+       [
+        "batch_size",
+        1
+       ],
+       "tensor(float)"
+      ],
+      [
+       "curvature",
+       [
+        "batch_size",
+        1
+       ],
+       "tensor(float)"
+      ],
+      [
+       "flag_logit",
+       [
+        "batch_size",
+        1
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "cases": {
+      "sim_camera_gazebo": {
+       "timing": {
+        "median_ms": 12.7,
+        "min_ms": 12.3,
+        "max_ms": 13.4,
+        "runs": 10
+       },
+       "dist_raw": 0.666,
+       "distance_m_vp_formula": 50.1,
+       "curvature_raw": -0.0025,
+       "curvature_1pm": -0.00053,
+       "flag_logit": -4.355,
+       "cipo_prob": 0.0127,
+       "cipo_confirmed_p_ge_0_4": false,
+       "dist_raw_outside_0_1": false
+      },
+      "black": {
+       "timing": {
+        "median_ms": 12.3,
+        "min_ms": 12.3,
+        "max_ms": 12.3,
+        "runs": 2
+       },
+       "dist_raw": 0.8711,
+       "distance_m_vp_formula": 19.34,
+       "curvature_raw": -0.0042,
+       "curvature_1pm": -0.00089,
+       "flag_logit": -2.182,
+       "cipo_prob": 0.1014,
+       "cipo_confirmed_p_ge_0_4": false,
+       "dist_raw_outside_0_1": false
+      },
+      "mid_gray": {
+       "timing": {
+        "median_ms": 12.3,
+        "min_ms": 12.2,
+        "max_ms": 12.3,
+        "runs": 2
+       },
+       "dist_raw": 0.9082,
+       "distance_m_vp_formula": 13.77,
+       "curvature_raw": -0.0011,
+       "curvature_1pm": -0.00024,
+       "flag_logit": -1.856,
+       "cipo_prob": 0.1351,
+       "cipo_confirmed_p_ge_0_4": false,
+       "dist_raw_outside_0_1": false
+      },
+      "uniform_noise": {
+       "timing": {
+        "median_ms": 12.2,
+        "min_ms": 12.2,
+        "max_ms": 12.3,
+        "runs": 2
+       },
+       "dist_raw": 0.6689,
+       "distance_m_vp_formula": 49.66,
+       "curvature_raw": -0.0,
+       "curvature_1pm": -0.0,
+       "flag_logit": -0.622,
+       "cipo_prob": 0.3493,
+       "cipo_confirmed_p_ge_0_4": false,
+       "dist_raw_outside_0_1": false
+      }
+     },
+     "wrong_shape_input": "REJECTED: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: image_prev for the following indices",
+     "nan_input_outputs_all_finite": true,
+     "peak_rss_mb_after": 853.4,
+     "peak_rss_increase_mb": 45.6
+    }
+   }
+  },
+  "autodrive_int8": {
+   "file": "autodrive_int8.onnx",
+   "size_bytes": 11769617,
+   "providers": {
+    "CPUExecutionProvider": {
+     "load": "OK",
+     "load_ms": 34.2,
+     "inputs": [
+      [
+       "image_prev",
+       [
+        "batch",
+        3,
+        512,
+        1024
+       ],
+       "tensor(float)"
+      ],
+      [
+       "image_curr",
+       [
+        "batch",
+        3,
+        512,
+        1024
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "outputs": [
+      [
+       "distance",
+       [
+        "batch",
+        1
+       ],
+       "tensor(float)"
+      ],
+      [
+       "curvature",
+       [
+        "batch",
+        1
+       ],
+       "tensor(float)"
+      ],
+      [
+       "flag_logit",
+       [
+        "batch",
+        1
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "cases": {
+      "sim_camera_gazebo": {
+       "timing": {
+        "median_ms": 46.6,
+        "min_ms": 44.4,
+        "max_ms": 49.2,
+        "runs": 10
+       },
+       "dist_raw": 0.8054,
+       "distance_m_vp_formula": 29.19,
+       "curvature_raw": -0.0125,
+       "curvature_1pm": -0.00263,
+       "flag_logit": -2.706,
+       "cipo_prob": 0.0626,
+       "cipo_confirmed_p_ge_0_4": false,
+       "dist_raw_outside_0_1": false
+      },
+      "black": {
+       "timing": {
+        "median_ms": 45.2,
+        "min_ms": 44.6,
+        "max_ms": 45.9,
+        "runs": 2
+       },
+       "dist_raw": 0.8979,
+       "distance_m_vp_formula": 15.32,
+       "curvature_raw": 0.0811,
+       "curvature_1pm": 0.01704,
+       "flag_logit": -2.376,
+       "cipo_prob": 0.085,
+       "cipo_confirmed_p_ge_0_4": false,
+       "dist_raw_outside_0_1": false
+      },
+      "mid_gray": {
+       "timing": {
+        "median_ms": 45.0,
+        "min_ms": 43.8,
+        "max_ms": 46.1,
+        "runs": 2
+       },
+       "dist_raw": 0.894,
+       "distance_m_vp_formula": 15.9,
+       "curvature_raw": -0.1368,
+       "curvature_1pm": -0.02872,
+       "flag_logit": -1.716,
+       "cipo_prob": 0.1524,
+       "cipo_confirmed_p_ge_0_4": false,
+       "dist_raw_outside_0_1": false
+      },
+      "uniform_noise": {
+       "timing": {
+        "median_ms": 45.4,
+        "min_ms": 44.8,
+        "max_ms": 46.1,
+        "runs": 2
+       },
+       "dist_raw": 0.6281,
+       "distance_m_vp_formula": 55.78,
+       "curvature_raw": -0.0063,
+       "curvature_1pm": -0.00131,
+       "flag_logit": -0.726,
+       "cipo_prob": 0.3261,
+       "cipo_confirmed_p_ge_0_4": false,
+       "dist_raw_outside_0_1": false
+      }
+     },
+     "wrong_shape_input": "REJECTED: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: image_prev for the following indices",
+     "nan_input_outputs_all_finite": true,
+     "peak_rss_mb_after": 981.1,
+     "peak_rss_increase_mb": 127.7
+    },
+    "CoreMLExecutionProvider": {
+     "load": "OK",
+     "load_ms": 1908.2,
+     "inputs": [
+      [
+       "image_prev",
+       [
+        "batch",
+        3,
+        512,
+        1024
+       ],
+       "tensor(float)"
+      ],
+      [
+       "image_curr",
+       [
+        "batch",
+        3,
+        512,
+        1024
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "outputs": [
+      [
+       "distance",
+       [
+        "batch",
+        1
+       ],
+       "tensor(float)"
+      ],
+      [
+       "curvature",
+       [
+        "batch",
+        1
+       ],
+       "tensor(float)"
+      ],
+      [
+       "flag_logit",
+       [
+        "batch",
+        1
+       ],
+       "tensor(float)"
+      ]
+     ],
+     "cases": {
+      "sim_camera_gazebo": {
+       "timing": {
+        "median_ms": 98.3,
+        "min_ms": 96.0,
+        "max_ms": 100.9,
+        "runs": 10
+       },
+       "dist_raw": 0.8285,
+       "distance_m_vp_formula": 25.72,
+       "curvature_raw": -0.0062,
+       "curvature_1pm": -0.00131,
+       "flag_logit": -2.574,
+       "cipo_prob": 0.0709,
+       "cipo_confirmed_p_ge_0_4": false,
+       "dist_raw_outside_0_1": false
+      },
+      "black": {
+       "timing": {
+        "median_ms": 97.9,
+        "min_ms": 96.7,
+        "max_ms": 99.1,
+        "runs": 2
+       },
+       "dist_raw": 0.8979,
+       "distance_m_vp_formula": 15.32,
+       "curvature_raw": 0.0249,
+       "curvature_1pm": 0.00523,
+       "flag_logit": -2.376,
+       "cipo_prob": 0.085,
+       "cipo_confirmed_p_ge_0_4": false,
+       "dist_raw_outside_0_1": false
+      },
+      "mid_gray": {
+       "timing": {
+        "median_ms": 98.4,
+        "min_ms": 96.6,
+        "max_ms": 100.2,
+        "runs": 2
+       },
+       "dist_raw": 0.894,
+       "distance_m_vp_formula": 15.9,
+       "curvature_raw": -0.1058,
+       "curvature_1pm": -0.02221,
+       "flag_logit": -1.65,
+       "cipo_prob": 0.1611,
+       "cipo_confirmed_p_ge_0_4": false,
+       "dist_raw_outside_0_1": false
+      },
+      "uniform_noise": {
+       "timing": {
+        "median_ms": 97.0,
+        "min_ms": 96.9,
+        "max_ms": 97.1,
+        "runs": 2
+       },
+       "dist_raw": 0.6551,
+       "distance_m_vp_formula": 51.74,
+       "curvature_raw": -0.0062,
+       "curvature_1pm": -0.00131,
+       "flag_logit": -0.858,
+       "cipo_prob": 0.2978,
+       "cipo_confirmed_p_ge_0_4": false,
+       "dist_raw_outside_0_1": false
+      }
+     },
+     "wrong_shape_input": "REJECTED: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: image_prev for the following indices",
+     "nan_input_outputs_all_finite": true,
+     "peak_rss_mb_after": 1442.1,
+     "peak_rss_increase_mb": 461.0
+    }
+   }
+  }
+ },
+ "vjit_photos": {
+  "n_photos": 19,
+  "autospeed_detections_as_shipped": 1,
+  "autospeed_detections_corrected": 0,
+  "photos_with_any_detection_corrected": 0,
+  "class_histogram_corrected": {},
+  "autosteer_waypoints_h_ge_0_5_median": 19,
+  "autosteer_h_max_range": [
+   2.1802,
+   9.6949
+  ],
+  "note": "Scanned, near-grayscale reproductions from the VJIT Green Campus PDF; no ground truth exists, so these are behaviour observations, not accuracy figures."
+ }
+}

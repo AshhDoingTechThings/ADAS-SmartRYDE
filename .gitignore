@@ -56,3 +56,9 @@ simulation/runs/
 # Raw VJIT photos/video and anything that shows faces or number plates stay local.
 simulation/real_world_data/
 simulation/adas_campus_sim/test_results/real_world_yolo/qualitative/
+
+# ---- Vision Pilot audit ----
+# Upstream checkout of autowarefoundation/vision_pilot (nested git repository, ~690 MB incl.
+# history and ONNX weights). Audited read-only and never committed; findings and the adapted
+# calibration code live in vision_pilot_audit/ and simulation/adas_campus_sim/calibration/.
+vision_pilot/

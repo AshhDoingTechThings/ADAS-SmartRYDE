@@ -1,0 +1,13 @@
+calibration/ground_homography.py contains code adapted from Vision Pilot
+(https://github.com/autowarefoundation/vision_pilot, commit 8980119f9413a04b7b0c86795110b70d44b7965a):
+
+  Calibration/calc_front_camera_homography.py  (sort_corners, find_4x4_checkerboard_centers)
+  Calibration/scale_H.py                       (homography rescaling)
+
+Copyright (c) Autoware Foundation. Licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). The Vision Pilot repository ships no NOTICE file and its source
+files carry no copyright headers; this notice records the origin as required by section 4 of the licence.
+
+Changes made in ADAS-SmartRYDE (2026-11-29): least-squares fit over any number (>= 4) of points with residuals,
+RMS and leave-one-out error; degenerate-layout rejection; lens undistortion; analytic homography from camera
+intrinsics and mount pose; exceptions instead of sys.exit; YAML record with method and status; unit tests.
