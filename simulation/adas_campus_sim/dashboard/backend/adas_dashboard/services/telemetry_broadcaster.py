@@ -15,13 +15,16 @@ import time
 from .. import SIMULATION_NOTICE, __version__
 from ..config.interfaces import InterfaceConfig
 from ..schemas.telemetry import (
+    BehaviorGeometryMessage,
     CameraMessage,
+    CandidatePath,
     EventMessage,
     HelloMessage,
     PlanMessage,
     Pose2D,
     ScanMessage,
     StreamStatus,
+    TrackGeometry,
 )
 from ..state_store import StateStore, frame_key
 from ..websocket_manager import Client, WebSocketManager
@@ -30,6 +33,8 @@ from .telemetry_builder import TelemetryBuilder
 log = logging.getLogger("adas_dashboard.broadcaster")
 
 IMAGE_STREAMS = ("camera", "camera_annotated")
+BEHAVIOR_GEOMETRY_HZ = 2.0
+BEHAVIOR_GEOMETRY_STREAMS = ("local_plan", "tracked_obstacles", "route_state")
 
 
 class TelemetryBroadcaster:
@@ -73,6 +78,25 @@ class TelemetryBroadcaster:
         return PlanMessage(seq=rec.seq, stamp=rec.source_stamp, frame=v["frame"], points=v["points"],
                            length_m=v["length_m"]).model_dump_json()
 
+    def behavior_geometry_message(self) -> str | None:
+        """Candidates, tracks and the original route - only from fresh streams (never stale geometry)."""
+        plan = self._store.value("local_plan") if self._store.is_fresh("local_plan") else None
+        tracks = self._store.value("tracked_obstacles") if self._store.is_fresh("tracked_obstacles") else None
+        route = self._store.value("route_state") if self._store.is_fresh("route_state") else None
+        b = self._store.value("behavior_state") if self._store.is_fresh("behavior_state") else None
+        if plan is None and tracks is None and route is None:
+            return None
+        primary = b.get("primary_obstacle_id") if b else None
+        seq = sum(self._store.seq(k) for k in ("local_plan", "tracked_obstacles", "route_state"))
+        return BehaviorGeometryMessage(
+            seq=seq, frame="map",
+            original_route=route["original_route"] if route and route["has_route"] else [],
+            candidates=[CandidatePath(**c) for c in (plan or {}).get("candidates", []) if c["points"]],
+            tracks=[TrackGeometry(id=o["id"], semantic_class=o["semantic_class"], x=o["x"], y=o["y"],
+                                  radius=o["radius"], predicted=o["predicted"], person_possible=o["person_possible"],
+                                  primary=o["id"] == primary) for o in (tracks or {}).get("obstacles", [])],
+        ).model_dump_json()
+
     def initial_messages(self) -> list[str]:
         """Sent to a newly connected client: hello, current snapshot, current plan, recent events.
 
@@ -85,6 +109,9 @@ class TelemetryBroadcaster:
         plan = self.plan_message()
         if plan:
             out.append(plan)
+        geo = self.behavior_geometry_message()
+        if geo:
+            out.append(geo)
         out += [EventMessage(event=e).model_dump_json() for e in self._store.recent_events(50)]
         return out
 
@@ -135,6 +162,14 @@ class TelemetryBroadcaster:
         if self._new("plan"):
             self._sent_seq["plan"] = self._store.seq("plan")
             msg = self.plan_message()
+            if msg:
+                self._manager.broadcast(msg)
+        if any(self._new(k) for k in BEHAVIOR_GEOMETRY_STREAMS) and self._due("behavior_geometry",
+                                                                              BEHAVIOR_GEOMETRY_HZ, now):
+            for k in BEHAVIOR_GEOMETRY_STREAMS:
+                self._sent_seq[k] = self._store.seq(k)
+            self._last_sent["behavior_geometry"] = now
+            msg = self.behavior_geometry_message()
             if msg:
                 self._manager.broadcast(msg)
         for ev in self._store.events_since(self._last_event_seq):

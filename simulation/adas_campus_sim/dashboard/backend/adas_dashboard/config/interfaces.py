@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 StreamKind = Literal[
     "clock", "odometry", "pose_cov", "scan", "image", "detections", "json_string", "string", "imu", "gnss",
     "range", "path", "nav_feedback", "goal_status", "bool", "float", "diagnostics",
+    "behavior_state", "local_plan", "tracked_obstacles", "route_state",
 ]
 QosName = Literal["reliable", "best_effort", "transient_local", "sensor"]
 SafetyCommand = Literal["arm", "disarm", "estop", "reset_estop"]

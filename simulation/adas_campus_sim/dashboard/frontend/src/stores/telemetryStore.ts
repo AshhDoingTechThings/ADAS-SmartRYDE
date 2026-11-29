@@ -1,7 +1,7 @@
 /** Live telemetry received over /ws/live. Nothing here is ever synthesised on the client. */
 import { create } from "zustand";
 import type { SocketStatus } from "../services/liveSocket";
-import type { CameraMessage, PlanMessage, ScanMessage, ServerMessage, TelemetrySnapshot, TimelineEvent } from "../types/api";
+import type { BehaviorGeometryMessage, CameraMessage, PlanMessage, ScanMessage, ServerMessage, TelemetrySnapshot, TimelineEvent } from "../types/api";
 
 export interface CameraFrame {
   src: string;
@@ -33,6 +33,7 @@ interface TelemetryState {
   snapshot: TelemetrySnapshot | null;
   scan: ScanMessage | null;
   plan: PlanMessage | null;
+  behaviorGeometry: BehaviorGeometryMessage | null;
   cameras: Partial<Record<CameraMessage["stream"], CameraFrame>>;
   events: TimelineEvent[];
   history: HistoryPoint[];
@@ -52,6 +53,7 @@ const initial = {
   snapshot: null,
   scan: null,
   plan: null,
+  behaviorGeometry: null,
   cameras: {},
   events: [],
   history: [],
@@ -91,7 +93,7 @@ export const useTelemetryStore = create<TelemetryState>()((set) => ({
       connection: status,
       reconnectAttempt: attempt,
       // Never keep showing old data as live once the link is down.
-      ...(status === "open" || st.connection !== "open" ? {} : { snapshot: null, scan: null, cameras: {} }),
+      ...(status === "open" || st.connection !== "open" ? {} : { snapshot: null, scan: null, behaviorGeometry: null, cameras: {} }),
     })),
   apply: (msg, now = Date.now()) =>
     set((st) => {
@@ -103,6 +105,8 @@ export const useTelemetryStore = create<TelemetryState>()((set) => ({
           return { ...base, scan: msg };
         case "plan":
           return { ...base, plan: msg };
+        case "behavior_geometry":
+          return { ...base, behaviorGeometry: msg };
         case "camera":
           return {
             ...base,

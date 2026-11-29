@@ -17,6 +17,8 @@ from ..ros_converters import TERMINAL_GOAL_STATUSES
 from ..ros_executor import Gateway
 from ..schemas.scenarios import ScenarioRunStatus
 from ..schemas.telemetry import (
+    BehaviorTelemetry,
+    ChecklistEntry,
     DiagnosticEntry,
     GazeboStatus,
     GnssReading,
@@ -25,14 +27,17 @@ from ..schemas.telemetry import (
     NavGoal,
     NavigationState,
     NavResult,
+    PerceptionHealth,
     PerceptionState,
     Pose2D,
     RosStatus,
+    RouteSummary,
     SafetyState,
     ScanSummary,
     SensorsState,
     StreamHealth,
     TelemetrySnapshot,
+    TrackedObstacleSummary,
     UltrasonicReading,
     VehicleState,
 )
@@ -211,6 +216,43 @@ class TelemetryBuilder:
             camera_available=self._store.is_fresh("camera"),
             camera_annotated_available=self._store.is_fresh("camera_annotated"))
 
+    def behavior(self) -> BehaviorTelemetry:
+        """Behaviour layer: shown only while /behavior/state is fresh; nothing is inferred client-side."""
+        b = self._fresh("behavior_state")
+        plan = self._fresh("local_plan") or {}
+        tracks = self._fresh("tracked_obstacles")
+        route = self._fresh("route_state")
+        if b is None:
+            h = self._store.health("behavior_state")
+            detail = ("no /behavior/state received (behaviour planner not running?)" if h.status == "missing"
+                      else f"/behavior/state stale for {h.age_s:.1f} s")
+        else:
+            detail = "live from adas_behavior_planner"
+        primary = b.get("primary_obstacle_id") if b else None
+        obstacles = [TrackedObstacleSummary(**{k: v for k, v in o.items() if k not in ("radius", "predicted")},
+                                            primary=o["id"] == primary)
+                     for o in (tracks or {}).get("obstacles", [])]
+        r = None
+        if route:
+            r = RouteSummary(**{k: v for k, v in route.items() if k != "original_route"})
+        health = PerceptionHealth(**tracks["health"]) if tracks else None
+        return BehaviorTelemetry(
+            available=b is not None, detail=detail,
+            state=b["state"] if b else None, previous_state=b["previous_state"] if b else None,
+            time_in_state_s=b["time_in_state_s"] if b else None, decision=b["decision"] if b else None,
+            bypass_side=b["bypass_side"] if b else None, speed_cap_mps=b["speed_cap_mps"] if b else None,
+            primary_obstacle_id=primary, primary_obstacle_class=b["primary_obstacle_class"] if b else None,
+            primary_obstacle_distance_m=b["primary_obstacle_distance_m"] if b else None,
+            obstacle_in_route=b["obstacle_in_route"] if b else None, explanation=b["explanation"] if b else "",
+            reasons=b["reasons"] if b else [], left_bypass_status=b["left_bypass_status"] if b else "",
+            right_bypass_status=b["right_bypass_status"] if b else "",
+            checklist=[ChecklistEntry(**c) for c in b["checklist"]] if b else [],
+            rejoin_status=b["rejoin_status"] if b else None, supervisor_state=b["supervisor_state"] if b else None,
+            distance_to_goal_m=b["distance_to_goal_m"] if b else None, counters=b["counters"] if b else {},
+            selected_candidate=plan.get("selected"), nav2_plan_validated=plan.get("nav2_plan_validated"),
+            nav2_plan_violations=plan.get("nav2_plan_violations", []), route=r, obstacles=obstacles,
+            perception_health=health)
+
     def streams(self) -> list[StreamHealth]:
         return self._store.all_health()
 
@@ -219,4 +261,4 @@ class TelemetryBuilder:
         return TelemetrySnapshot(seq=self._seq, server_time=time.time(), notice=SIMULATION_NOTICE, ros=self.ros(),
                                  gazebo=self.gazebo(), vehicle=self.vehicle(), safety=self.safety(),
                                  navigation=self.navigation(), perception=self.perception(), sensors=self.sensors(),
-                                 streams=self.streams(), scenario=self._scenario_status())
+                                 behavior=self.behavior(), streams=self.streams(), scenario=self._scenario_status())

@@ -18,7 +18,10 @@ interface SceneRefs {
   lidar: THREE.Points;
   goal: THREE.Mesh;
   obstacles: THREE.Group;
+  behavior: THREE.Group;
 }
+
+const TRACK_COLORS: Record<string, number> = { PERSON: 0xff7a3d, VEHICLE: 0x4c8dff, STATIC_OBSTACLE: 0x9aa6bb, UNKNOWN: 0xe5c34a };
 
 /** Synchronous capability check (jsdom and some VMs have no WebGL). */
 function webglSupport(): string | null {
@@ -81,7 +84,8 @@ export function DigitalTwinView({ map, model }: { map: MapMetadata; model: Displ
     goal.rotation.x = Math.PI;
     goal.visible = false;
     const obstacles = new THREE.Group();
-    scene.add(cart, plan, trail, lidar, goal, obstacles);
+    const behavior = new THREE.Group();
+    scene.add(cart, plan, trail, lidar, goal, obstacles, behavior);
 
     const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 2000);
     camera.position.set(map.waypoints[0]?.x ?? 0, 60, -(map.waypoints[0]?.y ?? 0) + 60);
@@ -89,7 +93,7 @@ export function DigitalTwinView({ map, model }: { map: MapMetadata; model: Displ
     controls.enableDamping = true;
     controls.maxPolarAngle = Math.PI / 2.1;
     controls.target.copy(toV3((b.min_x + b.max_x) / 2, (b.min_y + b.max_y) / 2));
-    refs.current = { renderer, scene, camera, controls, cart, plan, trail, lidar, goal, obstacles };
+    refs.current = { renderer, scene, camera, controls, cart, plan, trail, lidar, goal, obstacles, behavior };
 
     const resize = () => {
       const w = el.clientWidth || 1;
@@ -154,6 +158,38 @@ export function DigitalTwinView({ map, model }: { map: MapMetadata; model: Displ
     if (model.goal) r.goal.position.copy(toV3(model.goal.x, model.goal.y, 1.2));
     r.obstacles.clear();
     model.obstacles.forEach((p) => r.obstacles.add(obstacleMesh(p)));
+    // behaviour layer: original route, local candidates (selected / valid / rejected) and tracked obstacles
+    r.behavior.children.forEach((o) => {
+      const m = o as THREE.Mesh;
+      m.geometry?.dispose();
+      (m.material as THREE.Material | undefined)?.dispose();
+    });
+    r.behavior.clear();
+    const bh = model.behavior;
+    if (bh) {
+      if (bh.originalRoute.length > 1) {
+        r.behavior.add(new THREE.Line(lineFrom(bh.originalRoute, 0.06), new THREE.LineBasicMaterial({ color: 0x9aa6bb, transparent: true, opacity: 0.6 })));
+      }
+      bh.candidates.forEach((c) => {
+        if (c.points.length < 2) return;
+        const color = c.selected ? 0x3ccf7a : c.valid ? 0x7fb2ff : 0xef4b4b;
+        r.behavior.add(new THREE.Line(lineFrom(c.points, c.selected ? 0.14 : 0.1), new THREE.LineBasicMaterial({ color, transparent: true, opacity: c.selected ? 1 : 0.55 })));
+      });
+      bh.tracks.forEach((t) => {
+        const color = TRACK_COLORS[t.cls] ?? 0xe5c34a;
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(Math.max(t.r, 0.25), Math.max(t.r, 0.25), 1.7, 16),
+          new THREE.MeshStandardMaterial({ color, transparent: true, opacity: t.primary ? 0.95 : 0.7 }));
+        body.position.copy(toV3(t.x, t.y, 0.85));
+        r.behavior.add(body);
+        if (t.predicted) {
+          const ring = new THREE.Mesh(new THREE.RingGeometry(Math.max(t.predicted[2] - 0.05, 0), t.predicted[2], 32),
+            new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.copy(toV3(t.predicted[0], t.predicted[1], 0.03));
+          r.behavior.add(ring);
+        }
+      });
+    }
   }, [model]);
 
   if (error) {

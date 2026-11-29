@@ -41,6 +41,8 @@ QOS = {
                                   durability=DurabilityPolicy.TRANSIENT_LOCAL),
 }
 STATE_EVENT_LEVEL = {"EMERGENCY_STOP": "error", "SENSOR_FAULT": "error", "PROTECTIVE_STOP": "warn"}
+BEHAVIOR_EVENT_LEVEL = {"EMERGENCY_STOP": "error", "PROTECTIVE_STOP": "warn", "YIELD_AND_STOP": "warn",
+                        "WAIT_FOR_CLEAR_PATH": "warn"}
 
 
 class DashboardNode(Node):
@@ -57,6 +59,7 @@ class DashboardNode(Node):
         self._last_encode: dict[str, float] = {}
         self._last_error_event: dict[str, float] = {}
         self._prev_safety_state: str | None = None
+        self._prev_behavior_state: str | None = None
         self._prev_goal: tuple[str, str] | None = None
         self._diagnostics: dict[str, dict[str, Any]] = {}
         self._last_tf_stamp: float | None = None
@@ -189,6 +192,26 @@ class DashboardNode(Node):
                 level = {"aborted": "error", "canceled": "warn"}.get(latest["status"], "info")
                 self.store.add_event(level, "navigation",  # type: ignore[arg-type]
                                      f"Nav2 goal {latest['goal_id'][:8]} {latest['status'].upper()}")
+
+    def _on_behavior_state(self, name: str, msg: Any) -> None:
+        data = conv.behavior_state(msg)
+        self.store.update(name, data, self._stamp(msg))
+        if data["state"] != self._prev_behavior_state:
+            prev, self._prev_behavior_state = self._prev_behavior_state, data["state"]
+            if prev is not None:
+                level = BEHAVIOR_EVENT_LEVEL.get(data["state"], "info")
+                tail = data["explanation"].split(" -> ")[-1] if data["explanation"] else ", ".join(data["reasons"][:1])
+                self.store.add_event(level, "navigation",  # type: ignore[arg-type]
+                                     f"behaviour {prev} → {data['state']}" + (f": {tail}" if tail else ""))
+
+    def _on_local_plan(self, name: str, msg: Any) -> None:
+        self.store.update(name, conv.local_plan(msg), self._stamp(msg))
+
+    def _on_tracked_obstacles(self, name: str, msg: Any) -> None:
+        self.store.update(name, conv.tracked_obstacles(msg), self._stamp(msg))
+
+    def _on_route_state(self, name: str, msg: Any) -> None:
+        self.store.update(name, conv.route_state(msg, self.tcfg.plan_max_points), self._stamp(msg))
 
     def _on_diagnostics(self, name: str, msg: Any) -> None:
         for entry in conv.diagnostics(msg):

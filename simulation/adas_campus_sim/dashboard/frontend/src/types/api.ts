@@ -223,6 +223,85 @@ export interface ScenarioRunStatus {
   disabled_reason: string;
 }
 
+// ------------------------------------------------------------------ behaviour layer (adas_behavior_planner)
+export interface ChecklistEntry {
+  number: number;
+  name: string;
+  passed: boolean;
+  detail: string;
+}
+
+export interface TrackedObstacleSummary {
+  id: number;
+  semantic_class: string;
+  class_source: string;
+  class_confidence: number | null;
+  person_possible: boolean;
+  camera_confirmed: boolean;
+  sensor_conflict: boolean;
+  conflict_reason: string;
+  x: number;
+  y: number;
+  distance_m: number | null;
+  speed_mps: number | null;
+  motion: string;
+  tracking_confidence: number | null;
+  primary: boolean;
+}
+
+export interface RouteSummary {
+  has_route: boolean;
+  destination_id: number;
+  route_version: number;
+  replan_count: number;
+  progress: number | null;
+  distance_remaining_m: number | null;
+  deviation_from_original_m: number | null;
+  destination_preserved: boolean;
+  navigation_status: string;
+  geometry_status: string;
+  route_length_m: number | null;
+}
+
+export interface PerceptionHealth {
+  lidar_ok: boolean;
+  camera_ok: boolean;
+  localization_ok: boolean;
+  calibration_valid: boolean;
+  calibration_status: string;
+  camera_sources: string[];
+}
+
+export interface BehaviorTelemetry {
+  available: boolean;
+  detail: string;
+  state: string | null;
+  previous_state: string | null;
+  time_in_state_s: number | null;
+  decision: string | null;
+  bypass_side: string | null;
+  speed_cap_mps: number | null;
+  primary_obstacle_id: number | null;
+  primary_obstacle_class: string | null;
+  primary_obstacle_distance_m: number | null;
+  obstacle_in_route: boolean | null;
+  explanation: string;
+  reasons: string[];
+  left_bypass_status: string;
+  right_bypass_status: string;
+  checklist: ChecklistEntry[];
+  rejoin_status: string | null;
+  supervisor_state: string | null;
+  distance_to_goal_m: number | null;
+  counters: Record<string, number>;
+  selected_candidate: string | null;
+  nav2_plan_validated: boolean | null;
+  nav2_plan_violations: string[];
+  route: RouteSummary | null;
+  obstacles: TrackedObstacleSummary[];
+  perception_health: PerceptionHealth | null;
+}
+
 export interface TelemetrySnapshot {
   type: "telemetry";
   seq: number;
@@ -237,6 +316,7 @@ export interface TelemetrySnapshot {
   navigation: NavigationState;
   perception: PerceptionState;
   sensors: SensorsState;
+  behavior: BehaviorTelemetry;
   streams: StreamHealth[];
   scenario: ScenarioRunStatus;
 }
@@ -296,9 +376,39 @@ export interface ErrorMessage {
   message: string;
 }
 
+export interface CandidatePath {
+  name: string;
+  valid: boolean;
+  selected: boolean;
+  points: [number, number][];
+  reasons: string[];
+  cost: number | null;
+  min_person_clearance_m: number | null;
+}
+
+export interface TrackGeometry {
+  id: number;
+  semantic_class: string;
+  x: number;
+  y: number;
+  radius: number;
+  predicted: [number, number, number] | null;
+  person_possible: boolean;
+  primary: boolean;
+}
+
+export interface BehaviorGeometryMessage {
+  type: "behavior_geometry";
+  seq: number;
+  frame: string;
+  original_route: [number, number][];
+  candidates: CandidatePath[];
+  tracks: TrackGeometry[];
+}
+
 export type ServerMessage =
-  | TelemetrySnapshot | ScanMessage | CameraMessage | PlanMessage | EventMessage | HelloMessage | PongMessage
-  | ErrorMessage;
+  | TelemetrySnapshot | ScanMessage | CameraMessage | PlanMessage | BehaviorGeometryMessage | EventMessage
+  | HelloMessage | PongMessage | ErrorMessage;
 
 // ------------------------------------------------------------------ REST
 export interface HealthResponse {

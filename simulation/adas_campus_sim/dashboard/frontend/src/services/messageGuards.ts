@@ -18,13 +18,18 @@ function isPointList(v: unknown): boolean {
 const CHECKS: Record<string, (m: Record<string, unknown>) => boolean> = {
   telemetry: (m) =>
     isNum(m.seq) && m.simulation_only === true && m.mode === "live" &&
-    ["ros", "gazebo", "vehicle", "safety", "navigation", "perception", "sensors", "scenario"].every((k) => isObj(m[k])) &&
+    ["ros", "gazebo", "vehicle", "safety", "navigation", "perception", "sensors", "behavior", "scenario"].every((k) => isObj(m[k])) &&
     Array.isArray(m.streams),
   scan: (m) => isNum(m.seq) && isStr(m.frame) && isPointList(m.points) && isNum(m.range_max) && isNumOrNull(m.stamp),
   camera: (m) =>
     (m.stream === "camera" || m.stream === "camera_annotated") && isStr(m.jpeg_base64) && isNum(m.width) &&
     isNum(m.height) && /^[A-Za-z0-9+/=]*$/.test((m.jpeg_base64 as string).slice(0, 64)),
   plan: (m) => isNum(m.seq) && isStr(m.frame) && isPointList(m.points) && isNum(m.length_m),
+  behavior_geometry: (m) =>
+    isNum(m.seq) && m.frame === "map" && isPointList(m.original_route) && Array.isArray(m.candidates) &&
+    (m.candidates as unknown[]).every((c) => isObj(c) && isStr(c.name) && typeof c.valid === "boolean" && isPointList(c.points)) &&
+    Array.isArray(m.tracks) &&
+    (m.tracks as unknown[]).every((t) => isObj(t) && isNum(t.id) && isNum(t.x) && isNum(t.y) && isNum(t.radius)),
   event: (m) => isObj(m.event) && isNum(m.event.seq) && isStr(m.event.message) &&
     ["info", "warn", "error"].includes(m.event.level as string),
   hello: (m) => m.simulation_only === true && isStr(m.server_version),

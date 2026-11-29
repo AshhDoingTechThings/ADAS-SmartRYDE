@@ -216,6 +216,86 @@ class TimelineEvent(BaseModel):
     message: str
 
 
+class ChecklistEntry(BaseModel):
+    number: int
+    name: str
+    passed: bool
+    detail: str
+
+
+class TrackedObstacleSummary(BaseModel):
+    id: int
+    semantic_class: str = Field(description="PERSON | VEHICLE | STATIC_OBSTACLE | UNKNOWN")
+    class_source: str
+    class_confidence: float | None
+    person_possible: bool
+    camera_confirmed: bool
+    sensor_conflict: bool
+    conflict_reason: str
+    x: float
+    y: float
+    distance_m: float | None = Field(description="front bumper -> nearest observed point")
+    speed_mps: float | None
+    motion: str
+    tracking_confidence: float | None
+    primary: bool = Field(description="the closest-in-path obstacle the behaviour layer is reacting to")
+
+
+class RouteSummary(BaseModel):
+    has_route: bool
+    destination_id: int
+    route_version: int
+    replan_count: int
+    progress: float | None
+    distance_remaining_m: float | None
+    deviation_from_original_m: float | None
+    destination_preserved: bool
+    navigation_status: str
+    geometry_status: str
+    route_length_m: float | None
+
+
+class PerceptionHealth(BaseModel):
+    lidar_ok: bool
+    camera_ok: bool
+    localization_ok: bool
+    calibration_valid: bool
+    calibration_status: str
+    camera_sources: list[str]
+
+
+class BehaviorTelemetry(BaseModel):
+    """Pedestrian-aware behaviour layer (adas_behavior_planner) - verbatim from /behavior/state etc."""
+
+    available: bool
+    detail: str
+    state: str | None
+    previous_state: str | None
+    time_in_state_s: float | None
+    decision: str | None
+    bypass_side: str | None
+    speed_cap_mps: float | None
+    primary_obstacle_id: int | None
+    primary_obstacle_class: str | None
+    primary_obstacle_distance_m: float | None
+    obstacle_in_route: bool | None
+    explanation: str
+    reasons: list[str]
+    left_bypass_status: str
+    right_bypass_status: str
+    checklist: list[ChecklistEntry]
+    rejoin_status: str | None
+    supervisor_state: str | None
+    distance_to_goal_m: float | None
+    counters: dict[str, int]
+    selected_candidate: str | None
+    nav2_plan_validated: bool | None
+    nav2_plan_violations: list[str]
+    route: RouteSummary | None
+    obstacles: list[TrackedObstacleSummary]
+    perception_health: PerceptionHealth | None
+
+
 class TelemetrySnapshot(BaseModel):
     type: Literal["telemetry"] = "telemetry"
     seq: int
@@ -230,6 +310,7 @@ class TelemetrySnapshot(BaseModel):
     navigation: NavigationState
     perception: PerceptionState
     sensors: SensorsState
+    behavior: BehaviorTelemetry
     streams: list[StreamHealth]
     scenario: ScenarioRunStatus
 
@@ -263,6 +344,38 @@ class PlanMessage(BaseModel):
     frame: str
     points: list[tuple[float, float]]
     length_m: float
+
+
+class CandidatePath(BaseModel):
+    name: str
+    valid: bool
+    selected: bool
+    points: list[tuple[float, float]]
+    reasons: list[str]
+    cost: float | None
+    min_person_clearance_m: float | None
+
+
+class TrackGeometry(BaseModel):
+    id: int
+    semantic_class: str
+    x: float
+    y: float
+    radius: float
+    predicted: tuple[float, float, float] | None = Field(description="(x, y, radius) at the prediction horizon")
+    person_possible: bool
+    primary: bool
+
+
+class BehaviorGeometryMessage(BaseModel):
+    """Map-frame geometry of the behaviour layer for the map / digital twin (sent when it changes, <= 2 Hz)."""
+
+    type: Literal["behavior_geometry"] = "behavior_geometry"
+    seq: int
+    frame: str
+    original_route: list[tuple[float, float]]
+    candidates: list[CandidatePath]
+    tracks: list[TrackGeometry]
 
 
 class EventMessage(BaseModel):

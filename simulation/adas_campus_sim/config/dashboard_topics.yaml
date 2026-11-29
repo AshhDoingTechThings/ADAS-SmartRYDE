@@ -23,7 +23,8 @@ frames:
 # Nodes whose presence in the ROS graph means "the simulator is running".
 peers:
   required_nodes: [safety_supervisor, gz_bridge]
-  optional_nodes: [bt_navigator, amcl, ekf_filter_node, yolo_detector, sensor_fault_injector]
+  optional_nodes: [bt_navigator, amcl, ekf_filter_node, yolo_detector, sensor_fault_injector, obstacle_tracker,
+                   route_manager, behavior_planner]
 
 # kind -> converter in adas_dashboard/ros_converters.py. qos: reliable |
 # best_effort | transient_local | sensor. stale_after_s: data older than this
@@ -56,6 +57,11 @@ streams:
   brake_position:     {topic: /vehicle/brake_position, type: std_msgs/msg/Float32, kind: float, qos: reliable, stale_after_s: 1.0}
   speed_command:      {topic: /vehicle/speed_command, type: std_msgs/msg/Float32, kind: float, qos: reliable, stale_after_s: 1.0}
   diagnostics:        {topic: /diagnostics, type: diagnostic_msgs/msg/DiagnosticArray, kind: diagnostics, qos: reliable, stale_after_s: 5.0}
+  # Pedestrian-aware behaviour layer (adas_interfaces; read-only observation)
+  behavior_state:     {topic: /behavior/state, type: adas_interfaces/msg/BehaviorState, kind: behavior_state, qos: reliable, stale_after_s: 1.0}
+  local_plan:         {topic: /behavior/local_plan, type: adas_interfaces/msg/LocalPlan, kind: local_plan, qos: reliable, stale_after_s: 1.5}
+  tracked_obstacles:  {topic: /perception/tracked_obstacles, type: adas_interfaces/msg/TrackedObstacleArray, kind: tracked_obstacles, qos: reliable, stale_after_s: 1.5}
+  route_state:        {topic: /route/state, type: adas_interfaces/msg/RouteState, kind: route_state, qos: reliable, stale_after_s: 2.0}
 
 # TF (map -> base_footprint and map -> laser_frame) is read through a tf2 buffer
 # fed by /tf (AMCL map->odom, EKF odom->base_footprint) and /tf_static.

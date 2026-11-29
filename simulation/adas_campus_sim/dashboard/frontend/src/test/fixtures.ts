@@ -1,6 +1,42 @@
 /** Test fixtures shaped exactly like the backend contract (src/types/api.ts). */
 import { vi } from "vitest";
-import type { MapMetadata, ScenarioReport, StreamHealth, TelemetrySnapshot } from "../types/api";
+import type { BehaviorTelemetry, MapMetadata, ScenarioReport, StreamHealth, TelemetrySnapshot } from "../types/api";
+
+/** Behaviour section as the backend reports it when /behavior/state is not received. */
+export function behaviorUnavailable(): BehaviorTelemetry {
+  return {
+    available: false, detail: "no /behavior/state received (behaviour planner not running?)", state: null, previous_state: null,
+    time_in_state_s: null, decision: null, bypass_side: null, speed_cap_mps: null, primary_obstacle_id: null, primary_obstacle_class: null,
+    primary_obstacle_distance_m: null, obstacle_in_route: null, explanation: "", reasons: [], left_bypass_status: "", right_bypass_status: "",
+    checklist: [], rejoin_status: null, supervisor_state: null, distance_to_goal_m: null, counters: {}, selected_candidate: null,
+    nav2_plan_validated: null, nav2_plan_violations: [], route: null, obstacles: [], perception_health: null,
+  };
+}
+
+/** A waiting decision exactly as adas_behavior_planner publishes it. */
+export function behaviorWaiting(): BehaviorTelemetry {
+  return {
+    ...behaviorUnavailable(), available: true, detail: "live from adas_behavior_planner", state: "WAIT_FOR_CLEAR_PATH",
+    previous_state: "ASSESS_BYPASS", time_in_state_s: 4.2, decision: "STOP_AND_WAIT", bypass_side: "NONE", speed_cap_mps: 0,
+    primary_obstacle_id: 7, primary_obstacle_class: "PERSON", primary_obstacle_distance_m: 3.1, obstacle_in_route: true,
+    explanation: "Pedestrian detected in route -> Cart stopped at the stand-off point -> Right bypass rejected: insufficient clearance -> Waiting for the path to clear",
+    reasons: ["CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: min person clearance 0.62 m (>= 1.0))"],
+    left_bypass_status: "REJECTED: ENTERS_FOOTPATH_OR_KERB_BUFFER", right_bypass_status: "REJECTED: PERSON_CLEARANCE(#7 0.62 m < 1.00 m)",
+    checklist: [
+      { number: 1, name: "Sufficient verified road width", passed: true, detail: "free road left 3.2 m / right 1.1 m, needed 2.4 m" },
+      { number: 3, name: "Full footprint passes with the pedestrian buffer", passed: false, detail: "min person clearance 0.62 m (>= 1.0)" },
+    ],
+    rejoin_status: "NOT_APPLICABLE", supervisor_state: "AUTONOMOUS_SIM", distance_to_goal_m: 21.4,
+    counters: { bypasses_started: 0, bypasses_completed: 0, bypasses_aborted: 0, bypasses_rejected: 1 },
+    selected_candidate: null, nav2_plan_validated: true,
+    route: { has_route: true, destination_id: 1, route_version: 3, replan_count: 2, progress: 0.42, distance_remaining_m: 21.4,
+      deviation_from_original_m: 0.08, destination_preserved: true, navigation_status: "ACTIVE", geometry_status: "SIMULATION_GROUND_TRUTH", route_length_m: 38 },
+    obstacles: [{ id: 7, semantic_class: "PERSON", class_source: "FUSED", class_confidence: 0.93, person_possible: true, camera_confirmed: true,
+      sensor_conflict: false, conflict_reason: "", x: 66, y: -1.6, distance_m: 3.1, speed_mps: 0.02, motion: "STATIONARY", tracking_confidence: 0.9, primary: true }],
+    perception_health: { lidar_ok: true, camera_ok: true, localization_ok: true, calibration_valid: true,
+      calibration_status: "SIMULATION ONLY: accepted", camera_sources: ["CAMERA_SIM_SEMANTIC", "CAMERA_YOLO"] },
+  };
+}
 
 export function stream(name: string, topic: string, status: StreamHealth["status"] = "ok", staleAfter = 1): StreamHealth {
   return {
@@ -44,6 +80,7 @@ export function makeSnapshot(overrides: Partial<TelemetrySnapshot> = {}): Teleme
       ultrasonic: [{ name: "ultrasonic_front_center", range_m: null, no_echo: true, min_range_m: 0.03, max_range_m: 4.5, stamp: 120 }],
       camera_available: true, camera_annotated_available: false,
     },
+    behavior: behaviorUnavailable(),
     streams: [stream("camera", "/camera/image_raw"), stream("scan", "/scan"), stream("plan", "/plan", "missing", 0)],
     scenario: { state: "idle", run_id: null, scenario: null, started_wall_time: null, ended_wall_time: null, exit_code: null, pid: null, passed: null, report_id: null, message: "", enabled: true, disabled_reason: "" },
     ...overrides,

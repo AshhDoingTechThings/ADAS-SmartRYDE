@@ -3,6 +3,7 @@ import { EmptyState } from "../components/common/EmptyState";
 import { Panel } from "../components/common/Panel";
 import { KeyValue } from "../components/common/Stat";
 import { DigitalTwinView } from "../components/map/DigitalTwinView";
+import { BehaviorPanel } from "../components/navigation/BehaviorPanel";
 import { useDisplayModel } from "../hooks/useDisplayModel";
 import { useLink } from "../hooks/useLink";
 import { useMapData } from "../hooks/useMapData";
@@ -31,6 +32,11 @@ export default function DigitalTwinPage() {
           <KeyValue k="Plan points" v={String(model.plan.length)} />
           <KeyValue k="LiDAR returns" v={model.source === "live" ? String(model.scanPoints.length) : "not recorded"} />
           {model.source === "live" && <KeyValue k="Steering" v={deg(s?.vehicle.steering_angle_rad)} />}
+          {model.source === "live" && (
+            <div className="mt-3 border-t border-line pt-2">
+              <BehaviorPanel behavior={s?.behavior ?? null} measuredSpeed={s?.vehicle.speed_mps ?? null} />
+            </div>
+          )}
           <p className="mt-3 text-[11px] text-ink-faint">
             The twin mirrors the simulation; Gazebo remains the physics engine. Campus and cart geometry come from the provisional GeoJSON and
             vehicle_dimensions.yaml. Drag to orbit, scroll to zoom.

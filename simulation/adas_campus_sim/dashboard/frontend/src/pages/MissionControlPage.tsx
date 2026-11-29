@@ -1,4 +1,4 @@
-import { Activity, Camera, Gauge, Map as MapIcon, ScanSearch, Shield } from "lucide-react";
+import { Activity, Camera, Footprints, Gauge, Map as MapIcon, ScanSearch, Shield } from "lucide-react";
 import { useState } from "react";
 import { CameraFeed } from "../components/camera/CameraFeed";
 import { YoloDetectionsPanel } from "../components/camera/YoloDetectionsPanel";
@@ -6,6 +6,7 @@ import { EmptyState } from "../components/common/EmptyState";
 import { EventTimeline } from "../components/common/EventTimeline";
 import { Panel } from "../components/common/Panel";
 import { CampusMap } from "../components/map/CampusMap";
+import { BehaviorPanel } from "../components/navigation/BehaviorPanel";
 import { NavFeedbackPanel } from "../components/navigation/NavFeedbackPanel";
 import { SafetyStatePanel } from "../components/safety/SafetyStatePanel";
 import { StreamHealthTable } from "../components/sensors/StreamHealthTable";
@@ -48,7 +49,7 @@ export function MissionControlPage() {
       <div className="grid grid-cols-1 gap-3 2xl:grid-cols-12 xl:grid-cols-12">
         <Panel title="Campus map" icon={<MapIcon size={14} />} className="xl:col-span-8" bodyClassName="p-2 h-[56vh]">
           {map ? (
-            <CampusMap map={map} pose={model.pose} plan={model.plan} trail={model.trail} scanPoints={model.scanPoints} goal={model.goal} obstacles={model.obstacles} source={model.source} />
+            <CampusMap map={map} pose={model.pose} plan={model.plan} trail={model.trail} scanPoints={model.scanPoints} goal={model.goal} obstacles={model.obstacles} behavior={model.behavior} source={model.source} />
           ) : (
             <EmptyState title={state === "loading" ? "Loading campus map…" : "Campus map unavailable"} detail={error ?? "Waiting for the backend (/api/map)."} tone={state === "error" ? "warn" : "neutral"} />
           )}
@@ -64,6 +65,11 @@ export function MissionControlPage() {
             <SafetyStatePanel safety={s?.safety ?? null} {...(mode === "replay" ? { replayState: model.safetyState } : {})} />
           </Panel>
         </div>
+        {mode === "live" && (
+          <Panel title="Pedestrian-aware behaviour" icon={<Footprints size={14} />} className="xl:col-span-12">
+            <BehaviorPanel behavior={s?.behavior ?? null} measuredSpeed={s?.vehicle.speed_mps ?? null} />
+          </Panel>
+        )}
         <Panel title={mode === "replay" ? "Recorded run" : "Vehicle telemetry"} icon={<Gauge size={14} />} className="xl:col-span-8">
           {mode === "replay" ? <ReplaySummary /> : <VehicleTelemetry vehicle={s?.vehicle ?? null} maxSpeed={map?.vehicle.max_speed ?? null} />}
         </Panel>

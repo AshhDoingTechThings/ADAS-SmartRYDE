@@ -6,11 +6,13 @@
  */
 import { Crosshair, Layers, LocateFixed, Maximize, Minus, Plus } from "lucide-react";
 import { useCallback, useMemo, useRef, useState, type PointerEvent, type WheelEvent } from "react";
-import type { PoseXY } from "../../hooks/useDisplayModel";
+import type { PoseXY, BehaviorOverlay } from "../../hooks/useDisplayModel";
 import { boundsToViewBox, cartOutline, centerViewBox, svgPoints, zoomViewBox, type ViewBox, type XY } from "../../lib/geometry";
 import { mapLayerUrl } from "../../services/api";
 import type { MapMetadata } from "../../types/api";
 import { CampusLayers } from "./CampusLayers";
+
+const TRACK_COLOR: Record<string, string> = { PERSON: "#ff7a3d", VEHICLE: "#4c8dff", STATIC_OBSTACLE: "#9aa6bb", UNKNOWN: "#e5c34a" };
 
 export interface CampusMapProps {
   map: MapMetadata;
@@ -21,6 +23,7 @@ export interface CampusMapProps {
   goal?: PoseXY | null;
   candidate?: { x: number; y: number; valid: boolean | null } | null;
   obstacles?: XY[][];
+  behavior?: BehaviorOverlay | null;
   source: "live" | "replay" | "none";
   selectable?: boolean;
   onSelect?: (x: number, y: number) => void;
@@ -38,7 +41,7 @@ function Arrow({ x, y, yaw, color, size = 1.6 }: { x: number; y: number; yaw: nu
 }
 
 export function CampusMap(props: CampusMapProps) {
-  const { map, pose, plan = [], trail = [], scanPoints = [], goal, candidate, obstacles = [], source, selectable, onSelect, onWaypoint, className = "" } = props;
+  const { map, pose, plan = [], trail = [], scanPoints = [], goal, candidate, obstacles = [], behavior = null, source, selectable, onSelect, onWaypoint, className = "" } = props;
   const svgRef = useRef<SVGSVGElement>(null);
   const home = useMemo(() => boundsToViewBox(map.bounds), [map.bounds]);
   const [vb, setVb] = useState<ViewBox>(home);
@@ -121,6 +124,19 @@ export function CampusMap(props: CampusMapProps) {
           <polygon key={`ob-${i}`} points={svgPoints(poly)} fill="#ef4b4b55" stroke="#ef4b4b" strokeWidth={0.15} />
         ))}
         {trail.length > 1 && <polyline points={svgPoints(trail)} fill="none" stroke={cartColor} strokeOpacity={0.45} strokeWidth={0.25} />}
+        {behavior && behavior.originalRoute.length > 1 && (
+          <polyline points={svgPoints(behavior.originalRoute)} fill="none" stroke="#9aa6bb" strokeOpacity={0.6} strokeWidth={0.2} data-testid="map-original-route" />
+        )}
+        {behavior?.candidates.filter((c) => c.points.length > 1).map((c) => (
+          <polyline key={`cand-${c.name}`} points={svgPoints(c.points)} fill="none" data-testid={`map-candidate-${c.name}`}
+            stroke={c.selected ? "#3ccf7a" : c.valid ? "#7fb2ff" : "#ef4b4b"} strokeOpacity={c.selected ? 1 : 0.55} strokeWidth={c.selected ? 0.35 : 0.15} />
+        ))}
+        {behavior?.tracks.map((t) => (
+          <g key={`trk-${t.id}`} data-testid="map-track">
+            {t.predicted && <circle cx={t.predicted[0]} cy={-t.predicted[1]} r={t.predicted[2]} fill="none" stroke={TRACK_COLOR[t.cls] ?? "#e5c34a"} strokeOpacity={0.4} strokeWidth={0.1} strokeDasharray="0.3 0.3" />}
+            <circle cx={t.x} cy={-t.y} r={Math.max(t.r, 0.3)} fill={TRACK_COLOR[t.cls] ?? "#e5c34a"} fillOpacity={0.7} stroke={t.primary ? "#ffffff" : "none"} strokeWidth={0.12} />
+          </g>
+        ))}
         {plan.length > 1 && (
           <polyline points={svgPoints(plan)} fill="none" stroke="#4c8dff" strokeWidth={0.35} strokeDasharray="0.9 0.5" data-testid="map-plan" />
         )}
@@ -223,6 +239,13 @@ export function CampusMap(props: CampusMapProps) {
         <span className="flex items-center gap-1"><span className="h-2 w-3 rounded-sm" style={{ background: cartColor }} /> cart</span>
         <span className="flex items-center gap-1"><span className="h-0.5 w-4 bg-info" /> Nav2 plan</span>
         <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-warn" /> LiDAR</span>
+        {behavior && (
+          <>
+            <span className="flex items-center gap-1"><span className="h-0.5 w-4" style={{ background: "#9aa6bb" }} /> original route</span>
+            <span className="flex items-center gap-1"><span className="h-0.5 w-4" style={{ background: "#3ccf7a" }} /> selected / <span style={{ color: "#ef4b4b" }}>rejected</span> candidate</span>
+            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full" style={{ background: "#ff7a3d" }} /> tracked obstacle</span>
+          </>
+        )}
         <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full border border-ok" /> goal</span>
         {selectable && (
           <span className="flex items-center gap-1 text-ink"><Crosshair size={11} /> click a road to pick a target</span>
