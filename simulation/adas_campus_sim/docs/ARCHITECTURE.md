@@ -53,9 +53,14 @@ Simulation MVP for **ADAS Campus Cruise**: a low-speed, 2-seat electric golf car
 | `adas_vehicle_description` | ament_cmake | `urdf/adas_golf_cart.urdf.xacro`: chassis, Ackermann knuckles, rear drive, sensor frames, Gazebo sensors and joint controllers. All values come from `config/vehicle_dimensions.yaml` and `config/sensors.yaml`. |
 | `adas_gazebo_bringup` | ament_cmake | `launch/campus_sim.launch.py` (everything), `launch/mapping.launch.py` (SLAM), RViz layout, behaviour tree; installs the workspace `config/`, `maps/`, `worlds/`, `models/` |
 | `adas_vehicle_control` | ament_python | `command_adapter`, `vehicle_interface_sim`, `wheel_odometry`, `keyboard_teleop`, pure `kinematics.py` |
-| `adas_campus_navigation` | ament_python | `campus_geometry.py` (GeoJSON→ENU→SDF/PGM), `campus_marker_publisher`, `sensor_fault_injector`, `scenario_runner`, `scenario_metrics.py` |
-| `adas_perception_bridge` | ament_python | `yolo_detector` (historic campus YOLOv8n), `ultrasonic_range_converter` |
-| `adas_safety_supervisor` | ament_python | pure `state_machine.py` and `stop_zone.py`, plus `supervisor_node` |
+| `adas_campus_navigation` | ament_python | `campus_geometry.py` (GeoJSON→ENU→SDF/PGM), `campus_marker_publisher`, `sensor_fault_injector`, `scenario_runner`, `scenario_metrics.py`, `route_manager` (destination, frozen original route, route version) |
+| `adas_perception_bridge` | ament_python | `yolo_detector` (historic campus YOLOv8n), `ultrasonic_range_converter`, `obstacle_tracker` (LiDAR clustering + Kalman tracks + calibrated camera association) |
+| `adas_safety_supervisor` | ament_python | pure `state_machine.py` and `stop_zone.py`, plus `supervisor_node`; enforces the behaviour motion restriction (lower-only) |
+| `adas_interfaces` | ament_cmake (rosidl) | typed messages for tracking, routing, local planning, behaviour and the behaviour→supervisor restriction |
+| `adas_behavior_planner` | ament_python | pure `local_planner.py` (swept-footprint hard constraints, cost ranking) and `decision.py` (pedestrian state machine), plus `behavior_planner_node` — restricts motion only |
+
+The global route / local avoidance layers, the pedestrian state machine and the bypass rules are documented in
+[PEDESTRIAN_AVOIDANCE.md](PEDESTRIAN_AVOIDANCE.md); the tracker in [OBSTACLE_TRACKING.md](OBSTACLE_TRACKING.md).
 
 ## 3. Key design decisions
 

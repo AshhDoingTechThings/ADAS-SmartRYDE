@@ -81,6 +81,20 @@ All mount poses are placeholders from `config/sensors.yaml`.
 | `/perception/status` | std_msgs/String (JSON, transient local) | availability, reason, class list, inference time, counts |
 | `/perception/road_mask` | sensor_msgs/Image mono8 | **only** published if a segmentation checkpoint is supplied (none exists today) |
 
+## Tracking, route and behaviour layers
+
+Full table and QoS in [PEDESTRIAN_AVOIDANCE.md §8](PEDESTRIAN_AVOIDANCE.md#8-ros-2-interfaces).
+
+| Topic | Type | Publisher → subscriber |
+|---|---|---|
+| `/perception/tracked_obstacles` | adas_interfaces/TrackedObstacleArray | obstacle_tracker → behavior_planner, dashboard |
+| `/perception/semantic_detections` | vision_msgs/Detection2DArray | SIMULATION-ONLY Gazebo boundingbox camera (via fault injector) → obstacle_tracker |
+| `/route/state`, `/route/original_path` | adas_interfaces/RouteState, nav_msgs/Path | route_manager → behavior_planner, dashboard, RViz |
+| `/behavior/state`, `/behavior/local_plan` | adas_interfaces/BehaviorState, LocalPlan | behavior_planner → dashboard, scenario runner |
+| `/behavior/motion_restriction` | adas_interfaces/MotionRestriction | behavior_planner → safety_supervisor (can only lower speed; stale → hold) |
+| `/speed_limit` | nav2_msgs/SpeedLimit | behavior_planner → controller_server |
+| `/behavior/keepout_mask` | nav_msgs/OccupancyGrid | behavior_planner → global costmap `behavior_keepout_filter` |
+
 ## Mission Control dashboard
 
 The browser dashboard's backend (`dashboard/backend`, node `adas_dashboard_gateway`) subscribes to the topics above as listed in [`config/dashboard_topics.yaml`](../config/dashboard_topics.yaml). It also reads `/navigate_to_pose/_action/{feedback,status}`, `/diagnostics` and `/clock`, and looks up TF `map→base_footprint` / `map→laser_frame`. It has **no publishers**. Its only write paths are `/safety/{arm_autonomous,disarm,estop,reset}` (Trigger) and the `/navigate_to_pose` action. See [`dashboard/README.md`](../dashboard/README.md).
@@ -89,6 +103,6 @@ The browser dashboard's backend (`dashboard/backend`, node `adas_dashboard_gatew
 
 | Name | Type | |
 |---|---|---|
-| `/fault_injector/drop_scan`, `drop_camera`, `drop_odometry` | std_srvs/SetBool | `true` stops relaying that stream |
+| `/fault_injector/drop_scan`, `drop_camera`, `drop_odometry`, `drop_semantic` | std_srvs/SetBool | `true` stops relaying that stream |
 | `/model/pedestrian_1/cmd_vel` | geometry_msgs/Twist | moves the scenario pedestrian |
 | `/campus/markers` | visualization_msgs/MarkerArray | campus outlines, names, waypoints, "PROVISIONAL — NOT AN ACCURATE VJIT MAP" banner |
