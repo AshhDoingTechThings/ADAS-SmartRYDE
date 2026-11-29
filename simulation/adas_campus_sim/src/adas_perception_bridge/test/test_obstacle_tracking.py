@@ -355,3 +355,36 @@ def test_long_barrier_partly_out_of_frame_still_associates(tmp_path):
     box = (u_l - 5, v_b - 60, u_c - 40, v_b)              # visible part only: right edge left of the centroid
     st = tr.add_camera([CameraObservation("CAMERA_SIM_SEMANTIC", STATIC, 0.95, *box, t)], calib, EGO, 480, t)
     assert st["associated"] == 1
+
+
+def test_fragment_of_a_tracked_object_does_not_become_a_new_track():
+    tr = ObstacleTracker()
+    wall = np.column_stack([np.full(40, 6.0), np.linspace(-3.0, 0.2, 40)])
+    t = 0.0
+    for _ in range(6):
+        tr.update_scan(wall, (0.0, 0.0), t)
+        t += 0.2
+    assert len(tr.tracks) == 1
+    # close range: the end of the barrier now appears as a separate small cluster 0.4 m away
+    main = np.column_stack([np.full(30, 6.0), np.linspace(-3.0, -0.6, 30)])
+    end = np.column_stack([np.full(4, 6.0), np.linspace(-0.2, 0.1, 4)])
+    for _ in range(4):
+        tr.update_scan(np.vstack([main, end]), (0.0, 0.0), t)
+        t += 0.2
+    assert len(tr.tracks) == 1
+
+
+def test_person_beside_a_barrier_is_not_merged_into_it():
+    tr = ObstacleTracker()
+    wall = np.column_stack([np.full(40, 6.0), np.linspace(-3.0, 0.2, 40)])
+    t = 0.0
+    for _ in range(6):
+        tr.update_scan(wall, (0.0, 0.0), t)
+        t += 0.2
+    person = circle(5.4, -1.0)                     # standing 0.35 m in front of the barrier face
+    pts = np.vstack([wall, person])
+    pts = pts[np.argsort(np.arctan2(pts[:, 1], pts[:, 0]))]
+    for _ in range(5):
+        tr.update_scan(np.vstack([wall, person]), (0.0, 0.0), t)
+        t += 0.2
+    assert len(tr.tracks) == 2

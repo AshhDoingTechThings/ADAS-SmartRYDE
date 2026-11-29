@@ -62,6 +62,7 @@ class TrackerConfig:
     class_decay_s: float = 60.0          # s half-life of class evidence (object permanence when out of view)
     class_min_evidence: float = 0.45     # evidence needed to commit to a class
     person_max_extent: float = 1.2       # m: larger clusters labelled PERSON raise a conflict (group?)
+    fragment_merge_distance: float = 0.5 # m: a cluster this close to a large tracked object's outline is a fragment
     camera_only_max_range: float = 15.0  # m
     camera_only_std_frac: float = 0.30   # position std of camera-only tracks as a fraction of range
     camera_u_tolerance: float = 25.0     # px around the box edges
@@ -239,6 +240,28 @@ def convex_hull(points: np.ndarray) -> np.ndarray:
             upper.pop()
         upper.append(p)
     return np.array(lower[:-1] + upper[:-1])
+
+
+def _continues_an_edge(hull: np.ndarray, pts: np.ndarray, max_perp: float = 0.2, max_beyond: float = 1.2) -> bool:
+    """Do ``pts`` lie on the continuation of one edge of ``hull`` (within ``max_perp`` of the line, at most
+    ``max_beyond`` past the edge's ends)? Distinguishes a split-off piece of a wall/car side from an object
+    standing beside it."""
+    n = len(hull)
+    if n < 2:
+        return False
+    for i in range(n if n > 2 else 1):
+        a, b = hull[i], hull[(i + 1) % n]
+        d = b - a
+        L = float(np.hypot(*d))
+        if L < 0.3:
+            continue
+        u = d / L
+        rel = pts - a
+        along = rel @ u
+        perp = np.abs(rel[:, 0] * u[1] - rel[:, 1] * u[0])
+        if np.all(perp <= max_perp) and np.all((along >= -max_beyond) & (along <= L + max_beyond)):
+            return True
+    return False
 
 
 @dataclass
@@ -448,9 +471,22 @@ class ObstacleTracker:
                 t.vel_hist.clear()
             t.radius, t.extent, t.hull = c.radius, c.extent, convex_hull(c.points)
         for j, c in enumerate(clusters):
-            if j not in used_c:
-                self._new_track(c.centroid, now, c.radius, c.extent, convex_hull(c.points),
-                                pos_std=cfg.meas_noise + 0.05 * min(c.extent, 3.0))
+            if j in used_c:
+                continue
+            # A fragment of an object that is already tracked (a car side or barrier end split at grazing
+            # incidence) joins that track's outline instead of becoming a new, unclassified track.
+            host = None
+            for t in self.tracks:
+                if len(t.hull) and t.last_update == now and t.extent > cfg.person_max_extent:
+                    d = np.min(np.hypot(c.points[:, None, 0] - t.hull[None, :, 0], c.points[:, None, 1] - t.hull[None, :, 1]))
+                    if d < cfg.fragment_merge_distance and _continues_an_edge(t.hull, c.points):
+                        host = t
+                        break
+            if host is not None:
+                host.hull = convex_hull(np.vstack([host.hull, c.points]))
+                continue
+            self._new_track(c.centroid, now, c.radius, c.extent, convex_hull(c.points),
+                            pos_std=cfg.meas_noise + 0.05 * min(c.extent, 3.0))
         for i, t in enumerate(self.tracks):
             if i not in used_t:
                 t.misses += 1

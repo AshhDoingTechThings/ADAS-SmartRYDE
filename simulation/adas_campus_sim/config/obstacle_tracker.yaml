@@ -36,3 +36,4 @@ obstacle_tracker:
     class_decay_s: 60.0            # s half-life: a confirmed class persists when the camera loses sight of the object
     class_min_evidence: 0.45
     person_max_extent: 1.2
+    fragment_merge_distance: 0.5   # m: cluster this close to a large tracked object is a fragment of it
