@@ -246,17 +246,21 @@ class ScenarioRunner(Node):
                                 self.max_gt_speed = max(self.max_gt_speed, math.hypot(x - x0, y - y0) / (t - t0))
                             break
             self._update_clearance()
-            self._update_tracking_diagnostics(x, y)
+            if t - getattr(self, "_last_diag_t", -1e9) >= 0.1:      # cross-track diagnostics at 10 Hz
+                self._last_diag_t = t
+                self._update_tracking_diagnostics(x, y)
 
     @staticmethod
     def _dist_to_polyline(px: float, py: float, pts) -> float:
-        best = math.inf
-        for (ax, ay), (bx, by) in zip(pts[:-1], pts[1:]):
-            dx, dy = bx - ax, by - ay
-            l2 = dx * dx + dy * dy
-            t = 0.0 if l2 == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / l2))
-            best = min(best, math.hypot(px - ax - t * dx, py - ay - t * dy))
-        return best
+        a = np.asarray(pts[:-1], dtype=float)
+        b = np.asarray(pts[1:], dtype=float)
+        if len(a) == 0:
+            return math.inf
+        d = b - a
+        l2 = (d ** 2).sum(axis=1)
+        t = np.clip(((px - a[:, 0]) * d[:, 0] + (py - a[:, 1]) * d[:, 1]) / np.where(l2 > 0, l2, 1.0), 0.0, 1.0)
+        t = np.where(l2 > 0, t, 0.0)
+        return float(np.min(np.hypot(px - a[:, 0] - t * d[:, 0], py - a[:, 1] - t * d[:, 1])))
 
     def _update_tracking_diagnostics(self, x: float, y: float) -> None:
         """Track localisation error and cross-track error (map frame == Gazebo world frame here)."""
@@ -404,12 +408,19 @@ class ScenarioRunner(Node):
         msg.pose.pose.position.x, msg.pose.pose.position.y = goal["x"], goal["y"]
         msg.pose.pose.orientation.z = math.sin(goal["yaw"] / 2)
         msg.pose.pose.orientation.w = math.cos(goal["yaw"] / 2)
-        fut = self.nav.send_goal_async(msg)
-        t0 = time.monotonic()
-        while not fut.done() and time.monotonic() - t0 < 15.0:
-            time.sleep(0.02)
-        if not fut.done() or not fut.result().accepted:
-            self.log("goal rejected")
+        accepted = False
+        for attempt in range(30):        # bt_navigator may still be activating (lifecycle) -> retry, 2 s apart
+            msg.pose.header.stamp = self.get_clock().now().to_msg()
+            fut = self.nav.send_goal_async(msg)
+            t0 = time.monotonic()
+            while not fut.done() and time.monotonic() - t0 < 15.0:
+                time.sleep(0.02)
+            if fut.done() and fut.result().accepted:
+                accepted = True
+                break
+            self.log(f"goal rejected (attempt {attempt + 1}); retrying in 2 s")
+            self.sleep_sim(2.0)
+        if not accepted:
             return False
         self.goal_handle = fut.result()
         self.goal_status = None
