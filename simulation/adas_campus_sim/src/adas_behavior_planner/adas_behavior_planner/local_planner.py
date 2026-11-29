@@ -221,7 +221,10 @@ class LocalPlanner:
                     reasons.append(f"{tag}(#{ob.id} {ob.cls} {d:.2f} m < {obj_clear:.2f} m)")
             # predicted occupancy: the footprint must stay outside EVERY predicted disc over the prediction
             # horizon (time-agnostic, conservative: the vehicle's own timing is never used to "slip past")
-            if len(ob.pred_pos):
+            # a stationary non-person object occupies its observed hull (checked above); the enclosing-circle
+            # prediction is only meaningful for persons and moving objects
+            static_object = not ob.person_like and ob.speed < 0.2 and ob.motion in ("STATIONARY", "UNKNOWN")
+            if len(ob.pred_pos) and not static_object:
                 dx = ob.pred_pos[None, :, 0] - poses[:, None, 0]
                 dy = ob.pred_pos[None, :, 1] - poses[:, None, 1]
                 c, s = np.cos(poses[:, 2])[:, None], np.sin(poses[:, 2])[:, None]

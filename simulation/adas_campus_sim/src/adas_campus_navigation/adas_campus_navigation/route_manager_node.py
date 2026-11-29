@@ -56,6 +56,7 @@ class RouteManagerNode(Node):
         self.create_timer(0.2, self._pose_tick)
         self.create_timer(0.5, self._publish)
         self._published_dest = -1
+        self._path_cache: dict[str, tuple[int, PathMsg]] = {}
         self.get_logger().info(f"[ROUTE] route manager up (geometry status {self.geometry_status})")
 
     def _now(self) -> float:
@@ -108,8 +109,13 @@ class RouteManagerNode(Node):
             msg.destination.position.x, msg.destination.position.y = st.destination[0], st.destination[1]
             msg.destination.orientation.z = math.sin(st.destination[2] / 2)
             msg.destination.orientation.w = math.cos(st.destination[2] / 2)
-        msg.original_route = self._path_msg(st.original)
-        msg.active_route = self._path_msg(st.active)
+        # Path messages are rebuilt only when the route changes (they are large; the status fields are cheap)
+        for name, pts in (("original", st.original), ("active", st.active)):
+            key = st.route_version * 1000 + st.destination_id if name == "active" else st.destination_id
+            if self._path_cache.get(name, (None,))[0] != key:
+                self._path_cache[name] = (key, self._path_msg(pts))
+        msg.original_route = self._path_cache["original"][1]
+        msg.active_route = self._path_cache["active"][1]
         msg.replan_count = st.replan_count
         msg.last_replan_interval = float(st.last_replan_interval)
         msg.route_length = float(st.route_length)

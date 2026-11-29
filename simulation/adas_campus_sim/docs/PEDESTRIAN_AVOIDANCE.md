@@ -54,7 +54,7 @@ relative to the original route and turns the chosen one into restrictions that N
 1. a speed restriction enforced by the safety supervisor (`MotionRestriction`) plus a cooperative
    `nav2_msgs/SpeedLimit` for RPP;
 2. a keep-out mask on the global costmap (second `KeepoutFilter`, `/behavior/keepout_mask`). The mask marks
-   two things lethal: a disc of radius person + 1.0 m human clearance + 0.3 m around the pedestrian, and the
+   two things lethal: a disc of radius person + 1.0 m human clearance + 0.6 m around the pedestrian, and the
    side of the road that was not validated. Smac Hybrid-A* therefore replans onto the validated side.
 
 Before releasing any speed during a bypass, the behaviour layer validates Nav2's actual plan with the

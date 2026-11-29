@@ -377,3 +377,16 @@ def test_static_vehicle_uses_validated_global_replan():
     out = tick(b, 0.2, [car], x=15.0, speed=0.3, active=replanned)
     assert out.state == APPROACH and out.speed_cap == pytest.approx(0.3)
     assert "GLOBAL_REPLAN_AROUND_STATIC_OBSTACLE_VALIDATED" in out.reasons
+
+
+def test_static_barrier_occupancy_is_its_hull_not_an_enclosing_circle():
+    """A 3.2 m barrier leaves a 2.8 m gap; a plan through the gap must not fail on a 1.6 m enclosing disc."""
+    hull = np.array([[29.85, -3.0], [30.15, -3.0], [30.15, 0.2], [29.85, 0.2]])
+    barrier = ObstacleView(9, "STATIC_OBSTACLE", False, np.array([30.0, -1.4]), np.zeros(2), 1.6, hull,
+                           motion="STATIONARY", speed=0.0, stationary_time=20.0, tracking_confidence=0.9,
+                           class_confidence=0.9, camera_confirmed=True, pred_dt=0.5,
+                           pred_pos=np.tile([30.0, -1.4], (17, 1)), pred_r=np.full(17, 1.9))
+    gap_path = lane_change(10.0, 60.0, [(20.0, 27.0, 0.0, 1.4), (33.0, 40.0, 1.4, 0.0)])
+    res = planner().validate_path(gap_path, 0.3, [barrier], ctx(), object_clearance=0.4)
+    assert res.valid, res.reasons
+    assert res.min_obstacle_clearance >= 0.4

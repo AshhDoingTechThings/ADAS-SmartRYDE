@@ -88,7 +88,7 @@ class DecisionConfig:
     replan_deviation: float = 1.0           # resume: active plan deviating more than this triggers a replan [m]
     nav_object_clearance: float = 0.4       # Nav2 plan vs static non-person obstacles (global replan check) [m]
     rejoin_fallback_distance: float = 12.0  # rejoin accepted on a validated plan after this distance [m]
-    mask_margin: float = 0.3                # keep-out disc = body + human clearance + this [m]
+    mask_margin: float = 0.6                # keep-out disc = body + human clearance + this [m] (Nav2 headroom)
 
 
 @dataclass

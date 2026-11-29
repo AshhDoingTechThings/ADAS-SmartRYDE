@@ -48,5 +48,5 @@ behavior_planner:
       rejoin_tolerance: 0.5        # [m]
       rejoin_heading_tolerance: 0.3
       replan_deviation: 1.0        # [m]
-      mask_margin: 0.3             # [m] keep-out disc = body + human clearance + this
+      mask_margin: 0.6             # [m] keep-out disc = body + human clearance + this (Nav2 headroom over the hard constraint)
       nav_object_clearance: 0.4    # [m] Nav2 plan vs static non-person obstacles (global replan check)

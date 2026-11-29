@@ -482,39 +482,56 @@ class ObstacleTracker:
         ex, ey, eyaw = ego
         c, s = math.cos(eyaw), math.sin(eyaw)
         cand = [t for t in self.tracks]
-        if cand:
-            rel = np.array([[(t.pos[0] - ex) * c + (t.pos[1] - ey) * s,
-                             -(t.pos[0] - ex) * s + (t.pos[1] - ey) * c] for t in cand])
-            # ground contact point = point of the track closest to the camera (front of the object)
-            px = ground_to_pixel(H_inv, rel)
+
+        def to_rel(xy: np.ndarray) -> np.ndarray:
+            return np.column_stack([(xy[:, 0] - ex) * c + (xy[:, 1] - ey) * s, -(xy[:, 0] - ex) * s + (xy[:, 1] - ey) * c])
+
+        # per track: projected horizontal span of its hull (extended objects such as a barrier can be partly out
+        # of frame, so the centroid alone is not enough) and the nearest point for the foot-row range check
+        spans: list[Optional[tuple[float, float, np.ndarray, float]]] = []
+        for t in cand:
+            pts = t.hull if len(t.hull) else t.pos[None, :]
+            rel = to_rel(np.vstack([pts, t.pos[None, :]]))
+            rel = rel[rel[:, 0] > 0.2]
+            if len(rel) == 0:
+                spans.append(None)
+                continue
+            uv = ground_to_pixel(H_inv, rel)
+            ok = np.all(np.isfinite(uv), axis=1)
+            if not np.any(ok):
+                spans.append(None)
+                continue
+            near = rel[np.argmin(np.hypot(rel[:, 0], rel[:, 1]))]
+            spans.append((float(np.min(uv[ok, 0])), float(np.max(uv[ok, 0])), near,
+                          float(ground_to_pixel(H_inv, rel[ok].mean(axis=0)[None, :])[0, 0])))
         per_track_persons: dict[int, int] = {}
         for ob in observations:
             best, best_du = None, math.inf
             inside: list[Track] = []
-            if cand:
-                for k, t in enumerate(cand):
-                    u, v = px[k]
-                    if not np.isfinite(u) or rel[k, 0] <= 0.0:
-                        stats["rej_behind"] += 1
+            for k, t in enumerate(cand):
+                sp = spans[k]
+                if sp is None:
+                    stats["rej_behind"] += 1
+                    continue
+                u_lo, u_hi, near, u_mid = sp
+                tol = self.cfg.camera_u_tolerance
+                if u_hi < ob.u1 - tol or u_lo > ob.u2 + tol:          # projected span does not overlap the box
+                    stats["rej_u"] += 1
+                    continue
+                # foot row check only when the box bottom is not clipped by the image border
+                if ob.v2 < image_h - 3:
+                    rng = float(np.hypot(*near))
+                    lo_pt = near * max(1.0 - self.cfg.camera_range_tolerance, 0.1)
+                    hi_pt = near * (1.0 + self.cfg.camera_range_tolerance)
+                    vv = ground_to_pixel(H_inv, np.vstack([lo_pt, hi_pt]))[:, 1]
+                    lo, hi = np.nanmin(vv) - 6.0, np.nanmax(vv) + 6.0
+                    if not np.isfinite(lo) or not (lo <= ob.v2 <= hi) or rng > 40.0:
+                        stats["rej_row"] += 1
                         continue
-                    tol = self.cfg.camera_u_tolerance
-                    if not (ob.u1 - tol <= u <= ob.u2 + tol):
-                        stats["rej_u"] += 1
-                        continue
-                    # foot row check only when the box bottom is not clipped by the image border
-                    if ob.v2 < image_h - 3:
-                        rng = float(np.hypot(*rel[k]))
-                        near = rel[k] * max(1.0 - self.cfg.camera_range_tolerance, 0.1)
-                        far = rel[k] * (1.0 + self.cfg.camera_range_tolerance)
-                        vv = ground_to_pixel(H_inv, np.vstack([near, far]))[:, 1]
-                        lo, hi = np.nanmin(vv) - 6.0, np.nanmax(vv) + 6.0
-                        if not np.isfinite(lo) or not (lo <= ob.v2 <= hi) or rng > 40.0:
-                            stats["rej_row"] += 1
-                            continue
-                    inside.append(t)
-                    du = abs(u - 0.5 * (ob.u1 + ob.u2))
-                    if du < best_du:
-                        best, best_du = t, du
+                inside.append(t)
+                du = abs(u_mid - 0.5 * (ob.u1 + ob.u2))
+                if du < best_du:
+                    best, best_du = t, du
             if best is not None:
                 # every LiDAR cluster that projects into the box at a consistent range is the same object
                 # (a car side split at grazing incidence, a person's two legs) -> all get the evidence

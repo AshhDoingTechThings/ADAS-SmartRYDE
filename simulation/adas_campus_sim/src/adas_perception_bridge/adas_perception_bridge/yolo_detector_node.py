@@ -81,6 +81,9 @@ class YoloDetector(Node):
         self.max_rate = float(p("max_inference_rate_hz", 2.0).value)
         self.publish_annotated = bool(p("publish_annotated", True).value)
         self.road_classes = list(p("road_classes", ROAD_CLASSES_DEFAULT).value)
+        # Cap PyTorch's CPU thread pool: inference bursts on every core starve the rest of the simulation
+        # (sensor relays, supervisor) on a laptop. Does not change the detections.
+        self.torch_threads = int(p("torch_threads", 2).value)
         self.model: Any = None
         self.names: dict[int, str] = {}
         self.task: Optional[str] = None
@@ -109,6 +112,9 @@ class YoloDetector(Node):
         else:
             try:
                 from ultralytics import YOLO  # optional dependency, imported lazily
+                if self.torch_threads > 0:
+                    import torch
+                    torch.set_num_threads(self.torch_threads)
                 self.model = YOLO(self.model_path)
                 self.names = {int(k): str(v) for k, v in dict(self.model.names).items()}
                 self.task = getattr(self.model, "task", None)

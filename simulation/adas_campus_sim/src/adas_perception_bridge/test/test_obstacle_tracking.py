@@ -336,3 +336,22 @@ def test_early_conflict_on_a_young_track_is_not_latched(tmp_path):
         t += 0.2
     o = tr.outputs(EGO, 2.05, t)[0]
     assert o.motion == "STATIONARY" and not o.sensor_conflict and not o.person_possible
+
+
+def test_long_barrier_partly_out_of_frame_still_associates(tmp_path):
+    """The box covers only the visible part; the centroid projects outside it, the hull span overlaps."""
+    calib = load_calibration(write_calib(tmp_path), ["SIMULATION ONLY"], (640, 480))
+    tr = ObstacleTracker()
+    ys = np.linspace(-4.5, 0.2, 60)                       # 4.7 m crosswise barrier, 5 m ahead
+    wall = np.column_stack([np.full(len(ys), 5.0), ys])
+    t = 0.0
+    for _ in range(6):
+        tr.update_scan(wall, (0.0, 0.0), t)
+        t += 0.2
+    t -= 0.2
+    Hi = np.linalg.inv(H_SIM)
+    (u_l, v_b), = ground_to_pixel(Hi, np.array([[5.0, 0.2]]))
+    (u_c, _), = ground_to_pixel(Hi, tr.tracks[0].pos[None, :])
+    box = (u_l - 5, v_b - 60, u_c - 40, v_b)              # visible part only: right edge left of the centroid
+    st = tr.add_camera([CameraObservation("CAMERA_SIM_SEMANTIC", STATIC, 0.95, *box, t)], calib, EGO, 480, t)
+    assert st["associated"] == 1
