@@ -3,13 +3,18 @@
 <package format="3">
   <name>adas_perception_bridge</name>
   <version>0.1.0</version>
-  <description>YOLO perception bridge (reuses the historic campus YOLOv8n checkpoint) and ultrasonic Range conversion for the simulation.</description>
+  <description>YOLO perception bridge (reuses the historic campus YOLOv8n checkpoint), LiDAR/camera obstacle tracker and ultrasonic Range conversion for the simulation.</description>
   <maintainer email="adas-campus-cruise@example.invalid">ADAS Campus Cruise team</maintainer>
   <license>Apache-2.0</license>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>vision_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>visualization_msgs</exec_depend>
+  <exec_depend>builtin_interfaces</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>adas_interfaces</exec_depend>
   <exec_depend>python3-numpy</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
   <test_depend>python3-pytest</test_depend>

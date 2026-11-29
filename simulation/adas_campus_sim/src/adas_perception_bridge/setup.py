@@ -20,5 +20,6 @@ setup(
     entry_points={"console_scripts": [
         "yolo_detector = adas_perception_bridge.yolo_detector_node:main",
         "ultrasonic_range_converter = adas_perception_bridge.ultrasonic_range_converter_node:main",
+        "obstacle_tracker = adas_perception_bridge.obstacle_tracker_node:main",
     ]},
 )

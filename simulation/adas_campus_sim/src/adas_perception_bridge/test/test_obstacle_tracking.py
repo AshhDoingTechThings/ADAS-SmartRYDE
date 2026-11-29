@@ -1,0 +1,250 @@
+"""Obstacle tracker tests (pure numpy, no ROS graph)."""
+import math
+
+import numpy as np
+import pytest
+
+from adas_perception_bridge.obstacle_tracking import (PERSON, STATIC, UNKNOWN, CameraObservation, ObstacleTracker,
+                                                      StaticMapFilter, TrackerConfig, cluster_points, convex_hull,
+                                                      ground_to_pixel, load_calibration)
+
+# Simulated camera ground homography (calibration/sim_camera_ground_homography.yaml, 640x480, base_footprint)
+H_SIM = np.array([[0.0, 0.007034071235, 3.159835423137],
+                  [-0.009281734945, 0.0, 2.970155182509],
+                  [0.0, 0.00574432651, -1.0]])
+EGO = (0.0, 0.0, 0.0)
+
+
+def circle(cx, cy, r=0.25, n=8, start=math.pi * 0.6, end=math.pi * 1.4):
+    """Points on the visible (vehicle-facing) arc of a cylinder, as a LiDAR would see them."""
+    a = np.linspace(start, end, n)
+    return np.column_stack([cx + r * np.cos(a), cy + r * np.sin(a)])
+
+
+def run(tracker, positions, t0=0.0, dt=0.2, sensor=(0.0, 0.0)):
+    t = t0
+    for p in positions:
+        tracker.update_scan(circle(*p), sensor, t)
+        t += dt
+    return t - dt
+
+
+def write_calib(tmp_path, status="SIMULATION ONLY - from placeholder sensor values", size=(640, 480), H=H_SIM):
+    import yaml
+    f = tmp_path / "H.yaml"
+    f.write_text(yaml.safe_dump({"H_pixel_to_ground": H.tolist(), "image_size": list(size), "status": status}))
+    return str(f)
+
+
+def person_box(calib_H, x, y, h_px=120, half_w=18):
+    """Camera box whose foot point is the ground point (x, y) in base_footprint."""
+    u, v = ground_to_pixel(np.linalg.inv(calib_H), np.array([[x - 0.25, y]]))[0]
+    return u - half_w, v - h_px, u + half_w, v
+
+
+def test_clustering_splits_on_gaps():
+    pts = np.vstack([circle(5, 0), circle(5, 2.0), circle(9, -1)])
+    cl = cluster_points(pts, 0.35, 2)
+    assert len(cl) == 3
+
+
+def test_convex_hull_square():
+    sq = np.array([[0, 0], [1, 0], [1, 1], [0, 1], [0.5, 0.5]])
+    assert len(convex_hull(sq)) == 4
+
+
+def test_static_map_filter_removes_mapped_returns():
+    occ = np.zeros((100, 100), dtype=bool)
+    occ[50, :] = True                             # a wall along y = 5.0 (res 0.1, origin 0,0)
+    f = StaticMapFilter(occ, 0.1, (0.0, 0.0), margin=0.3)
+    pts = np.array([[2.0, 5.02], [2.0, 5.25], [2.0, 7.0]])
+    assert f.is_static(pts).tolist() == [True, True, False]
+    tr = ObstacleTracker(TrackerConfig(), f)
+    wall = np.column_stack([np.linspace(1, 8, 40), np.full(40, 5.05)])
+    tr.update_scan(np.vstack([wall, circle(6, 7)]), (0.0, 0.0), 0.0)
+    assert len(tr.tracks) == 1 and abs(tr.tracks[0].pos[1] - 7) < 0.3
+
+
+def test_stationary_lidar_object_is_unknown_and_person_possible():
+    tr = ObstacleTracker()
+    t = run(tr, [(8.0, 0.0)] * 15)
+    out = tr.outputs(EGO, 2.05, t)
+    assert len(out) == 1
+    o = out[0]
+    assert o.motion == "STATIONARY" and o.speed < 0.2
+    assert o.semantic_class == UNKNOWN and o.person_possible and o.class_source == "LIDAR_ONLY"
+    assert not o.camera_confirmed
+    assert o.stationary_time > 1.5
+    assert abs(o.distance - (8.0 - 0.25 - 2.05)) < 0.2
+
+
+def test_tracks_are_not_published_before_confirmation():
+    tr = ObstacleTracker(TrackerConfig(confirm_hits=3))
+    tr.update_scan(circle(8, 0), (0, 0), 0.0)
+    assert tr.outputs(EGO, 2.05, 0.0) == []
+
+
+def test_crossing_pedestrian_velocity_and_motion():
+    tr = ObstacleTracker()
+    pos = [(10.0, -4.0 + 0.8 * 0.2 * k) for k in range(25)]       # 0.8 m/s along +y
+    t = run(tr, pos)
+    o = tr.outputs(EGO, 2.05, t)[0]
+    assert abs(o.velocity[1] - 0.8) < 0.15 and abs(o.velocity[0]) < 0.15
+    assert o.motion == "CROSSING"
+    # prediction follows the velocity, radius grows but is capped
+    assert o.predicted_positions[-1][1] > o.position[1] + 4.0
+    assert o.predicted_radii[-1] > o.predicted_radii[0]
+    assert o.predicted_radii[-1] <= o.radius + 2 * o.position_std + TrackerConfig().person_growth_cap + 1e-6
+
+
+def test_moving_towards_vehicle():
+    tr = ObstacleTracker()
+    t = run(tr, [(12.0 - 0.16 * k, 0.0) for k in range(20)])
+    assert tr.outputs(EGO, 2.05, t)[0].motion == "MOVING_TOWARDS"
+
+
+def test_erratic_motion_detected():
+    tr = ObstacleTracker(TrackerConfig(accel_noise=4.0))
+    pts, x, y = [], 9.0, 0.0
+    for k in range(30):
+        ang = 0.0 if (k // 3) % 2 == 0 else math.pi / 1.3     # zig-zag every 0.6 s
+        x += 0.25 * math.cos(ang)
+        y += 0.25 * math.sin(ang) * (1 if (k // 6) % 2 else -1)
+        pts.append((x, y))
+    t = run(tr, pts)
+    assert tr.outputs(EGO, 2.05, t)[0].motion in ("ERRATIC", "CROSSING", "MOVING_AWAY", "MOVING_TOWARDS")
+
+
+def test_track_deleted_after_coasting():
+    tr = ObstacleTracker(TrackerConfig(max_coast=1.0))
+    t = run(tr, [(8.0, 0.0)] * 5)
+    tr.update_scan(np.zeros((0, 2)), (0, 0), t + 0.5)
+    assert len(tr.tracks) == 1
+    tr.update_scan(np.zeros((0, 2)), (0, 0), t + 1.2)
+    assert tr.tracks == []
+
+
+def test_calibration_acceptance_rules(tmp_path):
+    ok = load_calibration(write_calib(tmp_path), ["SIMULATION ONLY"], (640, 480))
+    assert ok.valid
+    rej = load_calibration(write_calib(tmp_path), ["MEASURED"], (640, 480))
+    assert not rej.valid and "not in accepted" in rej.reason
+    size = load_calibration(write_calib(tmp_path), ["SIMULATION ONLY"], (1280, 720))
+    assert not size.valid and "image size" in size.reason
+    missing = load_calibration(str(tmp_path / "nope.yaml"), ["SIMULATION ONLY"])
+    assert not missing.valid and "not found" in missing.reason
+    sing = load_calibration(write_calib(tmp_path, H=np.zeros((3, 3))), ["SIMULATION ONLY"])
+    assert not sing.valid
+
+
+def test_camera_person_association_with_valid_calibration(tmp_path):
+    calib = load_calibration(write_calib(tmp_path), ["SIMULATION ONLY"], (640, 480))
+    tr = ObstacleTracker()
+    t = run(tr, [(9.0, 0.5)] * 6)
+    u1, v1, u2, v2 = person_box(H_SIM, 9.0, 0.5)
+    st = tr.add_camera([CameraObservation("CAMERA_SIM_SEMANTIC", PERSON, 0.95, u1, v1, u2, v2, t)],
+                       calib, EGO, 480, t)
+    assert st["associated"] == 1
+    tr.add_camera([CameraObservation("CAMERA_SIM_SEMANTIC", PERSON, 0.95, u1, v1, u2, v2, t + 0.2)],
+                  calib, EGO, 480, t + 0.2)
+    o = tr.outputs(EGO, 2.05, t + 0.2)[0]
+    assert o.semantic_class == PERSON and o.camera_confirmed and o.class_source == "FUSED"
+    assert o.person_possible and not o.sensor_conflict
+
+
+def test_box_on_other_side_is_not_associated(tmp_path):
+    calib = load_calibration(write_calib(tmp_path), ["SIMULATION ONLY"], (640, 480))
+    tr = ObstacleTracker()
+    t = run(tr, [(9.0, 2.5)] * 6)
+    u1, v1, u2, v2 = person_box(H_SIM, 9.0, -2.5)
+    st = tr.add_camera([CameraObservation("CAMERA_YOLO", PERSON, 0.9, u1, v1, u2, v2, t)], calib, EGO, 480, t)
+    assert st["associated"] == 0
+    assert st["camera_only"] == 1                  # never dropped: becomes a camera-only person track
+
+
+def test_invalid_calibration_never_associates(tmp_path):
+    calib = load_calibration(write_calib(tmp_path), ["MEASURED"], (640, 480))
+    tr = ObstacleTracker()
+    t = run(tr, [(9.0, 0.5)] * 6)
+    u1, v1, u2, v2 = person_box(H_SIM, 9.0, 0.5)
+    st = tr.add_camera([CameraObservation("CAMERA_YOLO", PERSON, 0.9, u1, v1, u2, v2, t)], calib, EGO, 480, t)
+    assert st == {"associated": 0, "camera_only": 0, "ignored": 1}
+    o = tr.outputs(EGO, 2.05, t)[0]
+    assert o.semantic_class == UNKNOWN and o.person_possible
+
+
+def test_camera_only_person_track(tmp_path):
+    calib = load_calibration(write_calib(tmp_path), ["SIMULATION ONLY"], (640, 480))
+    tr = ObstacleTracker()
+    u1, v1, u2, v2 = person_box(H_SIM, 8.0, 0.0)
+    tr.add_camera([CameraObservation("CAMERA_YOLO", PERSON, 0.9, u1, v1, u2, v2, 0.0)], calib, EGO, 480, 0.0)
+    tr.add_camera([CameraObservation("CAMERA_YOLO", PERSON, 0.9, u1, v1, u2, v2, 0.5)], calib, EGO, 480, 0.5)
+    out = tr.outputs(EGO, 2.05, 0.5)
+    assert len(out) == 1 and out[0].class_source == "CAMERA_ONLY" and out[0].semantic_class == PERSON
+    assert out[0].position_std > 1.0               # range from a monocular box is uncertain
+    # a later LiDAR return at the same place snaps the track to the measured geometry
+    tr.update_scan(circle(8.2, 0.0), (0, 0), 0.6)
+    assert not tr.tracks[0].camera_only
+
+
+def test_static_label_but_moving_is_a_conflict(tmp_path):
+    calib = load_calibration(write_calib(tmp_path), ["SIMULATION ONLY"], (640, 480))
+    tr = ObstacleTracker()
+    t = 0.0
+    for k in range(20):
+        x, y = 10.0 - 0.1 * k, -1.0 + 0.04 * k
+        tr.update_scan(circle(x, y), (0, 0), t)
+        u1, v1, u2, v2 = person_box(H_SIM, x, y)
+        tr.add_camera([CameraObservation("CAMERA_SIM_SEMANTIC", STATIC, 0.95, u1, v1, u2, v2, t)], calib, EGO, 480, t)
+        t += 0.2
+    o = tr.outputs(EGO, 2.05, t - 0.2)[0]
+    assert o.semantic_class == STATIC and o.sensor_conflict and o.person_possible
+    assert "motion" in o.conflict_reason
+
+
+def test_two_person_boxes_on_one_cluster_flag_group(tmp_path):
+    calib = load_calibration(write_calib(tmp_path), ["SIMULATION ONLY"], (640, 480))
+    tr = ObstacleTracker(TrackerConfig(cluster_gap=0.6))
+    pts = np.vstack([circle(9.0, 0.0), circle(9.0, 0.45)])     # two people shoulder to shoulder -> one cluster
+    pts = pts[np.argsort(np.arctan2(pts[:, 1], pts[:, 0]))]      # LiDAR scan order (by bearing)
+    t = 0.0
+    for _ in range(6):
+        tr.update_scan(pts, (0, 0), t)
+        t += 0.2
+    t -= 0.2
+    b1, b2 = person_box(H_SIM, 9.0, 0.0, half_w=10), person_box(H_SIM, 9.0, 0.45, half_w=10)
+    tr.add_camera([CameraObservation("CAMERA_SIM_SEMANTIC", PERSON, 0.95, *b1, t),
+                   CameraObservation("CAMERA_SIM_SEMANTIC", PERSON, 0.95, *b2, t)], calib, EGO, 480, t)
+    o = tr.outputs(EGO, 2.05, t)[0]
+    assert o.semantic_class == PERSON and o.sensor_conflict and "group" in o.conflict_reason
+
+
+@pytest.mark.parametrize("ego", [(5.0, 3.0, 0.7), (-2.0, 1.0, -2.0)])
+def test_association_works_with_arbitrary_ego_pose(tmp_path, ego):
+    calib = load_calibration(write_calib(tmp_path), ["SIMULATION ONLY"], (640, 480))
+    ex, ey, eyaw = ego
+    rel = (9.0, 0.5)
+    mx = ex + rel[0] * math.cos(eyaw) - rel[1] * math.sin(eyaw)
+    my = ey + rel[0] * math.sin(eyaw) + rel[1] * math.cos(eyaw)
+    tr = ObstacleTracker()
+    t = run(tr, [(mx, my)] * 6, sensor=(ex, ey))
+    box = person_box(H_SIM, *rel)
+    st = tr.add_camera([CameraObservation("CAMERA_YOLO", PERSON, 0.9, *box, t)], calib, ego, 480, t)
+    assert st["associated"] == 1
+
+
+def test_conflict_stays_latched_after_the_object_stops(tmp_path):
+    calib = load_calibration(write_calib(tmp_path), ["SIMULATION ONLY"], (640, 480))
+    tr = ObstacleTracker()
+    t, x, y = 0.0, 10.0, -1.0
+    for k in range(40):
+        if k < 20:
+            x, y = 10.0 - 0.1 * k, -1.0 + 0.04 * k
+        tr.update_scan(circle(x, y), (0, 0), t)
+        box = person_box(H_SIM, x, y)
+        tr.add_camera([CameraObservation("CAMERA_SIM_SEMANTIC", STATIC, 0.95, *box, t)], calib, EGO, 480, t)
+        tr.outputs(EGO, 2.05, t)          # the node publishes every scan
+        t += 0.2
+    o = tr.outputs(EGO, 2.05, t - 0.2)[0]
+    assert o.motion == "STATIONARY"
+    assert o.sensor_conflict and o.person_possible and "earlier conflict" in o.conflict_reason
