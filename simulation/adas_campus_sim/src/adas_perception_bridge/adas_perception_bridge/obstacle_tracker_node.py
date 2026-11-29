@@ -98,7 +98,7 @@ class ObstacleTrackerNode(Node):
         self.ego_stamp: Optional[float] = None
         self.scan_stamp: Optional[float] = None
         self.camera_stamps: dict[str, float] = {}
-        self.assoc_stats = {"associated": 0, "camera_only": 0, "ignored": 0}
+        self.assoc_stats = {"associated": 0, "camera_only": 0, "ignored": 0, "rej_behind": 0, "rej_u": 0, "rej_row": 0}
         self.camera_msgs: dict[str, int] = {}
         self.camera_boxes: dict[str, int] = {}
         self.create_timer(5.0, self._log_stats)
@@ -178,7 +178,7 @@ class ObstacleTrackerNode(Node):
         if obs:
             st = self.tracker.add_camera(obs, self.calib, self.ego, self.image_height, now)
             for k, v in st.items():
-                self.assoc_stats[k] += v
+                self.assoc_stats[k] = self.assoc_stats.get(k, 0) + v
 
     def _publish(self, stamp, now: float) -> None:
         arr = TrackedObstacleArray()

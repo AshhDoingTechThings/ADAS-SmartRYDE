@@ -14,8 +14,11 @@ behaviour planner. It never plans, decides or commands.
 4. **Association.** Greedy nearest neighbour, closest pairs first. The gate is 1.2 m + 0.5 s × speed
    (+1.5 m for camera-only tracks).
 5. **Kalman filter.** Constant velocity, with state `[x, y, vx, vy]`, process noise 1.0 m/s² and
-   measurement noise 0.08 m + 0.15 × extent. Large clusters such as cars get a large noise, so a changing
-   visible outline is not read as motion.
+   measurement noise 0.08 m + 0.05 × min(extent, 3 m). Small clusters are corrected for the visible-arc bias
+   (centre pushed 0.8 r back along the sensor ray), so a static person does not "move" as the cart drives
+   past. When the observed outline changes (more of a car or barrier becomes visible: > 0.10 m for large
+   clusters, > 0.25 m for person-sized ones), the velocity is reset instead of reading the centroid jump as
+   motion. Leaving `STATIONARY` needs 1.5 × the stationary threshold (hysteresis).
 6. **Track management.** A track is published after 3 hits and deleted after 1.5 s without LiDAR or camera
    observations.
 7. **Motion class:**
@@ -41,7 +44,7 @@ Two camera sources feed the tracker:
 Each track's ground point is projected into the image with the inverse of the ground homography record.
 A box matches when the projection falls within its horizontal extent (±25 px). If the box bottom is not
 clipped by the image border, the foot row must also lie inside the band that corresponds to ±30 % range
-error. Matched boxes add class evidence, which decays with a 6 s half-life.
+error. Matched boxes add class evidence, which decays with a 60 s half-life: a confirmed class persists while the camera cannot see the object (close range, beside the cart). Contradicting camera evidence raises a conflict immediately.
 
 `load_calibration` accepts the record only if all of the following hold:
 

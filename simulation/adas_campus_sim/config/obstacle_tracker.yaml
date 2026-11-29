@@ -33,6 +33,6 @@ obstacle_tracker:
     person_speed_uncertainty: 0.30
     person_growth_cap: 0.60
     object_growth_cap: 0.30
-    class_decay_s: 6.0
+    class_decay_s: 60.0            # s half-life: a confirmed class persists when the camera loses sight of the object
     class_min_evidence: 0.45
     person_max_extent: 1.2

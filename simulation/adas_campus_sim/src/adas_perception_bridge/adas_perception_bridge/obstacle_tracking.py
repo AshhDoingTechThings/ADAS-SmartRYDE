@@ -59,7 +59,7 @@ class TrackerConfig:
     person_speed_uncertainty: float = 0.30   # m/s growth of a person's occupancy disc
     person_growth_cap: float = 0.60      # m: max growth of a person's occupancy disc
     object_growth_cap: float = 0.30      # m: same for non-person objects
-    class_decay_s: float = 6.0           # s half-life of class evidence
+    class_decay_s: float = 60.0          # s half-life of class evidence (object permanence when out of view)
     class_min_evidence: float = 0.45     # evidence needed to commit to a class
     person_max_extent: float = 1.2       # m: larger clusters labelled PERSON raise a conflict (group?)
     camera_only_max_range: float = 15.0  # m
@@ -433,7 +433,7 @@ class ObstacleTracker:
             used_t.add(i)
             used_c.add(j)
             t, c = self.tracks[i], clusters[j]
-            r_std = cfg.meas_noise + 0.15 * c.extent
+            r_std = cfg.meas_noise + 0.05 * min(c.extent, 3.0)
             if t.camera_only:   # first LiDAR confirmation of a camera-only track: snap to geometry
                 t.x[:2] = c.centroid
                 t.P[:2, :2] = np.eye(2) * r_std ** 2
@@ -450,7 +450,7 @@ class ObstacleTracker:
         for j, c in enumerate(clusters):
             if j not in used_c:
                 self._new_track(c.centroid, now, c.radius, c.extent, convex_hull(c.points),
-                                pos_std=cfg.meas_noise + 0.15 * c.extent)
+                                pos_std=cfg.meas_noise + 0.05 * min(c.extent, 3.0))
         for i, t in enumerate(self.tracks):
             if i not in used_t:
                 t.misses += 1
@@ -474,7 +474,7 @@ class ObstacleTracker:
     def add_camera(self, observations: list[CameraObservation], calib: CalibrationRecord,
                    ego: tuple[float, float, float], image_h: int, now: float) -> dict[str, int]:
         """Associate camera boxes with tracks through the ground homography (only if ``calib.valid``)."""
-        stats = {"associated": 0, "camera_only": 0, "ignored": 0}
+        stats = {"associated": 0, "camera_only": 0, "ignored": 0, "rej_behind": 0, "rej_u": 0, "rej_row": 0}
         if not calib.valid or calib.H is None:
             stats["ignored"] = len(observations)
             return stats
@@ -495,9 +495,11 @@ class ObstacleTracker:
                 for k, t in enumerate(cand):
                     u, v = px[k]
                     if not np.isfinite(u) or rel[k, 0] <= 0.0:
+                        stats["rej_behind"] += 1
                         continue
                     tol = self.cfg.camera_u_tolerance
                     if not (ob.u1 - tol <= u <= ob.u2 + tol):
+                        stats["rej_u"] += 1
                         continue
                     # foot row check only when the box bottom is not clipped by the image border
                     if ob.v2 < image_h - 3:
@@ -507,6 +509,7 @@ class ObstacleTracker:
                         vv = ground_to_pixel(H_inv, np.vstack([near, far]))[:, 1]
                         lo, hi = np.nanmin(vv) - 6.0, np.nanmax(vv) + 6.0
                         if not np.isfinite(lo) or not (lo <= ob.v2 <= hi) or rng > 40.0:
+                            stats["rej_row"] += 1
                             continue
                     inside.append(t)
                     du = abs(u - 0.5 * (ob.u1 + ob.u2))

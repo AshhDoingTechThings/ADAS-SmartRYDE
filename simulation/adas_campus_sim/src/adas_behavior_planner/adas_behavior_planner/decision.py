@@ -311,8 +311,8 @@ class PedestrianBehavior:
             out.append(f"CONFLICTING_PERCEPTION({ob.conflict_reason})")
         if ob.tracking_confidence < cfg.min_tracking_confidence:
             out.append(f"UNCERTAIN_TRACK(confidence {ob.tracking_confidence:.2f})")
-        if ob.position_std > cfg.max_position_std or len(ob.pred_pos) == 0:
-            out.append("OCCUPANCY_CANNOT_BE_ESTIMATED")
+        if ob.person_like and (ob.position_std > cfg.max_position_std or len(ob.pred_pos) == 0):
+            out.append("OCCUPANCY_CANNOT_BE_ESTIMATED")        # a static object's occupancy is its observed hull
         crowd = [o for o in persons if float(np.hypot(*(o.pos - ob.pos))) <= cfg.crowd_radius]
         if len(crowd) >= cfg.crowd_count:
             out.append(f"CROWD({len(crowd)} persons)")

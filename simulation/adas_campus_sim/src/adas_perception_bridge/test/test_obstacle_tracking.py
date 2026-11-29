@@ -168,7 +168,7 @@ def test_invalid_calibration_never_associates(tmp_path):
     t = run(tr, [(9.0, 0.5)] * 6)
     u1, v1, u2, v2 = person_box(H_SIM, 9.0, 0.5)
     st = tr.add_camera([CameraObservation("CAMERA_YOLO", PERSON, 0.9, u1, v1, u2, v2, t)], calib, EGO, 480, t)
-    assert st == {"associated": 0, "camera_only": 0, "ignored": 1}
+    assert (st["associated"], st["camera_only"], st["ignored"]) == (0, 0, 1)
     o = tr.outputs(EGO, 2.05, t)[0]
     assert o.semantic_class == UNKNOWN and o.person_possible
 
