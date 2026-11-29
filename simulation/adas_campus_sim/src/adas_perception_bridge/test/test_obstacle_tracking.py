@@ -278,3 +278,61 @@ def test_static_person_stays_stationary_while_the_vehicle_drives_past():
             assert np.hypot(*(np.array(out[0].position) - person_xy)) < 0.15
         t += 0.2
     assert set(states) == {"STATIONARY"}, states
+
+
+def test_growing_outline_of_a_static_object_is_not_motion():
+    """A barrier/car seen first partially: the cluster grows, the centroid jumps, but nothing moves."""
+    tr = ObstacleTracker()
+    t, outs = 0.0, []
+    for k in range(25):
+        visible = min(0.6 + 0.4 * k, 3.2)                  # visible length grows to 3.2 m within ~6 scans
+        ys = np.linspace(-3.0, -3.0 + visible, max(int(visible / 0.08), 2))
+        tr.update_scan(np.column_stack([np.full(len(ys), 9.0), ys]), (0.0, 0.0), t)
+        outs.append(tr.outputs(EGO, 2.05, t))
+        t += 0.2
+    motions = {o[0].motion for o in outs if o}
+    assert motions <= {"STATIONARY", "UNKNOWN"}, motions        # never reported as moving while it grows
+    o = outs[-1][0]
+    assert o.motion == "STATIONARY" and not o.sensor_conflict
+
+
+def test_one_vehicle_box_labels_every_cluster_of_the_car(tmp_path):
+    calib = load_calibration(write_calib(tmp_path), ["SIMULATION ONLY"], (640, 480))
+    tr = ObstacleTracker()
+    seg_a = np.column_stack([np.linspace(10.0, 11.0, 12), np.full(12, -0.8)])     # car side split in two
+    seg_b = np.column_stack([np.linspace(11.6, 12.6, 12), np.full(12, -0.8)])
+    t = 0.0
+    for _ in range(6):
+        tr.update_scan(np.vstack([seg_a, seg_b]), (0.0, 0.0), t)
+        t += 0.2
+    t -= 0.2
+    assert len(tr.tracks) == 2
+    Hi = np.linalg.inv(H_SIM)
+    (ua, va), (ub, vb) = ground_to_pixel(Hi, np.array([[10.0, -0.8], [12.6, -2.6]]))
+    box = (min(ua, ub) - 30, min(va, vb) - 80, max(ua, ub) + 30, max(va, vb))
+    for k in range(3):
+        tr.add_camera([CameraObservation("CAMERA_SIM_SEMANTIC", "VEHICLE", 0.95, *box, t + 0.1 * k)], calib, EGO, 480,
+                      t + 0.1 * k)
+    out = tr.outputs(EGO, 2.05, t + 0.2)
+    assert {o.semantic_class for o in out} == {"VEHICLE"} and not any(o.person_possible for o in out)
+
+
+def test_early_conflict_on_a_young_track_is_not_latched(tmp_path):
+    calib = load_calibration(write_calib(tmp_path), ["SIMULATION ONLY"], (640, 480))
+    tr = ObstacleTracker()
+    t = 0.0
+    for k in range(4):                                   # young track, noisy first motion
+        x = 10.0 - 0.15 * k
+        tr.update_scan(circle(x, -1.0), (0, 0), t)
+        tr.add_camera([CameraObservation("CAMERA_SIM_SEMANTIC", STATIC, 0.95, *person_box(H_SIM, x, -1.0), t)],
+                      calib, EGO, 480, t)
+        tr.outputs(EGO, 2.05, t)
+        t += 0.2
+    for _ in range(30):                                  # then clearly static
+        tr.update_scan(circle(9.55, -1.0), (0, 0), t)
+        tr.add_camera([CameraObservation("CAMERA_SIM_SEMANTIC", STATIC, 0.95, *person_box(H_SIM, 9.55, -1.0), t)],
+                      calib, EGO, 480, t)
+        tr.outputs(EGO, 2.05, t)
+        t += 0.2
+    o = tr.outputs(EGO, 2.05, t)[0]
+    assert o.motion == "STATIONARY" and not o.sensor_conflict and not o.person_possible

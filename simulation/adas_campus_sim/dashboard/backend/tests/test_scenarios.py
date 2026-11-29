@@ -53,7 +53,7 @@ def _alive(pid: int) -> bool:
 def test_catalog_is_the_scenarios_yaml_allowlist(client):
     cat = client.get("/api/scenarios").json()
     assert {s["name"] for s in cat["scenarios"]} == ALL
-    assert len(ALL) == 12
+    assert len(ALL) == 25          # 12 safety regression scenarios + 13 pedestrian-behaviour scenarios
     assert "dashboard" in cat["result_sources"]
 
 
@@ -169,7 +169,8 @@ def test_results_list_and_fetch(client):
     results = client.get("/api/scenarios/results").json()
     latest = {r["report_id"]: r for r in results if r["source"] == "latest"}
     assert set(latest) == ALL
-    assert latest["clear_road"]["checks_total"] == 13 and latest["clear_road"]["passed"] is True
+    # 13 original checks + no_command_bypasses_the_supervisor (ROS-graph check added with the behaviour layer)
+    assert latest["clear_road"]["checks_total"] == 14 and latest["clear_road"]["passed"] is True
     rep = client.get("/api/scenarios/results/latest/estop_reset").json()
     assert rep["scenario"] == "estop_reset" and rep["summary"]["checks_total"] == len(rep["checks"])
     assert rep["ground_truth_trajectory"] and rep["state_transitions"]

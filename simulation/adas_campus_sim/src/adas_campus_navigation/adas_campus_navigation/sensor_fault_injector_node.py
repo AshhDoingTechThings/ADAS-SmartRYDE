@@ -77,6 +77,13 @@ class SensorFaultInjector(Node):
                 continue
             if self.count_publishers(src) == 0:
                 continue
+            if self.resubscriptions[key] >= 1 and now - getattr(self, "_last_resub", {}).get(key, -1e9) < 10.0:
+                # a fresh reader in this process did not help either: the process's DDS receive path is stuck.
+                # Exit so that launch respawns the relay with a new participant (consumers still see the gap).
+                self.get_logger().fatal(f"[FAULT-INJECTOR] {src} still silent after resubscribing -> restarting relay")
+                raise SystemExit(3)
+            self._last_resub = getattr(self, "_last_resub", {})
+            self._last_resub[key] = now
             self.destroy_subscription(self.subs[key])
             self.subs[key] = self.create_subscription(get_message(typ), src, lambda raw, k=key: self._relay(k, raw),
                                                       self.sub_qos, raw=True)

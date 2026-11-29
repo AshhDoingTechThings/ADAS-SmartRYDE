@@ -159,10 +159,11 @@ def _setup(context, *args, **kwargs):
             arguments=["-world", WORLD_NAME, "-name", MODEL_NAME, "-topic", "robot_description",
                        "-x", f"{sx}", "-y", f"{sy}", "-z", f"{vehicle.get('spawn_z', 0.05)}", "-Y", f"{syaw}"])]),
         Node(package="adas_campus_navigation", executable="sensor_fault_injector", name="sensor_fault_injector",
-             parameters=[sim, {"streams": ["scan", "odometry", "semantic"]}], output="screen"),
+             parameters=[sim, {"streams": ["scan", "odometry", "semantic"]}], output="screen",
+             respawn=True, respawn_delay=0.5),
         # camera images (~0.9 MB at 10 Hz) relayed by a separate process (transport isolation on macOS UDP DDS)
         Node(package="adas_campus_navigation", executable="sensor_fault_injector", name="sensor_fault_injector_camera",
-             parameters=[sim, {"streams": ["camera"]}], output="screen"),
+             parameters=[sim, {"streams": ["camera"]}], output="screen", respawn=True, respawn_delay=0.5),
         Node(package="adas_perception_bridge", executable="ultrasonic_range_converter",
              name="ultrasonic_range_converter", parameters=[sim, {"sensor_config_file": str(sensor_cfg)}], output="log"),
         Node(package="adas_vehicle_control", executable="wheel_odometry", name="wheel_odometry",

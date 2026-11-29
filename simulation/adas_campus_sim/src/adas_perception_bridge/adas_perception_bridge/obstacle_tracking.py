@@ -438,7 +438,14 @@ class ObstacleTracker:
                 t.x[:2] = c.centroid
                 t.P[:2, :2] = np.eye(2) * r_std ** 2
                 t.camera_only = False
+            large = max(c.extent, t.extent) > cfg.person_max_extent
+            shape_changed = abs(c.extent - t.extent) > (0.10 if large else 0.25)
             self._update(t, c.centroid, r_std, now)
+            if shape_changed:
+                # more (or less) of the object became visible: the centroid jump is not motion
+                t.x[2:] = 0.0
+                t.P[2:, 2:] = np.eye(2) * 1.0
+                t.vel_hist.clear()
             t.radius, t.extent, t.hull = c.radius, c.extent, convex_hull(c.points)
         for j, c in enumerate(clusters):
             if j not in used_c:
@@ -483,6 +490,7 @@ class ObstacleTracker:
         per_track_persons: dict[int, int] = {}
         for ob in observations:
             best, best_du = None, math.inf
+            inside: list[Track] = []
             if cand:
                 for k, t in enumerate(cand):
                     u, v = px[k]
@@ -500,11 +508,15 @@ class ObstacleTracker:
                         lo, hi = np.nanmin(vv) - 6.0, np.nanmax(vv) + 6.0
                         if not np.isfinite(lo) or not (lo <= ob.v2 <= hi) or rng > 40.0:
                             continue
+                    inside.append(t)
                     du = abs(u - 0.5 * (ob.u1 + ob.u2))
                     if du < best_du:
                         best, best_du = t, du
             if best is not None:
-                self._add_evidence(best, ob, now)
+                # every LiDAR cluster that projects into the box at a consistent range is the same object
+                # (a car side split at grazing incidence, a person's two legs) -> all get the evidence
+                for t in inside:
+                    self._add_evidence(t, ob, now)
                 if ob.cls == PERSON:
                     per_track_persons[best.id] = per_track_persons.get(best.id, 0) + 1
                 stats["associated"] += 1
@@ -585,15 +597,14 @@ class ObstacleTracker:
                 conflicts.append(f"camera classes disagree ({best} vs {','.join(others)})")
         if cls == STATIC and motion not in ("STATIONARY", "UNKNOWN"):
             conflicts.append(f"{cls} label but LiDAR motion {spd:.2f} m/s")
-        if cls == VEHICLE and motion == "ERRATIC":
-            conflicts.append("VEHICLE label but erratic motion")
         if cls == PERSON and t.extent > self.cfg.person_max_extent and not t.camera_only:
             conflicts.append(f"PERSON label on a {t.extent:.1f} m cluster (possible group)")
         if t.persons_in_box_max >= 2:
             conflicts.append(f"{t.persons_in_box_max} person detections associated with one LiDAR cluster (group)")
         if ev.get(PERSON, 0.0) >= 0.2 and cls in (VEHICLE, STATIC):
             conflicts.append(f"PERSON evidence on an object classified {cls}")
-        if conflicts and not t.conflict_latched:
+        mature = now - t.created >= 2.0 and t.hits >= 6
+        if conflicts and not t.conflict_latched and mature:
             t.conflict_latched = conflicts[0]
         elif not conflicts and t.conflict_latched:
             # disagreement increases uncertainty for good: a mislabelled moving object that stops is
@@ -614,7 +625,7 @@ class ObstacleTracker:
             return "STATIONARY", spd
         # heading change rate over the velocity history
         hs = [(tt, math.atan2(vy, vx)) for tt, vx, vy in t.vel_hist if math.hypot(vx, vy) > 0.15]
-        if len(hs) >= 3:
+        if len(hs) >= 3 and t.extent <= self.cfg.person_max_extent:
             rates = []
             for (t0, a0), (t1, a1) in zip(hs[:-1], hs[1:]):
                 if t1 - t0 > 1e-3:
