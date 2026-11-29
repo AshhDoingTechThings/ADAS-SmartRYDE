@@ -1,0 +1,52 @@
+# Pedestrian-aware behaviour + local trajectory planner (adas_behavior_planner). SIMULATION ONLY.
+# Restricts motion only (supervisor restriction, Nav2 speed limit, keep-out mask). Thresholds are
+# engineering choices for the 0.5 m/s simulation, NOT validated values; see docs/PEDESTRIAN_AVOIDANCE.md.
+behavior_planner:
+  ros__parameters:
+    use_sim_time: true
+    rate_hz: 10.0
+    tracks_timeout: 0.6            # [s] tracker output older than this -> PROTECTIVE_STOP (hold)
+    mask_resolution: 0.2           # [m] behaviour keep-out mask
+    mask_size: 40.0                # [m] side of the square mask window
+    planner:
+      human_clearance: 1.0         # [m] swept footprint -> person body (hard constraint)
+      object_clearance: 0.5        # [m] swept footprint -> other obstacle
+      occupancy_margin: 0.15       # [m] swept footprint -> predicted occupancy disc
+      road_edge_margin: 0.40       # [m] bypass footprint stays this far inside the verified road
+      min_turning_radius: 3.2      # [m] = Smac Hybrid-A* minimum_turning_radius
+      max_lateral_accel: 0.6       # [m/s^2]
+      approach_speed: 0.30         # [m/s]
+      bypass_speed: 0.30           # [m/s] conservative bypass speed
+      transition_length: 7.0       # [m] lateral transition length
+      pass_margin_before: 1.0      # [m]
+      pass_margin_after: 2.5       # [m]
+      standoff_person: 3.0         # [m] stop this far before a person (bumper -> body)
+      standoff_object: 2.0         # [m]
+      lookahead: 25.0              # [m]
+      visibility_range: 11.5       # [m] usable LiDAR range for the visibility check
+    decision:
+      approach_speed: 0.30
+      bypass_speed: 0.30
+      comfort_decel: 0.25          # [m/s^2] stop profile
+      corridor_margin_person: 0.9  # [m] route corridor half width = footprint half width + this
+      corridor_margin_object: 0.4
+      detection_range: 14.0        # [m]
+      prediction_window: 6.0       # [s]
+      assess_distance: 10.0        # [m]
+      min_stationary_time: 5.0     # [s] a person must stand still this long before a bypass is assessed
+      min_stationary_time_object: 2.0
+      min_tracking_confidence: 0.6
+      min_class_confidence: 0.5
+      max_position_std: 0.35       # [m] above this the future occupancy is not estimated conservatively
+      group_radius: 3.0            # [m] persons closer than this form a group (never pass between them)
+      crowd_count: 3
+      crowd_radius: 10.0
+      oncoming_speed: 0.3          # [m/s] moving obstacles faster than this block the alternative corridor
+      clear_time: 2.0              # [s] path must stay clear before resuming
+      assess_confirm_ticks: 5      # consecutive identical bypass decisions (0.5 s) before executing
+      plan_validation_timeout: 10.0
+      rejoin_tolerance: 0.5        # [m]
+      rejoin_heading_tolerance: 0.3
+      replan_deviation: 1.0        # [m]
+      mask_margin: 0.3             # [m] keep-out disc = body + human clearance + this
+      nav_object_clearance: 0.4    # [m] Nav2 plan vs static non-person obstacles (global replan check)

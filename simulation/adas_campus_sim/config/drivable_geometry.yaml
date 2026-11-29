@@ -1,0 +1,49 @@
+# =============================================================================
+# Drivable-geometry status for the behaviour planner (bypass decisions)
+# =============================================================================
+# The local trajectory planner reads the cell classes of
+# maps/provisional_map/keepout_mask.pgm (white = road, grey = footpath/kerb
+# buffer, black = keep-out) and THIS file, which states how trustworthy that
+# geometry is and where bypasses are never allowed.
+#
+# status
+#   SIMULATION_GROUND_TRUTH  the Gazebo world is generated from the same layout
+#                            (scripts/generate_campus.py), so in simulation the
+#                            mask is exact. It is NOT a validated campus map.
+#   SURVEYED                 reserved for a future surveyed real-world map.
+#   VISUAL REFERENCE ONLY    e.g. the VJIT GIS layers in mapping/ - never used to
+#                            authorise a bypass.
+# A bypass is only evaluated when status is in bypass_allowed_statuses;
+# otherwise every bypass is rejected with MAP_BOUNDARY_UNCERTAIN and the cart
+# waits.
+# =============================================================================
+status: SIMULATION_GROUND_TRUTH
+source: maps/provisional_campus_layout.geojson -> maps/provisional_map/keepout_mask.pgm (PROVISIONAL blockout, PLACEHOLDER geometry)
+real_world_validated: false
+bypass_allowed_statuses: [SIMULATION_GROUND_TRUTH, SURVEYED]
+
+# Campus roads in the blockout are 6 m shared carriageways without lane
+# markings (C-BLOCK-PATH 4 m). Using more than max_offset_outside_passing_area
+# of lateral offset from the route counts as using the opposing half of the
+# road and is only allowed inside a declared passing_area.
+lane_policy: SHARED_CARRIAGEWAY
+max_offset_outside_passing_area: 0.5   # m
+
+# Straight sections with full visibility where a validated bypass may use the
+# whole road width (simulation blockout coordinates, map frame, metres).
+passing_areas:
+  - {name: MAIN-ROAD-WEST, kind: PASSING_AREA, polygon: [[4.0, -3.0], [31.0, -3.0], [31.0, 3.0], [4.0, 3.0]]}
+  - {name: MAIN-ROAD-EAST, kind: PASSING_AREA, polygon: [[49.0, -3.0], [91.0, -3.0], [91.0, 3.0], [49.0, 3.0]]}
+  - {name: SPUR-ROAD, kind: PASSING_AREA, polygon: [[37.0, 9.0], [43.0, 9.0], [43.0, 51.0], [37.0, 51.0]]}
+  - {name: NORTH-ROAD-WEST, kind: PASSING_AREA, polygon: [[49.0, 57.0], [61.0, 57.0], [61.0, 63.0], [49.0, 63.0]]}
+  - {name: NORTH-ROAD-EAST, kind: PASSING_AREA, polygon: [[79.0, 57.0], [91.0, 57.0], [91.0, 63.0], [79.0, 63.0]]}
+
+# Never bypass inside (or with a path entering) these zones: junctions,
+# crossings, entrances and blind corners. Radius covers the 6 m corner fillets.
+no_bypass_zones:
+  - {name: T-JUNCTION-MAIN-SPUR, kind: INTERSECTION, center: [40.0, 0.0], radius: 9.0}
+  - {name: CORNER-MAIN-EAST, kind: BLIND_CORNER, center: [100.0, 0.0], radius: 9.0}
+  - {name: CORNER-SPUR-NORTH, kind: BLIND_CORNER, center: [40.0, 60.0], radius: 9.0}
+  - {name: T-JUNCTION-NORTH-CPATH, kind: INTERSECTION, center: [70.0, 60.0], radius: 9.0}
+  - {name: CORNER-NORTH-EAST, kind: BLIND_CORNER, center: [100.0, 60.0], radius: 9.0}
+  - {name: C-BLOCK-ENTRANCE, kind: ENTRANCE, polygon: [[67.0, 63.0], [73.0, 63.0], [73.0, 74.0], [67.0, 74.0]]}
