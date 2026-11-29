@@ -1,0 +1,22 @@
+H_pixel_to_ground:
+- - 0.0
+  - 0.007034071235
+  - 3.159835423137
+- - -0.009281734945
+  - 0.0
+  - 2.970155182509
+- - 0.0
+  - 0.00574432651
+  - -1.0
+image_size:
+- 640
+- 480
+ground_frame: base_footprint
+convention: pixel (u right, v down) -> ground (x forward, y left) [m], flat road,
+  undistorted image
+method: analytic pinhole from config/sensors.yaml
+status: SIMULATION ONLY - from placeholder sensor values; NOT a calibration of real
+  hardware
+hfov_deg: 68.75
+camera_height_m: 1.6
+pitch_down_deg: 8.02
