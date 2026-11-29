@@ -21,5 +21,6 @@ setup(
         "scenario_runner = adas_campus_navigation.scenario_runner_node:main",
         "sensor_fault_injector = adas_campus_navigation.sensor_fault_injector_node:main",
         "campus_marker_publisher = adas_campus_navigation.campus_marker_publisher_node:main",
+        "route_manager = adas_campus_navigation.route_manager_node:main",
     ]},
 )
