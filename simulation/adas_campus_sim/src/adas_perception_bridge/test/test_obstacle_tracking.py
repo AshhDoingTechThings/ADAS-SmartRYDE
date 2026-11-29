@@ -448,3 +448,18 @@ def test_lost_lidar_track_is_not_kept_alive_by_the_camera(tmp_path):
         tr.update_scan(np.zeros((0, 2)), (0, 0), tt)
         tr.add_camera([CameraObservation("CAMERA_YOLO", PERSON, 0.9, *box, tt)], calib, EGO, 480, tt)
     assert all(tk.camera_only for tk in tr.tracks)       # the old LiDAR track is gone; the camera keeps a person
+
+
+def test_transient_motion_noise_on_a_static_object_is_not_a_conflict(tmp_path):
+    calib = load_calibration(write_calib(tmp_path), ["SIMULATION ONLY"], (640, 480))
+    tr = ObstacleTracker()
+    t = 0.0
+    xs = [9.0] * 12 + [9.15, 9.3, 9.3] + [9.3] * 25          # a 0.3 m jump (piece-wise visibility), then static
+    for x in xs:
+        tr.update_scan(circle(x, -1.7), (0, 0), t)
+        tr.add_camera([CameraObservation("CAMERA_SIM_SEMANTIC", STATIC, 0.95, *person_box(H_SIM, x, -1.7), t)],
+                      calib, EGO, 480, t)
+        tr.outputs(EGO, 2.05, t)
+        t += 0.2
+    o = tr.outputs(EGO, 2.05, t)[0]
+    assert not o.sensor_conflict and not o.person_possible

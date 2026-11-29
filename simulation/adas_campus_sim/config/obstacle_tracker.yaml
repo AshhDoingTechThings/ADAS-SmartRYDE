@@ -38,3 +38,4 @@ obstacle_tracker:
     class_min_evidence: 0.45
     person_max_extent: 1.2
     fragment_merge_distance: 0.5   # m: cluster this close to a large tracked object is a fragment of it
+    conflict_motion_time: 1.0      # s of continuous motion before "static label but moving" counts as a conflict

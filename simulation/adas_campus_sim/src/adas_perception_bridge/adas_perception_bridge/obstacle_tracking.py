@@ -64,6 +64,7 @@ class TrackerConfig:
     class_min_evidence: float = 0.45     # evidence needed to commit to a class
     person_max_extent: float = 1.2       # m: larger clusters labelled PERSON raise a conflict (group?)
     fragment_merge_distance: float = 0.5 # m: a cluster this close to a large tracked object's outline is a fragment
+    conflict_motion_time: float = 1.0    # s of continuous motion before "static label but moving" is a conflict
     camera_only_max_range: float = 15.0  # m
     camera_only_std_frac: float = 0.30   # position std of camera-only tracks as a fraction of range
     camera_u_tolerance: float = 25.0     # px around the box edges
@@ -349,6 +350,7 @@ class Track:
     observed: list[float] = field(default_factory=list)      # stamps of hits (for detection confidence)
     conflict_latched: str = ""        # first conflict seen on this track (kept for the track's lifetime)
     max_extent: float = 0.0           # largest observed size (a large object stays large when seen in pieces)
+    moving_since: Optional[float] = None   # start of the current continuous above-threshold motion
     prev_hull: np.ndarray = field(default_factory=lambda: np.zeros((0, 2)))   # outline before this scan
 
     @property
@@ -545,8 +547,11 @@ class ObstacleTracker:
             if spd < limit:
                 if t.stationary_since is None:
                     t.stationary_since = now
+                t.moving_since = None
             else:
                 t.stationary_since = None
+                if t.moving_since is None:
+                    t.moving_since = now
 
     # ------------------------------------------------------------------ camera
     def add_camera(self, observations: list[CameraObservation], calib: CalibrationRecord,
@@ -697,7 +702,9 @@ class ObstacleTracker:
             others = [k for k, v in ev.items() if k != best and v >= self.cfg.class_min_evidence]
             if others:
                 conflicts.append(f"camera classes disagree ({best} vs {','.join(others)})")
-        if cls == STATIC and motion not in ("STATIONARY", "UNKNOWN") and t.max_extent <= self.cfg.person_max_extent:
+        sustained = t.moving_since is not None and now - t.moving_since >= self.cfg.conflict_motion_time
+        if cls == STATIC and motion not in ("STATIONARY", "UNKNOWN") and t.max_extent <= self.cfg.person_max_extent \
+                and sustained:
             # person-sized object labelled static but moving: possibly a mislabelled person
             conflicts.append(f"{cls} label but LiDAR motion {spd:.2f} m/s")
         if cls == PERSON and t.extent > self.cfg.person_max_extent and not t.camera_only:
