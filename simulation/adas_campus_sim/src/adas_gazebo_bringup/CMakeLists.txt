@@ -9,6 +9,8 @@ install(DIRECTORY ${WS_ROOT}/config/ DESTINATION share/${PROJECT_NAME}/ws_config
 install(DIRECTORY ${WS_ROOT}/maps/ DESTINATION share/${PROJECT_NAME}/maps)
 install(DIRECTORY ${WS_ROOT}/worlds/ DESTINATION share/${PROJECT_NAME}/worlds)
 install(DIRECTORY ${WS_ROOT}/models/ DESTINATION share/${PROJECT_NAME}/models)
+# Simulated-camera ground homography (calibration/ground_homography.py record, SIMULATION ONLY)
+install(FILES ${WS_ROOT}/calibration/sim_camera_ground_homography.yaml DESTINATION share/${PROJECT_NAME}/calibration)
 
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)

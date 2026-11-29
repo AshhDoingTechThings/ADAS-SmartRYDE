@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!-- Scenario obstacle: ONCOMING vehicle PLACEHOLDER (2.4 x 1.2 x 1.6 m utility cart). Moved by the
+     VelocityControl system (ROS -> /model/<name>/cmd_vel). Gravity off so it glides at a constant speed.
+     Semantic label 2 = OBSTACLE-VEHICLE for the SIMULATED bounding-box camera. -->
+<sdf version="1.9">
+  <model name="oncoming_cart">
+    <static>false</static>
+    <link name="body">
+      <gravity>false</gravity>
+      <pose>0 0 0.8 0 0 0</pose>
+      <inertial><mass>400</mass><inertia><ixx>150</ixx><iyy>250</iyy><izz>250</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+      <collision name="c"><geometry><box><size>2.4 1.2 1.6</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>2.4 1.2 1.6</size></box></geometry>
+        <material><ambient>0.1 0.4 0.8 1</ambient><diffuse>0.1 0.4 0.8 1</diffuse></material></visual>
+    </link>
+    <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl"/>
+    <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
+      <publish_link_pose>false</publish_link_pose>
+      <publish_visual_pose>false</publish_visual_pose>
+      <publish_collision_pose>false</publish_collision_pose>
+      <publish_sensor_pose>false</publish_sensor_pose>
+      <publish_model_pose>true</publish_model_pose>
+      <use_pose_vector_msg>true</use_pose_vector_msg>
+      <update_frequency>20</update_frequency>
+    </plugin>
+    <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label"><label>2</label></plugin>
+  </model>
+</sdf>

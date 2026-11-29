@@ -27,6 +27,15 @@ camera:
   clip_far: 120.0
   noise_stddev: 0.007                       # PLACEHOLDER (gaussian, normalised pixel units)
 
+semantic_camera:
+  # SIMULATION ONLY - Gazebo boundingbox_camera co-located with the camera above.
+  # Reports 2D boxes of labelled scenario models (gz-sim Label system):
+  #   1 = OBSTACLE-PERSON, 2 = OBSTACLE-VEHICLE, 3 = BARRIERS (YOLO train4 class names).
+  # It emulates a perfectly trained detector so that the behaviour logic can be
+  # exercised despite the YOLO sim-to-real domain gap. Not a real sensor.
+  update_rate_hz: 5.0
+  label_names: ["", "OBSTACLE-PERSON", "OBSTACLE-VEHICLE", "BARRIERS"]
+
 lidar:
   enabled: true
   frame_id: laser_frame

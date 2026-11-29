@@ -233,6 +233,22 @@
         <noise><type>gaussian</type><mean>0.0</mean><stddev>${CA['noise_stddev']}</stddev></noise>
       </camera>
     </sensor>
+    <!-- SIMULATION-ONLY semantic camera: same pose and optics as the camera above; reports 2D boxes of
+         models carrying a gz-sim Label (1 person, 2 vehicle, 3 barrier). It stands in for a perfectly
+         trained detector because the campus YOLO model cannot classify Gazebo primitives (domain gap).
+         No real sensor provides this; on hardware only YOLO detections exist. -->
+    <sensor name="sim_semantic_camera" type="boundingbox_camera">
+      <topic>/sim/semantic/boxes</topic>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <update_rate>${S['semantic_camera']['update_rate_hz']}</update_rate>
+      <camera name="sim_semantic">
+        <box_type>2d</box_type>
+        <horizontal_fov>${CA['horizontal_fov_rad']}</horizontal_fov>
+        <image><width>${CA['width']}</width><height>${CA['height']}</height></image>
+        <clip><near>${CA['clip_near']}</near><far>60.0</far></clip>
+      </camera>
+    </sensor>
   </gazebo>
 
   <xacro:property name="IM" value="${S['imu']}"/>

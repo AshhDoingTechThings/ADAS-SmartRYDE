@@ -79,6 +79,19 @@ costmap_filter_info_server:
     base: 0.0
     multiplier: 1.0
 
+# Second keep-out filter, fed by adas_behavior_planner (/behavior/keepout_mask). It can only ADD keep-out
+# cells to the GLOBAL costmap (pedestrian buffer disc + the side of the road that is not validated for a
+# bypass) so that Smac Hybrid-A* replans onto the validated side. It never removes static keep-out or
+# obstacle cells, and Regulated Pure Pursuit stays the only controller.
+behavior_filter_info_server:
+  ros__parameters:
+    use_sim_time: true
+    type: 0                         # 0 = keep-out filter
+    filter_info_topic: /behavior_costmap_filter_info
+    mask_topic: /behavior/keepout_mask
+    base: 0.0
+    multiplier: 1.0
+
 bt_navigator:
   ros__parameters:
     use_sim_time: true
@@ -139,6 +152,7 @@ controller_server:
   ros__parameters:
     use_sim_time: true
     controller_frequency: 10.0
+    speed_limit_topic: /speed_limit       # cooperative limit from adas_behavior_planner (supervisor enforces)
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.5
     min_theta_velocity_threshold: 0.001
@@ -243,11 +257,15 @@ global_costmap:
       footprint: "[[2.10, 0.65], [2.10, -0.65], [-0.40, -0.65], [-0.40, 0.65]]"
       footprint_padding: 0.0               # (0.15 tried: planner then reports "Start occupied" near edges)
       plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
-      filters: ["keepout_filter"]
+      filters: ["keepout_filter", "behavior_keepout_filter"]
       keepout_filter:
         plugin: "nav2_costmap_2d::KeepoutFilter"
         enabled: true
         filter_info_topic: /costmap_filter_info
+      behavior_keepout_filter:             # adas_behavior_planner: pedestrian buffer + non-validated side
+        plugin: "nav2_costmap_2d::KeepoutFilter"
+        enabled: true
+        filter_info_topic: /behavior_costmap_filter_info
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         map_subscribe_transient_local: true
@@ -294,7 +312,7 @@ lifecycle_manager_localization:
     use_sim_time: true
     autostart: true
     bond_timeout: 10.0
-    node_names: ["map_server", "amcl", "filter_mask_server", "costmap_filter_info_server"]
+    node_names: ["map_server", "amcl", "filter_mask_server", "costmap_filter_info_server", "behavior_filter_info_server"]
 
 lifecycle_manager_navigation:
   ros__parameters:

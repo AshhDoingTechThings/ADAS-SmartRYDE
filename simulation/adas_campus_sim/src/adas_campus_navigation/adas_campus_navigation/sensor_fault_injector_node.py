@@ -8,9 +8,13 @@ deserialisation), so it adds negligible latency.
   /sim/scan_raw          -> /scan               (sensor_msgs/LaserScan)
   /sim/camera/image_raw  -> /camera/image_raw   (sensor_msgs/Image)
   /wheel/odometry_raw    -> /wheel/odometry     (nav_msgs/Odometry)
+  /sim/semantic/detections_raw -> /perception/semantic_detections (vision_msgs/Detection2DArray,
+                          SIMULATION-ONLY semantic camera; dropped together with the camera to emulate a
+                          camera failure, or alone to emulate a perception failure)
 
 Services (std_srvs/SetBool, data=true -> drop, false -> restore)
   /fault_injector/drop_scan   /fault_injector/drop_camera   /fault_injector/drop_odometry
+  /fault_injector/drop_semantic
 """
 from __future__ import annotations
 
@@ -25,6 +29,7 @@ STREAMS = {
     "scan": ("/sim/scan_raw", "/scan", "sensor_msgs/msg/LaserScan"),
     "camera": ("/sim/camera/image_raw", "/camera/image_raw", "sensor_msgs/msg/Image"),
     "odometry": ("/wheel/odometry_raw", "/wheel/odometry", "nav_msgs/msg/Odometry"),
+    "semantic": ("/sim/semantic/detections_raw", "/perception/semantic_detections", "vision_msgs/msg/Detection2DArray"),
 }
 
 

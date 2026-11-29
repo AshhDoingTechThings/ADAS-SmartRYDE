@@ -1,0 +1,38 @@
+# Dynamic obstacle tracker (adas_perception_bridge/obstacle_tracker). SIMULATION ONLY.
+# LiDAR geometry + camera semantics; see docs/OBSTACLE_TRACKING.md.
+obstacle_tracker:
+  ros__parameters:
+    use_sim_time: true
+    map_frame: map
+    base_frame: base_footprint
+    front_x: 2.05                  # base_footprint -> front bumper [m]
+    scan_timeout: 0.6              # [s] (RPLIDAR A1 ~5.5 Hz)
+    camera_timeout: 1.5            # [s] newest camera detection source (YOLO runs at 2 Hz)
+    localization_timeout: 0.5      # [s] map -> base_footprint transform age
+    image_width: 640
+    image_height: 480
+    # Camera-LiDAR association uses the ground homography ONLY if its status is accepted here.
+    # The simulated record (calibration/sim_camera_ground_homography.yaml) is analytic and exact for the
+    # SIMULATED camera only. Real hardware must use a measured record (status MEASURED, RMS checked).
+    accepted_calibration_status: ["SIMULATION ONLY"]
+    use_sim_semantic_camera: true  # Gazebo bounding-box camera (stand-in for a trained detector, sim only)
+    # tracker tuning (obstacle_tracking.TrackerConfig)
+    cluster_gap: 0.35
+    cluster_min_points: 2
+    roi_range: 12.0
+    static_margin: 0.30
+    gate: 1.2
+    confirm_hits: 3
+    max_coast: 1.5
+    accel_noise: 1.0
+    meas_noise: 0.08
+    stationary_speed: 0.20
+    erratic_heading_rate: 1.2
+    prediction_horizon: 8.0
+    prediction_dt: 0.5
+    person_speed_uncertainty: 0.30
+    person_growth_cap: 0.60
+    object_growth_cap: 0.30
+    class_decay_s: 6.0
+    class_min_evidence: 0.45
+    person_max_extent: 1.2

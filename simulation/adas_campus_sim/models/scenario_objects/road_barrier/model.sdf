@@ -11,5 +11,7 @@
       <visual name="stripe"><pose>0.16 0 0.6 0 0 0</pose><geometry><box><size>0.02 3.2 0.2</size></box></geometry>
         <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual>
     </link>
+    <!-- Semantic label for the SIMULATED bounding-box camera (3 = BARRIERS); not used by any real sensor -->
+    <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label"><label>3</label></plugin>
   </model>
 </sdf>

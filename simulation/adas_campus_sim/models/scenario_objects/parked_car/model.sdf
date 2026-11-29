@@ -10,5 +10,7 @@
       <visual name="cabin"><pose>-0.2 0 1.2 0 0 0</pose><geometry><box><size>2.2 1.6 0.6</size></box></geometry>
         <material><ambient>0.2 0.25 0.3 1</ambient><diffuse>0.2 0.25 0.3 1</diffuse></material></visual>
     </link>
+    <!-- Semantic label for the SIMULATED bounding-box camera (2 = OBSTACLE-VEHICLE); not used by any real sensor -->
+    <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label"><label>2</label></plugin>
   </model>
 </sdf>
