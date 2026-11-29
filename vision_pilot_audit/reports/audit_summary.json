@@ -1,0 +1,18 @@
+{
+ "vision_pilot_commit": "8980119f9413a04b7b0c86795110b70d44b7965a",
+ "describe": "v1.2-129-g8980119f",
+ "upstream": "https://github.com/autowarefoundation/vision_pilot",
+ "working_tree_clean": true,
+ "files": 272,
+ "git_metadata_files": 31,
+ "text_files_outside_git": 211,
+ "binary_files_outside_git": 30,
+ "text_lines_outside_git": 22939,
+ "text_lines_reviewed": 22939,
+ "empty_files": 6,
+ "fully_reviewed": 223,
+ "metadata_reviewed": 35,
+ "classified_only": 14,
+ "unreadable": 0,
+ "unreviewed_source_lines": 0
+}

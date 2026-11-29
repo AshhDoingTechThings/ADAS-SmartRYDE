@@ -1,0 +1,182 @@
+[
+ {
+  "path": "Calibration/camera_calibration_setup.jpg",
+  "size_bytes": 127698,
+  "sha256": "cdb561b795079ad6d466738ee0f1505e2be02b5b3b2acad2c59bc9eb569871b8",
+  "category": "image"
+ },
+ {
+  "path": "Calibration/checkerboard-bw-4x4.png",
+  "size_bytes": 9652,
+  "sha256": "d7a30249862727b172e337715a9844e3841cd7999248250bbce59df9c6d016cd",
+  "category": "image"
+ },
+ {
+  "path": "Media/Email.jpg",
+  "size_bytes": 8739,
+  "sha256": "57473d58500d6a801e18625560063f8867523a097d63821e6d157c0978d461bf",
+  "category": "image"
+ },
+ {
+  "path": "Media/Quanty_GIF.gif",
+  "size_bytes": 9649875,
+  "sha256": "5d034e71bc9eb1013be54623db2c6dd95ed86752a2d8ae496b78b7ced6889b14",
+  "category": "image"
+ },
+ {
+  "path": "Media/Quanty_GIF_2.gif",
+  "size_bytes": 8243764,
+  "sha256": "f0395e3b476df00d969aa34f084cff817e8ecd237a50be3a018812f12df4097f",
+  "category": "image"
+ },
+ {
+  "path": "Media/VisionPilot_1.0.png",
+  "size_bytes": 835969,
+  "sha256": "b90746b55e7922d9c27a9d0948024c337ce9268d6a33ebb1f723e7268a0a8468",
+  "category": "image"
+ },
+ {
+  "path": "Media/VisionPilot_architecture.png",
+  "size_bytes": 457507,
+  "sha256": "a3324ccb34a91b5140049811f140b841cd58126cb8d3a3ad98ff8cb38e5f6aad",
+  "category": "image"
+ },
+ {
+  "path": "Media/VisionPilot_logo.png",
+  "size_bytes": 160067,
+  "sha256": "6a7cab41bac34948693481755d5161767d6d70351fab3dd5a09e4e43d6c6183f",
+  "category": "image"
+ },
+ {
+  "path": "Media/Vision_Pilot_CARLA.jpg",
+  "size_bytes": 184621,
+  "sha256": "fc45a98c39e7e228486e84536d1b5082aa3eb955f759632fb6e7e7adf04393e7",
+  "category": "image"
+ },
+ {
+  "path": "Media/Vision_Pilot_Thumbnail.jpg",
+  "size_bytes": 216675,
+  "sha256": "a7c99707d2cd6ac5ce84b4572a7c329f1f9d96bb6f85ae54c2f3d67e3919381f",
+  "category": "image"
+ },
+ {
+  "path": "Media/carla_ros.gif",
+  "size_bytes": 18045422,
+  "sha256": "7ca157b98ebd655c24dd8a45f35fba8f66aa4c2c4e6387077be8a33aa7613cd8",
+  "category": "image"
+ },
+ {
+  "path": "Sensing/camera_mounting_guide.png",
+  "size_bytes": 1309943,
+  "sha256": "a7da0df5e9092eeabcd32339dca9170b454dfd5999de2ce89937b0ec540f7d22",
+  "category": "documentation"
+ },
+ {
+  "path": "Simulation/SODA.Sim/media/camera_publisher_settings.png",
+  "size_bytes": 98079,
+  "sha256": "295ffbdee8ce7a634703a06c63f94ad504198935e144b32eb54a37ed3eb42f54",
+  "category": "simulation"
+ },
+ {
+  "path": "Simulation/SODA.Sim/media/expected_result.gif",
+  "size_bytes": 12671905,
+  "sha256": "d2440946551c28def70bdbdfbf36e05872dbbf07ad24cbb30a3ee16e55420f47",
+  "category": "simulation"
+ },
+ {
+  "path": "VisionPilot/assets/icons/brake.png",
+  "size_bytes": 16795,
+  "sha256": "07ac8b46c9c222b8788b968c31c05c5c4d3f338e307022d1bd1c434a684f3cde",
+  "category": "image"
+ },
+ {
+  "path": "VisionPilot/assets/icons/collision.png",
+  "size_bytes": 14476,
+  "sha256": "3a5bb2fc3b476c329470a93dfee5da533bde80234c5f8acda057c450e82945f2",
+  "category": "image"
+ },
+ {
+  "path": "VisionPilot/assets/icons/right_lane_departure.png",
+  "size_bytes": 18092,
+  "sha256": "714b3994ffa03a8ed5f077c4957390dc3b3d148f99448fbd0ac2efe8e719844a",
+  "category": "image"
+ },
+ {
+  "path": "VisionPilot/modules/models/weights/autodrive_fp32.onnx",
+  "size_bytes": 43015192,
+  "sha256": "196a82289ba7d96f574cc4dfa8815dadb9f104397c7c2bec7c98333e5ee8762d",
+  "category": "model-weights"
+ },
+ {
+  "path": "VisionPilot/modules/models/weights/autodrive_int8.onnx",
+  "size_bytes": 11769617,
+  "sha256": "831ba3b3dcaaf9150d07152d12295a512033853d7e2996e5a0f7c4dc899bf137",
+  "category": "model-weights"
+ },
+ {
+  "path": "VisionPilot/modules/models/weights/autospeed_fp32.onnx",
+  "size_bytes": 38015647,
+  "sha256": "adff7dd9fa9c2d306d9228a87edcf2ae256edbdc9e4b9541fd471880aa5c1451",
+  "category": "model-weights"
+ },
+ {
+  "path": "VisionPilot/modules/models/weights/autospeed_int8.onnx",
+  "size_bytes": 11080280,
+  "sha256": "97e78ce4eba2228ae30c16669ce0338314d57f54f7664b8ddbd41746d0bd9abd",
+  "category": "model-weights"
+ },
+ {
+  "path": "VisionPilot/modules/models/weights/autosteer_fp32.onnx",
+  "size_bytes": 33266514,
+  "sha256": "770d26f431467bbcc7fe3e794411cac36d8dfbd1658e4eb4a37d48342db7cbf6",
+  "category": "model-weights"
+ },
+ {
+  "path": "VisionPilot/modules/models/weights/autosteer_int8.onnx",
+  "size_bytes": 9085835,
+  "sha256": "7bef4ae9cb1fadd213c747198d6ccc93372e03aa6c263144c5cf75919bf6a607",
+  "category": "model-weights"
+ },
+ {
+  "path": "github-io/assets/img/VisionPilot_1.0.png",
+  "size_bytes": 835969,
+  "sha256": "b90746b55e7922d9c27a9d0948024c337ce9268d6a33ebb1f723e7268a0a8468",
+  "category": "image"
+ },
+ {
+  "path": "github-io/assets/img/VisionPilot_architecture.png",
+  "size_bytes": 457507,
+  "sha256": "a3324ccb34a91b5140049811f140b841cd58126cb8d3a3ad98ff8cb38e5f6aad",
+  "category": "image"
+ },
+ {
+  "path": "github-io/assets/img/VisionPilot_logo_alpha.png",
+  "size_bytes": 161153,
+  "sha256": "bda2cc895b65d5a57e89c3201911e5fd60306531b106e575c0459f06f669f40d",
+  "category": "image"
+ },
+ {
+  "path": "github-io/assets/img/Vision_Pilot_CARLA.jpg",
+  "size_bytes": 184621,
+  "sha256": "fc45a98c39e7e228486e84536d1b5082aa3eb955f759632fb6e7e7adf04393e7",
+  "category": "image"
+ },
+ {
+  "path": "github-io/assets/img/Vision_Pilot_Thumbnail.jpg",
+  "size_bytes": 216675,
+  "sha256": "a7c99707d2cd6ac5ce84b4572a7c329f1f9d96bb6f85ae54c2f3d67e3919381f",
+  "category": "image"
+ },
+ {
+  "path": "github-io/assets/img/camera_calibration_setup.jpg",
+  "size_bytes": 127698,
+  "sha256": "cdb561b795079ad6d466738ee0f1505e2be02b5b3b2acad2c59bc9eb569871b8",
+  "category": "image"
+ },
+ {
+  "path": "github-io/assets/img/camera_mounting_guide.png",
+  "size_bytes": 878916,
+  "sha256": "50914f980f9a282b100b23f8fc866f77914736ff129bca80cfe66f986b3df74d",
+  "category": "image"
+ }
+]

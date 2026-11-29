@@ -1,0 +1,841 @@
+{
+ "tool": "onnx 1.23.2",
+ "models": {
+  "autodrive_fp32.onnx": {
+   "sha256": "196a82289ba7d96f574cc4dfa8815dadb9f104397c7c2bec7c98333e5ee8762d",
+   "size_bytes": 43015192,
+   "ir_version": 10,
+   "opset": [
+    [
+     "ai.onnx",
+     18
+    ]
+   ],
+   "producer": "pytorch 2.11.0+cu130",
+   "doc_string": "",
+   "metadata_props": {},
+   "inputs": [
+    {
+     "name": "image_prev",
+     "elem_type": "FLOAT",
+     "shape": [
+      "batch_size",
+      3,
+      512,
+      1024
+     ]
+    },
+    {
+     "name": "image_curr",
+     "elem_type": "FLOAT",
+     "shape": [
+      "batch_size",
+      3,
+      512,
+      1024
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "name": "distance",
+     "elem_type": "FLOAT",
+     "shape": [
+      "batch_size",
+      1
+     ]
+    },
+    {
+     "name": "curvature",
+     "elem_type": "FLOAT",
+     "shape": [
+      "batch_size",
+      1
+     ]
+    },
+    {
+     "name": "flag_logit",
+     "elem_type": "FLOAT",
+     "shape": [
+      "batch_size",
+      1
+     ]
+    }
+   ],
+   "node_count": 316,
+   "parameter_count": 10581575,
+   "external_data_tensors": [],
+   "custom_op_domains": [],
+   "op_counts": {
+    "Mul": 75,
+    "Sigmoid": 65,
+    "Conv": 63,
+    "BatchNormalization": 28,
+    "Reshape": 15,
+    "Add": 14,
+    "Concat": 12,
+    "ReduceMean": 8,
+    "Squeeze": 8,
+    "MaxPool": 6,
+    "Gemm": 5,
+    "Split": 4,
+    "Transpose": 4,
+    "MatMul": 4,
+    "Softmax": 2,
+    "Shape": 1,
+    "Relu": 1,
+    "Tanh": 1
+   },
+   "output_subgraphs": {
+    "distance": {
+     "tensor": "distance",
+     "op": "Relu",
+     "inputs": [
+      {
+       "tensor": "linear_2",
+       "op": "Gemm",
+       "inputs": [
+        {
+         "tensor": "silu_64",
+         "op": "Mul",
+         "inputs": [
+          {
+           "tensor": "linear_1",
+           "op": "Gemm"
+          },
+          {
+           "tensor": "val_495",
+           "op": "Sigmoid"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "curvature": {
+     "tensor": "curvature",
+     "op": "Tanh",
+     "inputs": [
+      {
+       "tensor": "linear_3",
+       "op": "Gemm",
+       "inputs": [
+        {
+         "tensor": "silu_64",
+         "op": "Mul",
+         "inputs": [
+          {
+           "tensor": "linear_1",
+           "op": "Gemm"
+          },
+          {
+           "tensor": "val_495",
+           "op": "Sigmoid"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "flag_logit": {
+     "tensor": "flag_logit",
+     "op": "Gemm",
+     "inputs": [
+      {
+       "tensor": "silu_64",
+       "op": "Mul",
+       "inputs": [
+        {
+         "tensor": "linear_1",
+         "op": "Gemm",
+         "inputs": [
+          {
+           "tensor": "silu_63",
+           "op": "Mul"
+          }
+         ]
+        },
+        {
+         "tensor": "val_495",
+         "op": "Sigmoid",
+         "inputs": [
+          {
+           "tensor": "linear_1",
+           "op": "Gemm"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "autodrive_int8.onnx": {
+   "sha256": "831ba3b3dcaaf9150d07152d12295a512033853d7e2996e5a0f7c4dc899bf137",
+   "size_bytes": 11769617,
+   "ir_version": 10,
+   "opset": [
+    [
+     "ai.onnx",
+     18
+    ]
+   ],
+   "producer": "onnx.quantize 0.1.0",
+   "doc_string": "",
+   "metadata_props": {
+    "onnx.infer": "onnxruntime.quant"
+   },
+   "inputs": [
+    {
+     "name": "image_prev",
+     "elem_type": "FLOAT",
+     "shape": [
+      "batch",
+      3,
+      512,
+      1024
+     ]
+    },
+    {
+     "name": "image_curr",
+     "elem_type": "FLOAT",
+     "shape": [
+      "batch",
+      3,
+      512,
+      1024
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "name": "distance",
+     "elem_type": "FLOAT",
+     "shape": [
+      "batch",
+      1
+     ]
+    },
+    {
+     "name": "curvature",
+     "elem_type": "FLOAT",
+     "shape": [
+      "batch",
+      1
+     ]
+    },
+    {
+     "name": "flag_logit",
+     "elem_type": "FLOAT",
+     "shape": [
+      "batch",
+      1
+     ]
+    }
+   ],
+   "node_count": 1048,
+   "parameter_count": 10629463,
+   "external_data_tensors": [],
+   "custom_op_domains": [],
+   "op_counts": {
+    "DequantizeLinear": 427,
+    "QuantizeLinear": 306,
+    "Mul": 75,
+    "Sigmoid": 65,
+    "Conv": 63,
+    "BatchNormalization": 28,
+    "Reshape": 15,
+    "Add": 14,
+    "Concat": 12,
+    "ReduceMean": 8,
+    "Squeeze": 8,
+    "MaxPool": 6,
+    "Gemm": 5,
+    "Split": 4,
+    "Transpose": 4,
+    "MatMul": 4,
+    "Softmax": 2,
+    "Shape": 1,
+    "Tanh": 1
+   },
+   "output_subgraphs": {
+    "distance": {
+     "tensor": "distance",
+     "op": "DequantizeLinear",
+     "inputs": [
+      {
+       "tensor": "distance_QuantizeLinear_Output",
+       "op": "QuantizeLinear",
+       "inputs": [
+        {
+         "tensor": "distance_QuantizeLinear_Input",
+         "op": "Gemm",
+         "inputs": [
+          {
+           "tensor": "silu_64_DequantizeLinear_Output",
+           "op": "DequantizeLinear"
+          },
+          {
+           "tensor": "head.distance_head.0.weight_DequantizeLinear_Output",
+           "op": "DequantizeLinear"
+          },
+          {
+           "tensor": "head.distance_head.0.bias",
+           "op": "DequantizeLinear"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "curvature": {
+     "tensor": "curvature",
+     "op": "Tanh",
+     "inputs": [
+      {
+       "tensor": "linear_3_DequantizeLinear_Output",
+       "op": "DequantizeLinear",
+       "inputs": [
+        {
+         "tensor": "linear_3_QuantizeLinear_Output",
+         "op": "QuantizeLinear",
+         "inputs": [
+          {
+           "tensor": "linear_3",
+           "op": "Gemm"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "flag_logit": {
+     "tensor": "flag_logit",
+     "op": "DequantizeLinear",
+     "inputs": [
+      {
+       "tensor": "flag_logit_QuantizeLinear_Output",
+       "op": "QuantizeLinear",
+       "inputs": [
+        {
+         "tensor": "flag_logit_QuantizeLinear_Input",
+         "op": "Gemm",
+         "inputs": [
+          {
+           "tensor": "silu_64_DequantizeLinear_Output",
+           "op": "DequantizeLinear"
+          },
+          {
+           "tensor": "head.flag_head.weight_DequantizeLinear_Output",
+           "op": "DequantizeLinear"
+          },
+          {
+           "tensor": "head.flag_head.bias",
+           "op": "DequantizeLinear"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "autospeed_fp32.onnx": {
+   "sha256": "adff7dd9fa9c2d306d9228a87edcf2ae256edbdc9e4b9541fd471880aa5c1451",
+   "size_bytes": 38015647,
+   "ir_version": 10,
+   "opset": [
+    [
+     "ai.onnx",
+     18
+    ]
+   ],
+   "producer": "pytorch 2.10.0+cu128",
+   "doc_string": "",
+   "metadata_props": {},
+   "inputs": [
+    {
+     "name": "input",
+     "elem_type": "FLOAT",
+     "shape": [
+      "batch_size",
+      3,
+      512,
+      1024
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "elem_type": "FLOAT",
+     "shape": [
+      "batch_size",
+      8,
+      10752
+     ]
+    }
+   ],
+   "node_count": 315,
+   "parameter_count": 9332426,
+   "external_data_tensors": [],
+   "custom_op_domains": [],
+   "op_counts": {
+    "Conv": 78,
+    "Mul": 77,
+    "Sigmoid": 72,
+    "Concat": 27,
+    "Add": 14,
+    "Reshape": 13,
+    "Split": 8,
+    "ReduceMean": 4,
+    "Squeeze": 4,
+    "Transpose": 4,
+    "MaxPool": 3,
+    "MatMul": 2,
+    "Softmax": 2,
+    "Resize": 2,
+    "Sub": 2,
+    "Shape": 1,
+    "Unsqueeze": 1,
+    "Div": 1
+   },
+   "output_subgraphs": {
+    "output": {
+     "tensor": "output",
+     "op": "Concat",
+     "inputs": [
+      {
+       "tensor": "mul_924",
+       "op": "Mul",
+       "inputs": [
+        {
+         "tensor": "cat_17",
+         "op": "Concat",
+         "inputs": [
+          {
+           "tensor": "div",
+           "op": "Div"
+          },
+          {
+           "tensor": "sub_291",
+           "op": "Sub"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tensor": "sigmoid",
+       "op": "Sigmoid",
+       "inputs": [
+        {
+         "tensor": "split_with_sizes_2_split_1",
+         "op": "Split",
+         "inputs": [
+          {
+           "tensor": "cat_16",
+           "op": "Concat"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "autospeed_int8.onnx": {
+   "sha256": "97e78ce4eba2228ae30c16669ce0338314d57f54f7664b8ddbd41746d0bd9abd",
+   "size_bytes": 11080280,
+   "ir_version": 10,
+   "opset": [
+    [
+     "ai.onnx",
+     18
+    ]
+   ],
+   "producer": "onnx.quantize 0.1.0",
+   "doc_string": "",
+   "metadata_props": {
+    "onnx.infer": "onnxruntime.quant"
+   },
+   "inputs": [
+    {
+     "name": "input",
+     "elem_type": "FLOAT",
+     "shape": [
+      "batch_size",
+      3,
+      512,
+      1024
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "elem_type": "FLOAT",
+     "shape": [
+      "batch_size",
+      8,
+      10752
+     ]
+    }
+   ],
+   "node_count": 1070,
+   "parameter_count": 9536780,
+   "external_data_tensors": [],
+   "custom_op_domains": [],
+   "op_counts": {
+    "DequantizeLinear": 456,
+    "QuantizeLinear": 299,
+    "Conv": 78,
+    "Mul": 77,
+    "Sigmoid": 72,
+    "Concat": 27,
+    "Add": 14,
+    "Reshape": 13,
+    "Split": 8,
+    "Transpose": 4,
+    "ReduceMean": 4,
+    "Squeeze": 4,
+    "MaxPool": 3,
+    "MatMul": 2,
+    "Softmax": 2,
+    "Resize": 2,
+    "Sub": 2,
+    "Shape": 1,
+    "Unsqueeze": 1,
+    "Div": 1
+   },
+   "output_subgraphs": {
+    "output": {
+     "tensor": "output",
+     "op": "Concat",
+     "inputs": [
+      {
+       "tensor": "mul_924",
+       "op": "Mul",
+       "inputs": [
+        {
+         "tensor": "cat_17",
+         "op": "Concat",
+         "inputs": [
+          {
+           "tensor": "div",
+           "op": "Div"
+          },
+          {
+           "tensor": "sub_291",
+           "op": "Sub"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tensor": "sigmoid",
+       "op": "Sigmoid",
+       "inputs": [
+        {
+         "tensor": "split_with_sizes_2_split_1_DequantizeLinear_Output",
+         "op": "DequantizeLinear",
+         "inputs": [
+          {
+           "tensor": "split_with_sizes_2_split_1_QuantizeLinear_Output",
+           "op": "QuantizeLinear"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "autosteer_fp32.onnx": {
+   "sha256": "770d26f431467bbcc7fe3e794411cac36d8dfbd1658e4eb4a37d48342db7cbf6",
+   "size_bytes": 33266514,
+   "ir_version": 10,
+   "opset": [
+    [
+     "ai.onnx",
+     18
+    ]
+   ],
+   "producer": "pytorch 2.11.0+cu130",
+   "doc_string": "",
+   "metadata_props": {},
+   "inputs": [
+    {
+     "name": "input",
+     "elem_type": "FLOAT",
+     "shape": [
+      "batch_size",
+      3,
+      512,
+      1024
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "name": "lane_value",
+     "elem_type": "FLOAT",
+     "shape": [
+      "batch_size",
+      1,
+      64,
+      1
+     ]
+    },
+    {
+     "name": "height",
+     "elem_type": "FLOAT",
+     "shape": [
+      "batch_size",
+      1,
+      64,
+      1
+     ]
+    }
+   ],
+   "node_count": 201,
+   "parameter_count": 8216234,
+   "external_data_tensors": [],
+   "custom_op_domains": [],
+   "op_counts": {
+    "Mul": 52,
+    "Sigmoid": 46,
+    "Conv": 44,
+    "Concat": 14,
+    "Add": 9,
+    "Reshape": 7,
+    "ReduceMean": 4,
+    "Squeeze": 4,
+    "Split": 4,
+    "MaxPool": 3,
+    "Resize": 3,
+    "Transpose": 2,
+    "MatMul": 2,
+    "Softmax": 2,
+    "Shape": 1,
+    "Expand": 1,
+    "Cast": 1,
+    "ReduceSum": 1,
+    "Div": 1
+   },
+   "output_subgraphs": {
+    "lane_value": {
+     "tensor": "lane_value",
+     "op": "Div",
+     "inputs": [
+      {
+       "tensor": "sum_1",
+       "op": "ReduceSum",
+       "inputs": [
+        {
+         "tensor": "mul_423",
+         "op": "Mul",
+         "inputs": [
+          {
+           "tensor": "softmax_1",
+           "op": "Softmax"
+          },
+          {
+           "tensor": "convert_element_type_default",
+           "op": "Cast"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "height": {
+     "tensor": "height",
+     "op": "Mul",
+     "inputs": [
+      {
+       "tensor": "conv2d_39",
+       "op": "Conv",
+       "inputs": [
+        {
+         "tensor": "silu_44",
+         "op": "Mul",
+         "inputs": [
+          {
+           "tensor": "conv2d_38",
+           "op": "Conv"
+          },
+          {
+           "tensor": "val_396",
+           "op": "Sigmoid"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tensor": "val_397",
+       "op": "Sigmoid",
+       "inputs": [
+        {
+         "tensor": "conv2d_39",
+         "op": "Conv",
+         "inputs": [
+          {
+           "tensor": "silu_44",
+           "op": "Mul"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "autosteer_int8.onnx": {
+   "sha256": "7bef4ae9cb1fadd213c747198d6ccc93372e03aa6c263144c5cf75919bf6a607",
+   "size_bytes": 9085835,
+   "ir_version": 10,
+   "opset": [
+    [
+     "ai.onnx",
+     20
+    ]
+   ],
+   "producer": "pytorch 2.11.0+cu130",
+   "doc_string": "",
+   "metadata_props": {},
+   "inputs": [
+    {
+     "name": "input_0",
+     "elem_type": "FLOAT",
+     "shape": [
+      1,
+      3,
+      512,
+      1024
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output_xp",
+     "elem_type": "FLOAT",
+     "shape": [
+      1,
+      1,
+      64,
+      1
+     ]
+    },
+    {
+     "name": "output_h_vector",
+     "elem_type": "FLOAT",
+     "shape": [
+      1,
+      1,
+      64,
+      1
+     ]
+    }
+   ],
+   "node_count": 472,
+   "parameter_count": 8216451,
+   "external_data_tensors": [],
+   "custom_op_domains": [],
+   "op_counts": {
+    "DequantizeLinear": 163,
+    "QuantizeLinear": 118,
+    "Mul": 52,
+    "Sigmoid": 46,
+    "Conv": 44,
+    "Add": 9,
+    "Reshape": 7,
+    "Concat": 7,
+    "ReduceMean": 4,
+    "Squeeze": 4,
+    "Split": 4,
+    "MaxPool": 3,
+    "Resize": 3,
+    "Transpose": 2,
+    "MatMul": 2,
+    "Softmax": 2,
+    "ReduceSum": 1,
+    "Div": 1
+   },
+   "output_subgraphs": {
+    "output_xp": {
+     "tensor": "output_xp",
+     "op": "Div",
+     "inputs": [
+      {
+       "tensor": "sum_1",
+       "op": "ReduceSum",
+       "inputs": [
+        {
+         "tensor": "mul_5",
+         "op": "Mul",
+         "inputs": [
+          {
+           "tensor": "softmax_1",
+           "op": "Softmax"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "output_h_vector": {
+     "tensor": "output_h_vector",
+     "op": "Mul",
+     "inputs": [
+      {
+       "tensor": "dequantize_per_tensor_176",
+       "op": "DequantizeLinear",
+       "inputs": [
+        {
+         "tensor": "quantize_per_tensor_117",
+         "op": "QuantizeLinear",
+         "inputs": [
+          {
+           "tensor": "conv2d_39",
+           "op": "Conv"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tensor": "val_561",
+       "op": "Sigmoid",
+       "inputs": [
+        {
+         "tensor": "dequantize_per_tensor_176",
+         "op": "DequantizeLinear",
+         "inputs": [
+          {
+           "tensor": "quantize_per_tensor_117",
+           "op": "QuantizeLinear"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ }
+}
