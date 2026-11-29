@@ -215,9 +215,36 @@ def cluster_points(points: np.ndarray, gap: float, min_points: int) -> list[np.n
         return []
     d = np.hypot(np.diff(points[:, 0]), np.diff(points[:, 1]))
     breaks = np.nonzero(d > gap)[0] + 1
-    clusters = [c for c in np.split(points, breaks) if len(c) >= min_points]
-    # merge the first and last cluster when the scan wraps around (360 deg sensors)
-    return clusters
+    raw = [c for c in np.split(points, breaks) if len(c) >= min_points]
+    return merge_collinear(raw)
+
+
+def _line_residual(pts: np.ndarray) -> float:
+    """Max perpendicular distance of ``pts`` from their principal (PCA) line."""
+    if len(pts) < 3:
+        return 0.0
+    c = pts - pts.mean(axis=0)
+    _, _, vt = np.linalg.svd(c, full_matrices=False)
+    return float(np.max(np.abs(c @ vt[1])))
+
+
+def merge_collinear(clusters: list[np.ndarray], max_gap: float = 1.0, max_residual: float = 0.12,
+                    min_len: float = 0.08) -> list[np.ndarray]:
+    """Re-join scan-adjacent pieces of one straight surface (a wall or barrier seen at grazing incidence,
+    where consecutive returns spread far apart). A round object (a person) does not fit the line."""
+    out: list[np.ndarray] = []
+    for c in clusters:
+        if out:
+            prev = out[-1]
+            gap = float(np.hypot(*(c[0] - prev[-1])))
+            span_prev = float(np.hypot(*(prev[-1] - prev[0])))
+            span_c = float(np.hypot(*(c[-1] - c[0])))
+            if gap <= max_gap and span_prev >= min_len and span_c >= min_len and \
+                    _line_residual(np.vstack([prev, c])) <= max_residual:
+                out[-1] = np.vstack([prev, c])
+                continue
+        out.append(c)
+    return out
 
 
 def convex_hull(points: np.ndarray) -> np.ndarray:
@@ -499,7 +526,10 @@ class ObstacleTracker:
             if i not in used_t:
                 t.misses += 1
         # delete stale tracks (camera-only tracks may be refreshed by the camera)
-        self.tracks = [t for t in self.tracks if now - max(t.last_update, t.last_camera) <= cfg.max_coast]
+        # LiDAR tracks are kept alive by LiDAR only (camera evidence must not let a lost track coast away);
+        # camera-only tracks by the camera
+        self.tracks = [t for t in self.tracks
+                       if now - (max(t.last_update, t.last_camera) if t.camera_only else t.last_update) <= cfg.max_coast]
         self._update_motion_state(now)
         return clusters
 
@@ -540,7 +570,7 @@ class ObstacleTracker:
         for t in cand:
             pts = t.hull if len(t.hull) else t.pos[None, :]
             rel = to_rel(np.vstack([pts, t.pos[None, :]]))
-            rel = rel[rel[:, 0] > 0.2]
+            rel = rel[(rel[:, 0] > 0.2) & (np.hypot(rel[:, 0], rel[:, 1]) < 30.0)]
             if len(rel) == 0:
                 spans.append(None)
                 continue

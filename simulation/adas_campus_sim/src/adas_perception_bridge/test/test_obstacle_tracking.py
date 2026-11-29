@@ -306,7 +306,7 @@ def test_one_vehicle_box_labels_every_cluster_of_the_car(tmp_path):
         tr.update_scan(np.vstack([seg_a, seg_b]), (0.0, 0.0), t)
         t += 0.2
     t -= 0.2
-    assert len(tr.tracks) == 2
+    assert len(tr.tracks) >= 1                       # collinear pieces of the side may be re-joined into one cluster
     Hi = np.linalg.inv(H_SIM)
     (ua, va), (ub, vb) = ground_to_pixel(Hi, np.array([[10.0, -0.8], [12.6, -2.6]]))
     box = (min(ua, ub) - 30, min(va, vb) - 80, max(ua, ub) + 30, max(va, vb))
@@ -423,3 +423,28 @@ def test_person_box_does_not_label_the_barrier_next_to_the_person(tmp_path):
     outs = {round(o.position[1]): o for o in tr.outputs(EGO, 2.05, t + 0.2)}
     assert outs[0].semantic_class == PERSON
     assert outs[-1].semantic_class != PERSON
+
+
+def test_wall_seen_end_on_is_one_cluster_but_person_next_to_it_is_not():
+    from adas_perception_bridge.obstacle_tracking import cluster_points
+    # barrier along the road seen from far away: returns spread 0.5-0.8 m apart along one line
+    xs = np.array([10.0, 10.1, 10.2, 10.8, 10.9, 11.0, 11.7, 11.8, 11.9, 12.6, 12.7])
+    wall = np.column_stack([xs, np.full(len(xs), 2.05)])
+    assert len(cluster_points(wall, 0.35, 2)) == 1
+    person = circle(9.5, 2.55)                     # just beside the near end of the wall, 0.5 m off its line
+    pts = np.vstack([person, wall])
+    pts = pts[np.argsort(np.arctan2(pts[:, 1], pts[:, 0]))]   # scan order
+    cl = cluster_points(pts, 0.35, 2)
+    assert len(cl) == 2 and min(len(c) for c in cl) == len(person)
+
+
+def test_lost_lidar_track_is_not_kept_alive_by_the_camera(tmp_path):
+    calib = load_calibration(write_calib(tmp_path), ["SIMULATION ONLY"], (640, 480))
+    tr = ObstacleTracker(TrackerConfig(max_coast=1.0))
+    t = run(tr, [(9.0, 0.5)] * 6)
+    box = person_box(H_SIM, 9.0, 0.5)
+    for k in range(1, 12):                               # LiDAR lost, camera keeps seeing the box
+        tt = t + 0.2 * k
+        tr.update_scan(np.zeros((0, 2)), (0, 0), tt)
+        tr.add_camera([CameraObservation("CAMERA_YOLO", PERSON, 0.9, *box, tt)], calib, EGO, 480, tt)
+    assert all(tk.camera_only for tk in tr.tracks)       # the old LiDAR track is gone; the camera keeps a person
