@@ -101,7 +101,7 @@ class ObstacleTrackerNode(Node):
         self.assoc_stats = {"associated": 0, "camera_only": 0, "ignored": 0, "rej_behind": 0, "rej_u": 0, "rej_row": 0}
         self.camera_msgs: dict[str, int] = {}
         self.camera_boxes: dict[str, int] = {}
-        self.create_timer(5.0, self._log_stats)
+        self.create_timer(2.0, self._log_stats)
 
         self.create_subscription(LaserScan, "/scan", self._on_scan, qos_profile_sensor_data)
         self.create_subscription(Detection2DArray, "/perception/detections",
@@ -145,6 +145,13 @@ class ObstacleTrackerNode(Node):
         self._publish(msg.header.stamp, now)
 
     def _log_stats(self) -> None:
+        if self.ego is not None:
+            now = self._now()
+            desc = []
+            for o in self.tracker.outputs(self.ego, self.front_x, now)[:6]:
+                desc.append(f"#{o.id} {o.semantic_class} ({o.position[0]:.1f},{o.position[1]:.1f}) ext {o.extent:.1f} "
+                            f"{o.motion} {o.speed:.2f}m/s{' CONFLICT' if o.sensor_conflict else ''}")
+            self.get_logger().info(f"[TRACKER] ego ({self.ego[0]:.1f},{self.ego[1]:.1f}) tracks: " + "; ".join(desc))
         self.get_logger().info(
             f"[TRACKER] tracks={len(self.tracker.tracks)} camera msgs={self.camera_msgs} boxes={self.camera_boxes} "
             f"association={self.assoc_stats}", throttle_duration_sec=4.0)

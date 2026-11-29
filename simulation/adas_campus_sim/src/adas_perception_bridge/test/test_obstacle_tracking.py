@@ -388,3 +388,19 @@ def test_person_beside_a_barrier_is_not_merged_into_it():
         tr.update_scan(np.vstack([wall, person]), (0.0, 0.0), t)
         t += 0.2
     assert len(tr.tracks) == 2
+
+
+def test_barrier_split_in_the_middle_at_grazing_incidence_stays_one_track():
+    tr = ObstacleTracker()
+    full = np.column_stack([np.full(40, 4.0), np.linspace(-3.0, 0.2, 40)])
+    t = 0.0
+    for _ in range(6):
+        tr.update_scan(full, (0.0, 1.6), t)
+        t += 0.2
+    # close by, the face splits into two pieces with a 0.75 m gap; one keeps the track, the other must merge
+    a = np.column_stack([np.full(12, 4.0), np.linspace(-0.8, 0.2, 12)])
+    b = np.column_stack([np.full(12, 4.0), np.linspace(-2.65, -1.55, 12)])
+    for _ in range(5):
+        tr.update_scan(np.vstack([b, a]), (0.0, 1.6), t)
+        t += 0.2
+    assert len(tr.tracks) == 1

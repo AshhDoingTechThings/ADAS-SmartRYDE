@@ -320,6 +320,8 @@ class Track:
     stationary_since: Optional[float] = None
     observed: list[float] = field(default_factory=list)      # stamps of hits (for detection confidence)
     conflict_latched: str = ""        # first conflict seen on this track (kept for the track's lifetime)
+    max_extent: float = 0.0           # largest observed size (a large object stays large when seen in pieces)
+    prev_hull: np.ndarray = field(default_factory=lambda: np.zeros((0, 2)))   # outline before this scan
 
     @property
     def pos(self) -> np.ndarray:
@@ -382,6 +384,7 @@ class ObstacleTracker:
         P = np.diag([pos_std ** 2, pos_std ** 2, 1.0, 1.0])
         t = Track(self._next_id, np.array([c[0], c[1], 0.0, 0.0]), P, now, now, now, radius, extent, hull,
                   camera_only=camera_only)
+        t.max_extent = extent
         t.observed.append(now)
         self._next_id += 1
         self.tracks.append(t)
@@ -469,7 +472,9 @@ class ObstacleTracker:
                 t.x[2:] = 0.0
                 t.P[2:, 2:] = np.eye(2) * 1.0
                 t.vel_hist.clear()
+            t.prev_hull = t.hull
             t.radius, t.extent, t.hull = c.radius, c.extent, convex_hull(c.points)
+            t.max_extent = max(t.max_extent, c.extent)
         for j, c in enumerate(clusters):
             if j in used_c:
                 continue
@@ -477,11 +482,13 @@ class ObstacleTracker:
             # incidence) joins that track's outline instead of becoming a new, unclassified track.
             host = None
             for t in self.tracks:
-                if len(t.hull) and t.last_update == now and t.extent > cfg.person_max_extent:
-                    d = np.min(np.hypot(c.points[:, None, 0] - t.hull[None, :, 0], c.points[:, None, 1] - t.hull[None, :, 1]))
-                    if d < cfg.fragment_merge_distance and _continues_an_edge(t.hull, c.points):
-                        host = t
-                        break
+                if not len(t.hull) or t.last_update != now or t.max_extent <= cfg.person_max_extent:
+                    continue
+                outline = convex_hull(np.vstack([t.hull, t.prev_hull])) if len(t.prev_hull) else t.hull
+                d = np.min(np.hypot(c.points[:, None, 0] - outline[None, :, 0], c.points[:, None, 1] - outline[None, :, 1]))
+                if d < cfg.fragment_merge_distance and _continues_an_edge(outline, c.points):
+                    host = t
+                    break
             if host is not None:
                 host.hull = convex_hull(np.vstack([host.hull, c.points]))
                 continue
