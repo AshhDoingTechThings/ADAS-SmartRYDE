@@ -65,7 +65,8 @@ class DecisionConfig:
     approach_speed: float = 0.30
     bypass_speed: float = 0.30
     comfort_decel: float = 0.25             # m/s^2 for the stop profile
-    corridor_margin_person: float = 0.9     # corridor half width = footprint half width + this (persons)
+    corridor_margin_person: float = 1.3     # corridor half width = footprint hw + this + 2 sigma (persons); must
+                                            # exceed the 1.0 m human clearance (+ margin for estimation error)
     corridor_margin_object: float = 0.4
     detection_range: float = 14.0           # route distance ahead considered [m]
     prediction_window: float = 6.0          # s of prediction checked against the corridor
@@ -230,7 +231,8 @@ class PedestrianBehavior:
         total = float(cumulative_s(route)[-1])
         out: list[_Relevant] = []
         for ob in inp.obstacles:
-            hw = fp.hw + (cfg.corridor_margin_person if ob.person_like else cfg.corridor_margin_object)
+            hw = fp.hw + (cfg.corridor_margin_person + 2.0 * ob.position_std if ob.person_like
+                          else cfg.corridor_margin_object)
             sl = project_many(route, ob.body_points())
             ahead = (sl[:, 0] > s_bumper - 0.3) & (sl[:, 0] < min(s_bumper + cfg.detection_range, total + 0.5))
             inside = ahead & (np.abs(sl[:, 1]) <= hw)

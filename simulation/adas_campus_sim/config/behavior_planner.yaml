@@ -28,7 +28,7 @@ behavior_planner:
       approach_speed: 0.30
       bypass_speed: 0.30
       comfort_decel: 0.25          # [m/s^2] stop profile
-      corridor_margin_person: 0.9  # [m] route corridor half width = footprint half width + this
+      corridor_margin_person: 1.3  # [m] route corridor half width = footprint hw + this + 2 sigma (> human clearance)
       corridor_margin_object: 0.4
       detection_range: 14.0        # [m]
       prediction_window: 6.0       # [s]

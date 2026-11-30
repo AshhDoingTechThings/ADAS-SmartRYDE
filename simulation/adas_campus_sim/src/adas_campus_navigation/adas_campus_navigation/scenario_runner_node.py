@@ -844,8 +844,11 @@ class ScenarioRunner(Node):
         spd = 0.0
         if len(hist) >= 2 and hist[-1][0] - hist[0][0] > 0.3:
             spd = math.hypot(hist[-1][1] - hist[0][1], hist[-1][2] - hist[0][2]) / (hist[-1][0] - hist[0][0])
-        ahead = (pos[0] - x) * math.cos(yaw) + (pos[1] - y) * math.sin(yaw) > -3.0
-        if bstate in ("BYPASS_LEFT", "BYPASS_RIGHT", "PASSING_OBSTACLE") and ahead and spd > 0.2:
+        # the vehicle is not fully behind the cart: its farthest-forward point (centre + 1.2 m half length)
+        # is ahead of the cart's rear (-0.4 m); counted only while the cart actually moves in a bypass
+        ahead = (pos[0] - x) * math.cos(yaw) + (pos[1] - y) * math.sin(yaw) > -1.6
+        if bstate in ("BYPASS_LEFT", "BYPASS_RIGHT", "PASSING_OBSTACLE") and ahead and spd > 0.2 \
+                and self.speed(0.5) > 0.1:
             self.actor_ahead_violations[name] = self.actor_ahead_violations.get(name, 0) + 1
 
     def _cart_front_x(self) -> float:

@@ -390,3 +390,16 @@ def test_static_barrier_occupancy_is_its_hull_not_an_enclosing_circle():
     res = planner().validate_path(gap_path, 0.3, [barrier], ctx(), object_clearance=0.4)
     assert res.valid, res.reasons
     assert res.min_obstacle_clearance >= 0.4
+
+
+def test_person_within_clearance_distance_of_the_route_is_relevant():
+    """Body 1.4 m off the route: the cart's footprint (0.7 m) would pass at 0.7 m < 1.0 m clearance."""
+    b = make_behavior()
+    p = person(1, 25.0, -1.65, std=0.1)
+    out = tick(b, 0.0, [p], x=10.0, speed=0.5)
+    out = tick(b, 0.1, [p], x=10.0, speed=0.5)
+    assert out.obstacle_in_route and out.state in (APPROACH, ASSESS, YIELD)
+    far = person(2, 25.0, -3.6)                      # on the footpath: not in the corridor
+    b2 = make_behavior()
+    out = tick(b2, 0.0, [far], x=10.0, speed=0.5)
+    assert out.state == FOLLOW
