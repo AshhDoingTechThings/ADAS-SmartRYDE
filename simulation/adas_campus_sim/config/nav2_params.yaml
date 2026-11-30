@@ -312,7 +312,16 @@ lifecycle_manager_localization:
     use_sim_time: true
     autostart: true
     bond_timeout: 10.0
-    node_names: ["map_server", "amcl", "filter_mask_server", "costmap_filter_info_server", "behavior_filter_info_server"]
+    node_names: ["map_server", "amcl", "filter_mask_server", "costmap_filter_info_server"]
+
+# Separate manager for the behaviour keep-out filter: a slow or failed bring-up of this optional node must never
+# abort localization (it did once under load when it shared lifecycle_manager_localization).
+lifecycle_manager_behavior:
+  ros__parameters:
+    use_sim_time: true
+    autostart: true
+    bond_timeout: 10.0
+    node_names: ["behavior_filter_info_server"]
 
 lifecycle_manager_navigation:
   ros__parameters:

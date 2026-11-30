@@ -199,6 +199,8 @@ def _setup(context, *args, **kwargs):
                  output="log", parameters=[nav_yaml]),
             Node(package="nav2_map_server", executable="costmap_filter_info_server", name="behavior_filter_info_server",
                  output="log", parameters=[nav_yaml]),
+            Node(package="nav2_lifecycle_manager", executable="lifecycle_manager", name="lifecycle_manager_behavior",
+                 output="log", parameters=[nav_yaml]),
             Node(package="nav2_amcl", executable="amcl", name="amcl", output="log",
                  parameters=[nav_yaml, {"initial_pose.x": sx, "initial_pose.y": sy, "initial_pose.yaw": syaw}]),
             Node(package="nav2_lifecycle_manager", executable="lifecycle_manager", name="lifecycle_manager_localization",
