@@ -489,3 +489,23 @@ def test_class_is_kept_while_the_object_is_out_of_camera_view(tmp_path):
                       tt)
     o = tr.outputs(beside, 2.05, t + 0.5 + 200.0)[0]
     assert o.semantic_class == "VEHICLE" and not o.person_possible
+
+
+def test_moving_vehicle_with_changing_outline_is_detected_as_moving():
+    """An oncoming cart passing beside the sensor: its visible outline changes (front, then side), but the
+    point set translates - it must stay MOVING, not be reset to stationary by the outline changes."""
+    tr = ObstacleTracker()
+    t, motions = 0.0, []
+    for k in range(40):
+        cx = 14.0 - 0.6 * 0.2 * k                         # 0.6 m/s towards -x, 2 m to the left
+        if k < 15:                                         # front face only (1.2 m)
+            pts = np.column_stack([np.full(15, cx - 1.2), np.linspace(1.4, 2.6, 15)])
+        else:                                              # front + side (outline grows to ~2.7 m)
+            side = np.column_stack([np.linspace(cx - 1.2, cx + 1.2, 25), np.full(25, 1.4)])
+            pts = np.vstack([np.column_stack([np.full(10, cx - 1.2), np.linspace(1.4, 2.6, 10)]), side])
+        tr.update_scan(pts, (0.0, 0.0), t)
+        o = tr.outputs(EGO, 2.05, t)
+        if o and k > 10:
+            motions.append(o[0].motion)
+        t += 0.2
+    assert motions.count("STATIONARY") == 0, motions

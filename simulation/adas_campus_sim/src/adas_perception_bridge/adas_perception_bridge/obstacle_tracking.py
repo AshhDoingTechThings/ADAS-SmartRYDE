@@ -65,6 +65,7 @@ class TrackerConfig:
     person_max_extent: float = 1.2       # m: larger clusters labelled PERSON raise a conflict (group?)
     fragment_merge_distance: float = 0.5 # m: a cluster this close to a large tracked object's outline is a fragment
     conflict_motion_time: float = 1.0    # s of continuous motion before "static label but moving" is a conflict
+    rigid_motion_shift: float = 0.3      # m point-set translation over ~1 s that marks a genuinely moving object
     camera_only_max_range: float = 15.0  # m
     camera_only_std_frac: float = 0.30   # position std of camera-only tracks as a fraction of range
     camera_u_tolerance: float = 25.0     # px around the box edges
@@ -271,6 +272,22 @@ def convex_hull(points: np.ndarray) -> np.ndarray:
     return np.array(lower[:-1] + upper[:-1])
 
 
+def _rigid_shift(hist: list, pts: np.ndarray, now: float, min_age: float = 0.8) -> float:
+    """Displacement of a cluster's points against the same track ~1 s earlier (30th percentile of the nearest-
+    neighbour distances, the smaller of both directions). A static object whose visible outline grows or shrinks
+    keeps one direction near zero; a translating (moving) object shows the shift in both directions."""
+    old = [h for h in hist if now - h[0] >= min_age]
+    if not old or len(pts) == 0:
+        return 0.0
+    q = old[-1][1]
+    if len(q) == 0:
+        return 0.0
+    d = np.hypot(pts[:, None, 0] - q[None, :, 0], pts[:, None, 1] - q[None, :, 1])
+    fwd = float(np.percentile(d.min(axis=1), 30))
+    bwd = float(np.percentile(d.min(axis=0), 30))
+    return min(fwd, bwd)
+
+
 def _continues_an_edge(hull: np.ndarray, pts: np.ndarray, max_perp: float = 0.2, max_beyond: float = 1.2) -> bool:
     """Do ``pts`` lie on the continuation of one edge of ``hull`` (within ``max_perp`` of the line, at most
     ``max_beyond`` past the edge's ends)? Distinguishes a split-off piece of a wall/car side from an object
@@ -351,6 +368,8 @@ class Track:
     conflict_latched: str = ""        # first conflict seen on this track (kept for the track's lifetime)
     max_extent: float = 0.0           # largest observed size (a large object stays large when seen in pieces)
     moving_since: Optional[float] = None   # start of the current continuous above-threshold motion
+    pt_hist: list = field(default_factory=list)   # (stamp, points) of recent associated clusters (map frame)
+    rigid_moving: bool = False        # the point set translates (a moving object), not just a changing outline
     prev_hull: np.ndarray = field(default_factory=lambda: np.zeros((0, 2)))   # outline before this scan
 
     @property
@@ -496,8 +515,11 @@ class ObstacleTracker:
                 t.camera_only = False
             large = max(c.extent, t.extent) > cfg.person_max_extent
             shape_changed = abs(c.extent - t.extent) > (0.10 if large else 0.25)
+            t.rigid_moving = _rigid_shift(t.pt_hist, c.points, now) > cfg.rigid_motion_shift
+            t.pt_hist.append((now, c.points))
+            t.pt_hist = [h for h in t.pt_hist if now - h[0] <= 1.6]
             self._update(t, c.centroid, r_std, now)
-            if shape_changed:
+            if shape_changed and not t.rigid_moving:
                 # more (or less) of the object became visible: the centroid jump is not motion
                 t.x[2:] = 0.0
                 t.P[2:, 2:] = np.eye(2) * 1.0
@@ -536,7 +558,8 @@ class ObstacleTracker:
         return clusters
 
     def _stationary_limit(self, t: Track) -> float:
-        base = self.cfg.stationary_speed_large if t.max_extent > self.cfg.person_max_extent else self.cfg.stationary_speed
+        large = t.max_extent > self.cfg.person_max_extent and not t.rigid_moving
+        base = self.cfg.stationary_speed_large if large else self.cfg.stationary_speed
         return base * (1.5 if t.stationary_since is not None else 1.0)
 
     def _update_motion_state(self, now: float) -> None:
