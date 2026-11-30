@@ -509,3 +509,22 @@ def test_moving_vehicle_with_changing_outline_is_detected_as_moving():
             motions.append(o[0].motion)
         t += 0.2
     assert motions.count("STATIONARY") == 0, motions
+
+
+def test_vehicle_sliding_past_beside_the_sensor_stays_moving():
+    """Approach head-on (stable 1.2 m front), then only the side face is visible while it slides past."""
+    tr = ObstacleTracker()
+    t, motions = 0.0, []
+    for k in range(45):
+        cx = 12.0 - 0.6 * 0.2 * k
+        if cx - 1.2 > 1.0:                                  # front face visible
+            pts = np.column_stack([np.full(15, cx - 1.2), np.linspace(1.4, 2.6, 15)])
+        else:                                               # beside the sensor: side face only, outline changes
+            lo, hi = max(cx - 1.2, -1.5), cx + 1.2
+            pts = np.column_stack([np.linspace(lo, hi, 25), np.full(25, 1.4)])
+        tr.update_scan(pts, (0.0, 0.0), t)
+        o = tr.outputs(EGO, 2.05, t)
+        if o and 12 <= k <= 40:
+            motions.append(o[0].motion)
+        t += 0.2
+    assert motions.count("STATIONARY") == 0, motions

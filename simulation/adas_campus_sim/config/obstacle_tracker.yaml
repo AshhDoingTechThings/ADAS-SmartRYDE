@@ -40,3 +40,5 @@ obstacle_tracker:
     fragment_merge_distance: 0.5   # m: cluster this close to a large tracked object is a fragment of it
     conflict_motion_time: 1.0      # s of continuous motion before "static label but moving" counts as a conflict
     rigid_motion_shift: 0.3        # m point-set translation over ~1 s that marks a genuinely moving object
+    moving_latch_speed: 0.4        # m/s with a stable outline for 3 updates marks a genuinely moving object
+    moving_latch_time: 3.0         # s it stays moving through outline changes (vehicle sliding past the sensor)

@@ -66,6 +66,8 @@ class TrackerConfig:
     fragment_merge_distance: float = 0.5 # m: a cluster this close to a large tracked object's outline is a fragment
     conflict_motion_time: float = 1.0    # s of continuous motion before "static label but moving" is a conflict
     rigid_motion_shift: float = 0.3      # m point-set translation over ~1 s that marks a genuinely moving object
+    moving_latch_speed: float = 0.4      # m/s with a stable outline for 3 updates -> genuinely moving
+    moving_latch_time: float = 3.0       # s a genuinely moving object is kept moving through outline changes
     camera_only_max_range: float = 15.0  # m
     camera_only_std_frac: float = 0.30   # position std of camera-only tracks as a fraction of range
     camera_u_tolerance: float = 25.0     # px around the box edges
@@ -370,6 +372,8 @@ class Track:
     moving_since: Optional[float] = None   # start of the current continuous above-threshold motion
     pt_hist: list = field(default_factory=list)   # (stamp, points) of recent associated clusters (map frame)
     rigid_moving: bool = False        # the point set translates (a moving object), not just a changing outline
+    stable_moving_count: int = 0      # consecutive updates moving with an unchanged outline
+    moving_latch_until: float = -1e9  # a genuinely moving object keeps moving (no outline resets) until then
     prev_hull: np.ndarray = field(default_factory=lambda: np.zeros((0, 2)))   # outline before this scan
 
     @property
@@ -519,7 +523,17 @@ class ObstacleTracker:
             t.pt_hist.append((now, c.points))
             t.pt_hist = [h for h in t.pt_hist if now - h[0] <= 1.6]
             self._update(t, c.centroid, r_std, now)
-            if shape_changed and not t.rigid_moving:
+            # A vehicle sliding past the sensor shows only its side (no point displacement along the surface,
+            # aperture problem) and an ever-changing outline. Clear motion observed with a STABLE outline, or
+            # rigid translation, latches "moving" for a few seconds so outline changes do not zero its velocity.
+            spd_now = float(np.hypot(*t.vel))
+            if not shape_changed and spd_now > cfg.moving_latch_speed:
+                t.stable_moving_count += 1
+            elif not shape_changed:
+                t.stable_moving_count = 0
+            if t.rigid_moving or t.stable_moving_count >= 3:
+                t.moving_latch_until = now + cfg.moving_latch_time
+            if shape_changed and now > t.moving_latch_until:
                 # more (or less) of the object became visible: the centroid jump is not motion
                 t.x[2:] = 0.0
                 t.P[2:, 2:] = np.eye(2) * 1.0
@@ -558,7 +572,8 @@ class ObstacleTracker:
         return clusters
 
     def _stationary_limit(self, t: Track) -> float:
-        large = t.max_extent > self.cfg.person_max_extent and not t.rigid_moving
+        large = t.max_extent > self.cfg.person_max_extent and not t.rigid_moving and \
+            t.last_update > t.moving_latch_until
         base = self.cfg.stationary_speed_large if large else self.cfg.stationary_speed
         return base * (1.5 if t.stationary_since is not None else 1.0)
 
