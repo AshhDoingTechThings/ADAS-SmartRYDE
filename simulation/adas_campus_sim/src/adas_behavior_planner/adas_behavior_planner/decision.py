@@ -189,6 +189,7 @@ class PedestrianBehavior:
     def _go(self, new: str, now: float, why: str) -> None:
         if new == FOLLOW:
             self._last_reject_key = None
+            self._static_validated_id = None
         if new != self.state:
             self.events.append((now, self.state, new, why))
             self.events = self.events[-300:]
@@ -518,12 +519,15 @@ class PedestrianBehavior:
         static_ok = (not ob.person_like and ob.motion == "STATIONARY" and not ob.conflict
                      and ob.tracking_confidence >= cfg.min_tracking_confidence and not self._sensor_reasons(inp))
         if static_ok and self.state in (DETECTED, APPROACH, ASSESS, YIELD, WAIT):
-            passing = self.state == APPROACH and getattr(self, "_static_validated_id", None) == ob.id
+            # hysteresis memory: kept for this object until it is behind the cart (or another object becomes
+            # primary); a failed tick still stops the cart, but resuming uses the continue threshold
+            passing = getattr(self, "_static_validated_id", None) == ob.id
             clearance = cfg.nav_object_clearance_continue if passing else cfg.nav_object_clearance
             nav = self.planner.validate_path(inp.active_route, cfg.approach_speed, inp.obstacles, ctx,
                                              object_clearance=clearance)
             nav_ok, nav_viol = nav.valid, list(nav.reasons)
-            self._static_validated_id = ob.id if nav_ok else None
+            if nav_ok:
+                self._static_validated_id = ob.id
             if nav_ok:
                 if self.state != APPROACH:
                     self._go(APPROACH, now, "GLOBAL_REPLAN_VALIDATED")

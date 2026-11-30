@@ -463,3 +463,29 @@ def test_transient_motion_noise_on_a_static_object_is_not_a_conflict(tmp_path):
         t += 0.2
     o = tr.outputs(EGO, 2.05, t)[0]
     assert not o.sensor_conflict and not o.person_possible
+
+
+def test_class_is_kept_while_the_object_is_out_of_camera_view(tmp_path):
+    """A labelled car beside the cart (outside the camera's field of view) keeps its class for minutes."""
+    calib = load_calibration(write_calib(tmp_path), ["SIMULATION ONLY"], (640, 480))
+    tr = ObstacleTracker()
+    car = np.column_stack([np.linspace(8.0, 12.0, 30), np.full(30, -1.5)])
+    t = 0.0
+    for _ in range(6):
+        tr.update_scan(car, (0.0, 0.0), t)
+        t += 0.2
+    Hi = np.linalg.inv(H_SIM)
+    (u1, v1), (u2, v2) = ground_to_pixel(Hi, np.array([[8.0, -1.5], [12.0, -1.5]]))
+    box = (min(u1, u2) - 10, min(v1, v2) - 80, max(u1, u2) + 10, max(v1, v2))
+    for k in range(3):
+        tr.add_camera([CameraObservation("CAMERA_SIM_SEMANTIC", "VEHICLE", 0.95, *box, t + 0.1 * k)], calib, EGO, 480,
+                      t + 0.1 * k)
+    # the cart drives alongside: the car is now beside it (outside the image); 200 s of empty camera frames
+    beside = (10.0, 0.0, 0.0)
+    for k in range(1000):
+        tt = t + 0.5 + 0.2 * k
+        tr.update_scan(car, (beside[0] + 2.1, 0.0), tt)
+        tr.add_camera([CameraObservation("CAMERA_SIM_SEMANTIC", "VEHICLE", 0.95, 0, 0, 1, 1, tt)], calib, beside, 480,
+                      tt)
+    o = tr.outputs(beside, 2.05, t + 0.5 + 200.0)[0]
+    assert o.semantic_class == "VEHICLE" and not o.person_possible

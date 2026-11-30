@@ -60,7 +60,7 @@ class TrackerConfig:
     person_speed_uncertainty: float = 0.30   # m/s growth of a person's occupancy disc
     person_growth_cap: float = 0.60      # m: max growth of a person's occupancy disc
     object_growth_cap: float = 0.30      # m: same for non-person objects
-    class_decay_s: float = 60.0          # s half-life of class evidence (object permanence when out of view)
+    class_decay_s: float = 60.0          # s half-life of class evidence while in view and unconfirmed
     class_min_evidence: float = 0.45     # evidence needed to commit to a class
     person_max_extent: float = 1.2       # m: larger clusters labelled PERSON raise a conflict (group?)
     fragment_merge_distance: float = 0.5 # m: a cluster this close to a large tracked object's outline is a fragment
@@ -555,7 +555,7 @@ class ObstacleTracker:
 
     # ------------------------------------------------------------------ camera
     def add_camera(self, observations: list[CameraObservation], calib: CalibrationRecord,
-                   ego: tuple[float, float, float], image_h: int, now: float) -> dict[str, int]:
+                   ego: tuple[float, float, float], image_h: int, now: float, image_w: int = 640) -> dict[str, int]:
         """Associate camera boxes with tracks through the ground homography (only if ``calib.valid``)."""
         stats = {"associated": 0, "camera_only": 0, "ignored": 0, "rej_behind": 0, "rej_u": 0, "rej_row": 0}
         if not calib.valid or calib.H is None:
@@ -672,6 +672,16 @@ class ObstacleTracker:
         for t in self.tracks:
             if t.id in per_track_persons:
                 t.persons_in_box_max = max(t.persons_in_box_max, per_track_persons[t.id])
+        # Object permanence: class evidence decays only while the object is in the camera's view and no box
+        # confirms it. Out of view (beside the cart, behind it) a confirmed class is kept.
+        confirmed = {id(t) for t in self.tracks if t.last_camera == now}
+        for k, t in enumerate(cand):
+            sp = spans[k]
+            in_view = sp is not None and sp[1] >= 0.0 and sp[0] <= image_w
+            if in_view and id(t) not in confirmed:
+                self._decay(t, now)
+            else:
+                t.evidence_stamp = now
         return stats
 
     def _decay(self, t: Track, now: float) -> None:
@@ -691,7 +701,6 @@ class ObstacleTracker:
     # ------------------------------------------------------------------ output
     def classify(self, t: Track, motion: str, spd: float, now: float) -> tuple[str, float, bool, bool, str]:
         """Returns (class, confidence, person_possible, conflict, conflict_reason)."""
-        self._decay(t, now)
         ev = dict(t.evidence)
         conflicts: list[str] = []
         cls, conf = UNKNOWN, 0.0

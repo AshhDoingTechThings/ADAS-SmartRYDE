@@ -183,7 +183,7 @@ class ObstacleTrackerNode(Node):
             obs.append(CameraObservation(source, cls, score, cx - d.bbox.size_x / 2, cy - d.bbox.size_y / 2,
                                          cx + d.bbox.size_x / 2, cy + d.bbox.size_y / 2, now))
         if obs:
-            st = self.tracker.add_camera(obs, self.calib, self.ego, self.image_height, now)
+            st = self.tracker.add_camera(obs, self.calib, self.ego, self.image_height, now, self.image_width)
             for k, v in st.items():
                 self.assoc_stats[k] = self.assoc_stats.get(k, 0) + v
 

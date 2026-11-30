@@ -52,7 +52,7 @@ barrier that is partly out of frame. A vehicle or barrier box labels every consi
 split in pieces). A person box labels its best match and other person-sized clusters, never the barrier or
 car the person stands next to. If the box bottom is not
 clipped by the image border, the foot row must also lie inside the band that corresponds to ±30 % range
-error. Matched boxes add class evidence, which decays with a 60 s half-life: a confirmed class persists while the camera cannot see the object (close range, beside the cart). Contradicting camera evidence raises a conflict immediately.
+error. Matched boxes add class evidence. Evidence decays (60 s half-life) only while the object is in the camera's view and no box confirms it; out of view (close range, beside or behind the cart) a confirmed class is kept. Contradicting camera evidence raises a conflict immediately.
 
 `load_calibration` accepts the record only if all of the following hold:
 
