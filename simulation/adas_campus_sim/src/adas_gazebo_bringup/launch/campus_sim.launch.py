@@ -219,8 +219,13 @@ def _setup(context, *args, **kwargs):
             Node(package="nav2_lifecycle_manager", executable="lifecycle_manager", name="lifecycle_manager_navigation",
                  output="log", parameters=[nav_yaml]),
         ]
-        actions.append(TimerAction(period=8.0, actions=loc))
-        actions.append(TimerAction(period=12.0, actions=navn))
+        # Lifecycle managers start 4 s after the nodes they manage: under load their get_state service was
+        # sometimes not discovered yet and the manager aborted the whole bring-up (AMCL / Nav2 never active).
+        is_manager = lambda n: getattr(n, "node_executable", "") == "lifecycle_manager"  # noqa: E731
+        actions.append(TimerAction(period=8.0, actions=[n for n in loc if not is_manager(n)]))
+        actions.append(TimerAction(period=12.0, actions=[n for n in loc if is_manager(n)]))
+        actions.append(TimerAction(period=12.0, actions=[n for n in navn if not is_manager(n)]))
+        actions.append(TimerAction(period=16.0, actions=[n for n in navn if is_manager(n)]))
     if behavior:
         sensors = yaml.safe_load(sensor_cfg.read_text())
         lm = sensors["lidar"]["mount"]
