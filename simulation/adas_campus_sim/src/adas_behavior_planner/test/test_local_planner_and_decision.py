@@ -403,3 +403,28 @@ def test_person_within_clearance_distance_of_the_route_is_relevant():
     b2 = make_behavior()
     out = tick(b2, 0.0, [far], x=10.0, speed=0.5)
     assert out.state == FOLLOW
+
+
+def test_static_pass_clearance_hysteresis():
+    """Start needs >= 0.4 m; an already validated pass continues down to 0.3 m; below that it stops."""
+    def car():
+        return ObstacleView(5, "VEHICLE", False, np.array([30.0, -1.7]), np.zeros(2), 1.0,
+                            np.array([[27.9, -0.8], [32.1, -0.8], [32.1, -2.6], [27.9, -2.6]]), motion="STATIONARY",
+                            speed=0.0, stationary_time=10.0, tracking_confidence=0.95, class_confidence=0.9,
+                            camera_confirmed=True, pred_dt=0.5, pred_pos=np.tile([30.0, -1.7], (17, 1)),
+                            pred_r=np.full(17, 1.2))
+
+    def path(offset):   # footprint edge (hw 0.7) offset-0.7 from y = 0 -> clearance to the car face (-0.8)
+        return lane_change(15.0, 60.0, [(19.0, 26.5, 0.0, offset), (33.5, 41.0, offset, 0.0)])
+
+    b = make_behavior()
+    tick(b, 0.0, [car()], x=15.0, speed=0.5)
+    out = tick(b, 0.1, [car()], x=15.0, speed=0.4, active=path(-0.8 + 0.7 + 0.35 + 0.05 + 0.3))   # ~0.65 m
+    assert "GLOBAL_REPLAN_AROUND_STATIC_OBSTACLE_VALIDATED" in out.reasons
+    tight = path(-0.8 + 0.7 + 0.05 + 0.35)            # ~0.35 m: below the start limit, above the continue limit
+    out = tick(b, 0.2, [car()], x=15.0, speed=0.3, active=tight)
+    assert "GLOBAL_REPLAN_AROUND_STATIC_OBSTACLE_VALIDATED" in out.reasons
+    b2 = make_behavior()
+    tick(b2, 0.0, [car()], x=15.0, speed=0.5)
+    out = tick(b2, 0.1, [car()], x=15.0, speed=0.4, active=tight)
+    assert "WAITING_FOR_VALID_GLOBAL_REPLAN" in out.reasons    # a new pass needs >= 0.4 m

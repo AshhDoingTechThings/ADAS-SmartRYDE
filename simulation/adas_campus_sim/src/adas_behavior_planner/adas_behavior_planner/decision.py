@@ -88,6 +88,7 @@ class DecisionConfig:
     stopped_speed: float = 0.05
     replan_deviation: float = 1.0           # resume: active plan deviating more than this triggers a replan [m]
     nav_object_clearance: float = 0.4       # Nav2 plan vs static non-person obstacles (global replan check) [m]
+    nav_object_clearance_continue: float = 0.3  # hysteresis: keep an already validated pass going down to this [m]
     rejoin_fallback_distance: float = 12.0  # rejoin accepted on a validated plan after this distance [m]
     mask_margin: float = 0.6                # keep-out disc = body + human clearance + this [m] (Nav2 headroom)
 
@@ -514,9 +515,12 @@ class PedestrianBehavior:
         static_ok = (not ob.person_like and ob.motion == "STATIONARY" and not ob.conflict
                      and ob.tracking_confidence >= cfg.min_tracking_confidence and not self._sensor_reasons(inp))
         if static_ok and self.state in (DETECTED, APPROACH, ASSESS, YIELD, WAIT):
+            passing = self.state == APPROACH and getattr(self, "_static_validated_id", None) == ob.id
+            clearance = cfg.nav_object_clearance_continue if passing else cfg.nav_object_clearance
             nav = self.planner.validate_path(inp.active_route, cfg.approach_speed, inp.obstacles, ctx,
-                                             object_clearance=self.cfg.nav_object_clearance)
+                                             object_clearance=clearance)
             nav_ok, nav_viol = nav.valid, list(nav.reasons)
+            self._static_validated_id = ob.id if nav_ok else None
             if nav_ok:
                 if self.state != APPROACH:
                     self._go(APPROACH, now, "GLOBAL_REPLAN_VALIDATED")

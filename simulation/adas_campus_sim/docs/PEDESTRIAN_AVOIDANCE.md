@@ -110,7 +110,8 @@ reassesses from scratch: it never resumes an old manoeuvre.
 **Static non-person obstacles** are confirmed `VEHICLE` / `STATIC_OBSTACLE`, stationary, with no conflict.
 For these the route is unavailable, so the behaviour layer does not plan a pedestrian bypass. It accepts
 Nav2's **global replan** at 0.3 m/s, but only while that plan passes the swept-footprint constraints
-(object clearance ≥ 0.4 m). Otherwise it stops at 2 m and waits for a valid replan.
+(object clearance ≥ 0.4 m to start, ≥ 0.3 m to continue an already validated pass, a hysteresis that avoids
+stopping beside the object on a 1 cm threshold). Otherwise it stops at 2 m and waits for a valid replan.
 
 ## 5. Bypass feasibility and rejection rules
 

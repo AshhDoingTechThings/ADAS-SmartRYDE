@@ -50,3 +50,4 @@ behavior_planner:
       replan_deviation: 1.0        # [m]
       mask_margin: 0.6             # [m] keep-out disc = body + human clearance + this (Nav2 headroom over the hard constraint)
       nav_object_clearance: 0.4    # [m] Nav2 plan vs static non-person obstacles (global replan check)
+      nav_object_clearance_continue: 0.3  # [m] hysteresis while an already validated pass continues
