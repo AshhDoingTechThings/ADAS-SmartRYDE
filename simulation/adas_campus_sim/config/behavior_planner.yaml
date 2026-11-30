@@ -30,6 +30,7 @@ behavior_planner:
       comfort_decel: 0.25          # [m/s^2] stop profile
       corridor_margin_person: 1.3  # [m] route corridor half width = footprint hw + this + 2 sigma (> human clearance)
       corridor_margin_object: 0.4
+      corridor_sigma_cap: 0.6      # [m] max widening of the person corridor by 2 sigma (camera-only tracks)
       detection_range: 14.0        # [m]
       prediction_window: 6.0       # [s]
       assess_distance: 10.0        # [m]

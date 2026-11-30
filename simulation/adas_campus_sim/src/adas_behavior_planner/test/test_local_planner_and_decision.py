@@ -428,3 +428,10 @@ def test_static_pass_clearance_hysteresis():
     tick(b2, 0.0, [car()], x=15.0, speed=0.5)
     out = tick(b2, 0.1, [car()], x=15.0, speed=0.4, active=tight)
     assert "WAITING_FOR_VALID_GLOBAL_REPLAN" in out.reasons    # a new pass needs >= 0.4 m
+
+
+def test_camera_only_uncertainty_does_not_widen_the_corridor_over_the_verge():
+    b = make_behavior()
+    verge = person(1, 25.0, 3.8, std=1.8)            # camera-only person on the verge, sigma 1.8 m
+    out = tick(b, 0.0, [verge], x=10.0, speed=0.5)
+    assert out.state == FOLLOW and out.speed_cap == pytest.approx(0.5)

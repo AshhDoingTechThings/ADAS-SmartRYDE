@@ -101,7 +101,7 @@ Conservative rules:
 
 **Route corridor (closest in path).** An obstacle is relevant when its body is inside, or its prediction
 enters, the corridor along the original route ahead of the bumper. For persons the corridor half-width is
-footprint + 1.3 m + 2σ of the track position. That is more than the 1.0 m human clearance, so a pedestrian
+footprint + 1.3 m + 2σ of the track position (the 2σ term capped at 0.6 m). That is more than the 1.0 m human clearance, so a pedestrian
 the cart would pass closer than the clearance is never ignored. For other objects it is footprint + 0.4 m.
 
 A supervisor stop aborts any active bypass (counted as `bypasses_aborted`). After recovery the layer

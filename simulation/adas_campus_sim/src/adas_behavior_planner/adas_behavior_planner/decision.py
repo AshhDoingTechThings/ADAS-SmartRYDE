@@ -68,6 +68,7 @@ class DecisionConfig:
     corridor_margin_person: float = 1.3     # corridor half width = footprint hw + this + 2 sigma (persons); must
                                             # exceed the 1.0 m human clearance (+ margin for estimation error)
     corridor_margin_object: float = 0.4
+    corridor_sigma_cap: float = 0.6         # max widening of the person corridor by position uncertainty [m]
     detection_range: float = 14.0           # route distance ahead considered [m]
     prediction_window: float = 6.0          # s of prediction checked against the corridor
     assess_distance: float = 10.0           # start assessing a bypass within this distance [m]
@@ -232,8 +233,10 @@ class PedestrianBehavior:
         total = float(cumulative_s(route)[-1])
         out: list[_Relevant] = []
         for ob in inp.obstacles:
-            hw = fp.hw + (cfg.corridor_margin_person + 2.0 * ob.position_std if ob.person_like
-                          else cfg.corridor_margin_object)
+            # uncertainty term capped: a camera-only track's (mostly range) uncertainty must not widen the
+            # corridor over the whole road and verge
+            hw = fp.hw + (cfg.corridor_margin_person + min(2.0 * ob.position_std, cfg.corridor_sigma_cap)
+                          if ob.person_like else cfg.corridor_margin_object)
             sl = project_many(route, ob.body_points())
             ahead = (sl[:, 0] > s_bumper - 0.3) & (sl[:, 0] < min(s_bumper + cfg.detection_range, total + 0.5))
             inside = ahead & (np.abs(sl[:, 1]) <= hw)
