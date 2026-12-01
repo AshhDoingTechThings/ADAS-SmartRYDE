@@ -528,3 +528,20 @@ def test_vehicle_sliding_past_beside_the_sensor_stays_moving():
             motions.append(o[0].motion)
         t += 0.2
     assert motions.count("STATIONARY") == 0, motions
+
+
+def test_jittering_sparse_barrier_piece_does_not_latch_motion_or_conflict(tmp_path):
+    calib = load_calibration(write_calib(tmp_path), ["SIMULATION ONLY"], (640, 480))
+    tr = ObstacleTracker()
+    rng = np.random.default_rng(3)
+    t = 0.0
+    for k in range(60):
+        jx, jy = rng.normal(0, 0.12, 2)                    # +/-0.12 m centroid jitter of a 3-point piece
+        pts = np.column_stack([np.array([9.6, 9.8, 10.0]) + jx, np.full(3, 2.05) + jy])
+        tr.update_scan(pts, (0.0, 0.0), t)
+        box = person_box(H_SIM, 9.8, 2.05)
+        tr.add_camera([CameraObservation("CAMERA_SIM_SEMANTIC", STATIC, 0.95, *box, t)], calib, EGO, 480, t)
+        tr.outputs(EGO, 2.05, t)
+        t += 0.2
+    o = tr.outputs(EGO, 2.05, t)[0]
+    assert not o.sensor_conflict and not o.person_possible

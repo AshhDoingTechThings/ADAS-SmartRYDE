@@ -274,6 +274,17 @@ def convex_hull(points: np.ndarray) -> np.ndarray:
     return np.array(lower[:-1] + upper[:-1])
 
 
+def _net_speed(pos_hist: list, now: float, min_span: float = 1.2) -> float:
+    """Net displacement speed over the recent history: mean position of the first third versus the last third
+    (averages out centroid jitter; a translating object keeps its full speed). 0 when the span is too short."""
+    if len(pos_hist) < 6 or pos_hist[-1][0] - pos_hist[0][0] < min_span:
+        return 0.0
+    n = max(len(pos_hist) // 3, 2)
+    a, b = np.array(pos_hist[:n]), np.array(pos_hist[-n:])
+    dt = float(b[:, 0].mean() - a[:, 0].mean())
+    return float(np.hypot(b[:, 1].mean() - a[:, 1].mean(), b[:, 2].mean() - a[:, 2].mean()) / max(dt, 1e-3))
+
+
 def _rigid_shift(hist: list, pts: np.ndarray, now: float, min_age: float = 0.8) -> float:
     """Displacement of a cluster's points against the same track ~1 s earlier (30th percentile of the nearest-
     neighbour distances, the smaller of both directions). A static object whose visible outline grows or shrinks
@@ -373,6 +384,7 @@ class Track:
     pt_hist: list = field(default_factory=list)   # (stamp, points) of recent associated clusters (map frame)
     rigid_moving: bool = False        # the point set translates (a moving object), not just a changing outline
     stable_moving_count: int = 0      # consecutive updates moving with an unchanged outline
+    pos_hist: list = field(default_factory=list)  # (stamp, x, y) of recent updates
     moving_latch_until: float = -1e9  # a genuinely moving object keeps moving (no outline resets) until then
     prev_hull: np.ndarray = field(default_factory=lambda: np.zeros((0, 2)))   # outline before this scan
 
@@ -527,7 +539,10 @@ class ObstacleTracker:
             # aperture problem) and an ever-changing outline. Clear motion observed with a STABLE outline, or
             # rigid translation, latches "moving" for a few seconds so outline changes do not zero its velocity.
             spd_now = float(np.hypot(*t.vel))
-            if not shape_changed and spd_now > cfg.moving_latch_speed:
+            t.pos_hist.append((now, float(t.x[0]), float(t.x[1])))
+            t.pos_hist = [h for h in t.pos_hist if now - h[0] <= 1.6]
+            if not shape_changed and spd_now > cfg.moving_latch_speed and \
+                    _net_speed(t.pos_hist, now) >= cfg.moving_latch_speed:
                 t.stable_moving_count += 1
             elif not shape_changed:
                 t.stable_moving_count = 0
@@ -749,7 +764,9 @@ class ObstacleTracker:
             others = [k for k, v in ev.items() if k != best and v >= self.cfg.class_min_evidence]
             if others:
                 conflicts.append(f"camera classes disagree ({best} vs {','.join(others)})")
-        sustained = t.moving_since is not None and now - t.moving_since >= self.cfg.conflict_motion_time
+        # sustained motion that also covers distance (velocity jitter of a sparse static piece does not)
+        sustained = t.moving_since is not None and now - t.moving_since >= self.cfg.conflict_motion_time \
+            and _net_speed(t.pos_hist, now) >= 0.3
         if cls == STATIC and motion not in ("STATIONARY", "UNKNOWN") and t.max_extent <= self.cfg.person_max_extent \
                 and sustained:
             # person-sized object labelled static but moving: possibly a mislabelled person
