@@ -10,6 +10,6 @@ yolo_detector:
     iou_threshold: 0.50
     device: "cpu"                  # "mps" works on Apple Silicon; "cuda:0"/TensorRT on the Jetson later
     max_inference_rate_hz: 2.0     # throttled so the simulator stays near real time on a laptop
-    torch_threads: 2               # cap PyTorch CPU threads (bursts on all cores starved other nodes); 0 = torch default
+    torch_threads: 2               # launch sets OMP_NUM_THREADS for this node (bursts on all cores starved other nodes); 0 = torch default
     publish_annotated: true
     road_classes: ["ROADS", "ROAD-2", "CC-ROAD", "C-BLOCK-PATH"]  # used only by a segmentation checkpoint

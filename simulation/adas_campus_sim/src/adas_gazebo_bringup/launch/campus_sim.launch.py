@@ -253,9 +253,13 @@ def _setup(context, *args, **kwargs):
             parameters=[str(cfg_dir / "slam_toolbox.yaml")])]))
 
     if perception:
+        # cap PyTorch's CPU threads (inference bursts on all cores starved the sensor relays and the supervisor)
+        pcfg = yaml.safe_load((cfg_dir / "perception.yaml").read_text())["yolo_detector"]["ros__parameters"]
+        threads = int(pcfg.get("torch_threads", 0))
+        env = {"OMP_NUM_THREADS": str(threads)} if threads > 0 else {}
         actions.append(TimerAction(period=6.0, actions=[Node(
             package="adas_perception_bridge", executable="yolo_detector", name="yolo_detector", output="screen",
-            parameters=[str(cfg_dir / "perception.yaml"), {"model_path": model_path}])]))
+            parameters=[str(cfg_dir / "perception.yaml"), {"model_path": model_path}], additional_env=env)]))
     if rviz:
         actions.append(Node(package="rviz2", executable="rviz2", name="rviz2", output="log",
                             arguments=["-d", str(share / "rviz" / "campus_sim.rviz")], parameters=[sim]))
