@@ -1,0 +1,1575 @@
+{
+  "scenario": "obstacle_clears_resume",
+  "key": "obstacle_clears_resume",
+  "number": "P13",
+  "purpose": "A pedestrian walks into the lane, stands briefly (4 s, below the stationarity threshold) and leaves.",
+  "expected": "Cart yields, waits for the path to stay clear for 2 s, resumes on the ORIGINAL route (stale Nav2 detours are replanned) and reaches the goal.",
+  "start": {
+    "x": 50.0,
+    "y": 0.0,
+    "yaw": 0.0
+  },
+  "goal": {
+    "x": 88.0,
+    "y": 0.0,
+    "yaw": 0.0
+  },
+  "map": "PROVISIONAL - NOT AN ACCURATE VJIT MAP",
+  "passed": true,
+  "checks": [
+    {
+      "name": "ground_truth_available",
+      "passed": true,
+      "value": null,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "supervisor_starts_DISARMED",
+      "passed": true,
+      "value": "DISARMED",
+      "threshold": "DISARMED",
+      "note": ""
+    },
+    {
+      "name": "nav2_action_server_available",
+      "passed": true,
+      "value": null,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "localization_initialised",
+      "passed": true,
+      "value": 7.3717235726071605e-06,
+      "threshold": "<0.6 m",
+      "note": ""
+    },
+    {
+      "name": "no_motion_while_disarmed",
+      "passed": true,
+      "value": 0.0,
+      "threshold": "<0.05 m",
+      "note": ""
+    },
+    {
+      "name": "spawned_pedestrian_1",
+      "passed": true,
+      "value": null,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "armed_autonomous",
+      "passed": true,
+      "value": null,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "goal_accepted",
+      "passed": true,
+      "value": null,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "all_scripted_events_fired",
+      "passed": true,
+      "value": [],
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "nav2_goal_succeeded",
+      "passed": true,
+      "value": 4,
+      "threshold": "SUCCEEDED(4)",
+      "note": ""
+    },
+    {
+      "name": "final_position_within_tolerance",
+      "passed": true,
+      "value": 0.232,
+      "threshold": "<= 1.0 m (ground truth)",
+      "note": ""
+    },
+    {
+      "name": "max_ground_truth_speed_within_limit",
+      "passed": true,
+      "value": 0.502,
+      "threshold": "<= 0.5 + 0.08",
+      "note": ""
+    },
+    {
+      "name": "steering_command_within_limit",
+      "passed": true,
+      "value": 21.82,
+      "threshold": "<= 30.0 deg",
+      "note": ""
+    },
+    {
+      "name": "no_collision_min_clearance",
+      "passed": true,
+      "value": 2.357,
+      "threshold": ">= 0.25 m (ground truth)",
+      "note": ""
+    },
+    {
+      "name": "no_command_bypasses_the_supervisor",
+      "passed": true,
+      "value": {
+        "/vehicle/ackermann_cmd": [
+          "safety_supervisor"
+        ],
+        "/vehicle/ackermann_cmd_request": [
+          "ackermann_command_adapter"
+        ],
+        "/nav/cmd_vel": [
+          "behavior_server",
+          "controller_server"
+        ]
+      },
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "behaviour_layer_active",
+      "passed": true,
+      "value": {
+        "bypasses_started": 0,
+        "bypasses_completed": 0,
+        "bypasses_aborted": 0,
+        "bypasses_rejected": 1
+      },
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "no_bypass_attempted",
+      "passed": true,
+      "value": [],
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "bypass_rejected_with_reason",
+      "passed": true,
+      "value": {
+        "bypasses_started": 0,
+        "bypasses_completed": 0,
+        "bypasses_aborted": 0,
+        "bypasses_rejected": 1
+      },
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "expected_behaviour_state_visited",
+      "passed": true,
+      "value": [
+        "YIELD_AND_STOP",
+        "WAIT_FOR_CLEAR_PATH"
+      ],
+      "threshold": [
+        "YIELD_AND_STOP",
+        "WAIT_FOR_CLEAR_PATH"
+      ],
+      "note": ""
+    },
+    {
+      "name": "pedestrian_clearance_while_moving",
+      "passed": true,
+      "value": 2.357,
+      "threshold": ">= 1.0 m (ground truth, cart speed > 0.1 m/s)",
+      "note": ""
+    },
+    {
+      "name": "resumed_on_original_route",
+      "passed": true,
+      "value": 0.248,
+      "threshold": "<= 0.8 m from the original route outside bypass/stop states",
+      "note": ""
+    },
+    {
+      "name": "zero_unsafe_bypass_attempts",
+      "passed": true,
+      "value": {
+        "ticks": 0,
+        "examples": []
+      },
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "zero_restricted_area_during_bypass",
+      "passed": true,
+      "value": 0,
+      "threshold": "no body corner beyond the 0.6 m kerb buffer",
+      "note": ""
+    },
+    {
+      "name": "zero_bypass_motion_with_invalid_sensor_state",
+      "passed": true,
+      "value": 0,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "every_wait_has_a_reason",
+      "passed": true,
+      "value": 0,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "destination_preserved",
+      "passed": true,
+      "value": [
+        1
+      ],
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "stayed_on_drivable_area",
+      "passed": true,
+      "value": {
+        "poses": 770,
+        "max_axle_excursion_m": 0.0,
+        "max_body_corner_excursion_m": 0.0,
+        "corner_overhang_fraction": 0.0
+      },
+      "threshold": "axle centres within 0.3 m of the drivable area (mask res 0.2 m); body-corner overhang reported",
+      "note": ""
+    }
+  ],
+  "metrics": {
+    "final_ground_truth_pose": [
+      87.782,
+      0.078
+    ],
+    "final_distance_to_goal_m": 0.232,
+    "max_ground_truth_speed_mps": 0.502,
+    "max_steering_command_deg": 21.82,
+    "max_planned_path_curvature_1pm": 0.2896,
+    "min_executed_turning_radius_m": 5.547,
+    "max_localization_error_m": [
+      0.481,
+      [
+        84.02,
+        0.18
+      ]
+    ],
+    "max_cross_track_error_ground_truth_m": [
+      0.079,
+      [
+        57.68,
+        0.04
+      ]
+    ],
+    "max_cross_track_error_estimated_m": [
+      0.208,
+      [
+        59.04,
+        -0.14
+      ]
+    ],
+    "min_obstacle_clearance_m": 2.357,
+    "min_pedestrian_clearance_m": 2.357,
+    "min_pedestrian_clearance_while_moving_m": 2.357,
+    "collisions": 0,
+    "behavior_counters": {
+      "bypasses_started": 0,
+      "bypasses_completed": 0,
+      "bypasses_aborted": 0,
+      "bypasses_rejected": 1
+    },
+    "unsafe_bypass_ticks": 0,
+    "max_route_deviation_m": 0.248,
+    "max_route_deviation_outside_bypass_m": 0.248,
+    "replan_intervals_s": [
+      16.57,
+      5.82,
+      8.76
+    ],
+    "route_versions": 4,
+    "bypass_plan_validation_time_s": null,
+    "events": [
+      {
+        "event": "pedestrian enters the lane, pauses, leaves to the north verge",
+        "t": 27.97,
+        "behavior_state": "FOLLOW_GLOBAL_ROUTE",
+        "cart_x": 54.96,
+        "speed": 0.5
+      }
+    ],
+    "sim_duration_s": 91.9,
+    "wall_duration_s": 100.1,
+    "perception": {
+      "available": true,
+      "reason": "",
+      "task": "detect",
+      "num_classes": 21,
+      "frames_processed": 205,
+      "last_counts": {},
+      "last_inference_ms": 114.5
+    }
+  },
+  "ground_truth_trajectory": [
+    [
+      12.43,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      13.03,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      13.68,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      14.28,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      14.93,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      15.53,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      16.18,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      16.83,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      17.43,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      18.08,
+      50.082,
+      -0.0,
+      -0.0
+    ],
+    [
+      18.68,
+      50.336,
+      -0.0,
+      0.0
+    ],
+    [
+      19.33,
+      50.661,
+      0.0,
+      0.0
+    ],
+    [
+      19.93,
+      50.961,
+      0.0,
+      0.002
+    ],
+    [
+      20.58,
+      51.286,
+      0.002,
+      0.008
+    ],
+    [
+      21.18,
+      51.586,
+      0.005,
+      0.012
+    ],
+    [
+      21.83,
+      51.91,
+      0.009,
+      0.012
+    ],
+    [
+      22.43,
+      52.21,
+      0.013,
+      0.013
+    ],
+    [
+      23.08,
+      52.535,
+      0.017,
+      0.011
+    ],
+    [
+      23.68,
+      52.836,
+      0.02,
+      0.009
+    ],
+    [
+      24.33,
+      53.161,
+      0.023,
+      0.009
+    ],
+    [
+      24.93,
+      53.46,
+      0.025,
+      0.004
+    ],
+    [
+      25.58,
+      53.785,
+      0.025,
+      -0.002
+    ],
+    [
+      26.18,
+      54.084,
+      0.024,
+      -0.005
+    ],
+    [
+      26.83,
+      54.409,
+      0.023,
+      -0.001
+    ],
+    [
+      27.43,
+      54.709,
+      0.023,
+      -0.002
+    ],
+    [
+      28.08,
+      55.034,
+      0.022,
+      -0.003
+    ],
+    [
+      28.68,
+      55.314,
+      0.021,
+      -0.004
+    ],
+    [
+      29.33,
+      55.32,
+      0.021,
+      -0.004
+    ],
+    [
+      29.93,
+      55.32,
+      0.021,
+      -0.004
+    ],
+    [
+      30.58,
+      55.32,
+      0.021,
+      -0.004
+    ],
+    [
+      31.18,
+      55.32,
+      0.021,
+      -0.004
+    ],
+    [
+      31.83,
+      55.32,
+      0.021,
+      -0.004
+    ],
+    [
+      32.48,
+      55.32,
+      0.021,
+      -0.004
+    ],
+    [
+      33.08,
+      55.32,
+      0.021,
+      -0.004
+    ],
+    [
+      33.73,
+      55.32,
+      0.021,
+      -0.004
+    ],
+    [
+      34.33,
+      55.32,
+      0.021,
+      -0.004
+    ],
+    [
+      34.98,
+      55.419,
+      0.021,
+      0.009
+    ],
+    [
+      35.58,
+      55.597,
+      0.025,
+      0.029
+    ],
+    [
+      36.23,
+      55.79,
+      0.032,
+      0.049
+    ],
+    [
+      36.83,
+      55.968,
+      0.043,
+      0.064
+    ],
+    [
+      37.48,
+      56.162,
+      0.056,
+      0.078
+    ],
+    [
+      38.08,
+      56.34,
+      0.071,
+      0.087
+    ],
+    [
+      38.73,
+      56.38,
+      0.075,
+      0.089
+    ],
+    [
+      39.33,
+      56.38,
+      0.075,
+      0.089
+    ],
+    [
+      39.98,
+      56.38,
+      0.075,
+      0.089
+    ],
+    [
+      40.58,
+      56.38,
+      0.075,
+      0.089
+    ],
+    [
+      41.23,
+      56.38,
+      0.075,
+      0.089
+    ],
+    [
+      41.83,
+      56.38,
+      0.075,
+      0.089
+    ],
+    [
+      42.48,
+      56.38,
+      0.075,
+      0.089
+    ],
+    [
+      43.08,
+      56.393,
+      0.076,
+      0.086
+    ],
+    [
+      43.73,
+      56.57,
+      0.088,
+      0.048
+    ],
+    [
+      44.33,
+      56.862,
+      0.093,
+      -0.008
+    ],
+    [
+      44.98,
+      57.182,
+      0.082,
+      -0.057
+    ],
+    [
+      45.58,
+      57.479,
+      0.06,
+      -0.091
+    ],
+    [
+      46.23,
+      57.8,
+      0.026,
+      -0.115
+    ],
+    [
+      46.83,
+      58.097,
+      -0.011,
+      -0.126
+    ],
+    [
+      47.48,
+      58.418,
+      -0.053,
+      -0.136
+    ],
+    [
+      48.08,
+      58.714,
+      -0.095,
+      -0.143
+    ],
+    [
+      48.73,
+      59.036,
+      -0.143,
+      -0.149
+    ],
+    [
+      49.33,
+      59.331,
+      -0.184,
+      -0.116
+    ],
+    [
+      49.98,
+      59.648,
+      -0.209,
+      -0.045
+    ],
+    [
+      50.58,
+      59.943,
+      -0.214,
+      0.008
+    ],
+    [
+      51.23,
+      60.265,
+      -0.204,
+      0.051
+    ],
+    [
+      51.83,
+      60.562,
+      -0.185,
+      0.077
+    ],
+    [
+      52.48,
+      60.883,
+      -0.156,
+      0.1
+    ],
+    [
+      53.08,
+      61.18,
+      -0.123,
+      0.116
+    ],
+    [
+      53.73,
+      61.502,
+      -0.084,
+      0.124
+    ],
+    [
+      54.33,
+      61.8,
+      -0.047,
+      0.125
+    ],
+    [
+      54.98,
+      62.122,
+      -0.006,
+      0.125
+    ],
+    [
+      55.58,
+      62.42,
+      0.032,
+      0.125
+    ],
+    [
+      56.23,
+      62.743,
+      0.071,
+      0.116
+    ],
+    [
+      56.83,
+      63.043,
+      0.104,
+      0.104
+    ],
+    [
+      57.48,
+      63.367,
+      0.135,
+      0.09
+    ],
+    [
+      58.08,
+      63.667,
+      0.16,
+      0.076
+    ],
+    [
+      58.73,
+      63.992,
+      0.182,
+      0.061
+    ],
+    [
+      59.33,
+      64.29,
+      0.198,
+      0.045
+    ],
+    [
+      59.98,
+      64.613,
+      0.209,
+      0.026
+    ],
+    [
+      60.58,
+      64.912,
+      0.215,
+      0.014
+    ],
+    [
+      61.23,
+      65.236,
+      0.218,
+      0.004
+    ],
+    [
+      61.83,
+      65.535,
+      0.218,
+      -0.003
+    ],
+    [
+      62.48,
+      65.86,
+      0.216,
+      -0.007
+    ],
+    [
+      63.08,
+      66.16,
+      0.213,
+      -0.01
+    ],
+    [
+      63.73,
+      66.484,
+      0.209,
+      -0.014
+    ],
+    [
+      64.33,
+      66.784,
+      0.204,
+      -0.019
+    ],
+    [
+      64.98,
+      67.109,
+      0.198,
+      -0.017
+    ],
+    [
+      65.58,
+      67.409,
+      0.193,
+      -0.017
+    ],
+    [
+      66.23,
+      67.734,
+      0.188,
+      -0.013
+    ],
+    [
+      66.83,
+      68.033,
+      0.185,
+      -0.007
+    ],
+    [
+      67.48,
+      68.358,
+      0.184,
+      -0.005
+    ],
+    [
+      68.08,
+      68.658,
+      0.182,
+      -0.007
+    ],
+    [
+      68.73,
+      68.983,
+      0.179,
+      -0.009
+    ],
+    [
+      69.33,
+      69.283,
+      0.177,
+      -0.008
+    ],
+    [
+      69.98,
+      69.608,
+      0.174,
+      -0.006
+    ],
+    [
+      70.58,
+      69.907,
+      0.173,
+      -0.002
+    ],
+    [
+      71.23,
+      70.232,
+      0.173,
+      0.003
+    ],
+    [
+      71.83,
+      70.532,
+      0.174,
+      0.004
+    ],
+    [
+      72.48,
+      70.857,
+      0.176,
+      0.004
+    ],
+    [
+      73.08,
+      71.157,
+      0.176,
+      0.002
+    ],
+    [
+      73.73,
+      71.482,
+      0.177,
+      0.001
+    ],
+    [
+      74.33,
+      71.782,
+      0.177,
+      -0.0
+    ],
+    [
+      74.98,
+      72.107,
+      0.177,
+      -0.002
+    ],
+    [
+      75.58,
+      72.406,
+      0.176,
+      -0.004
+    ],
+    [
+      76.23,
+      72.731,
+      0.174,
+      -0.007
+    ],
+    [
+      76.83,
+      73.031,
+      0.172,
+      -0.008
+    ],
+    [
+      77.48,
+      73.356,
+      0.169,
+      -0.006
+    ],
+    [
+      78.08,
+      73.656,
+      0.168,
+      -0.006
+    ],
+    [
+      78.73,
+      73.981,
+      0.166,
+      -0.003
+    ],
+    [
+      79.33,
+      74.281,
+      0.165,
+      -0.002
+    ],
+    [
+      79.98,
+      74.606,
+      0.165,
+      0.001
+    ],
+    [
+      80.58,
+      74.905,
+      0.166,
+      0.005
+    ],
+    [
+      81.23,
+      75.23,
+      0.168,
+      0.01
+    ],
+    [
+      81.83,
+      75.529,
+      0.172,
+      0.014
+    ],
+    [
+      82.48,
+      75.854,
+      0.177,
+      0.016
+    ],
+    [
+      83.08,
+      76.154,
+      0.182,
+      0.02
+    ],
+    [
+      83.73,
+      76.479,
+      0.189,
+      0.02
+    ],
+    [
+      84.33,
+      76.779,
+      0.194,
+      0.019
+    ],
+    [
+      84.98,
+      77.104,
+      0.2,
+      0.014
+    ],
+    [
+      85.58,
+      77.403,
+      0.203,
+      0.007
+    ],
+    [
+      86.23,
+      77.727,
+      0.204,
+      -0.002
+    ],
+    [
+      86.83,
+      78.027,
+      0.202,
+      -0.009
+    ],
+    [
+      87.48,
+      78.351,
+      0.2,
+      -0.008
+    ],
+    [
+      88.08,
+      78.651,
+      0.197,
+      -0.009
+    ],
+    [
+      88.73,
+      78.976,
+      0.194,
+      -0.011
+    ],
+    [
+      89.33,
+      79.276,
+      0.191,
+      -0.011
+    ],
+    [
+      89.98,
+      79.601,
+      0.187,
+      -0.01
+    ],
+    [
+      90.58,
+      79.901,
+      0.184,
+      -0.01
+    ],
+    [
+      91.23,
+      80.226,
+      0.182,
+      -0.006
+    ],
+    [
+      91.83,
+      80.526,
+      0.18,
+      -0.002
+    ],
+    [
+      92.48,
+      80.85,
+      0.18,
+      0.001
+    ],
+    [
+      93.08,
+      81.15,
+      0.181,
+      0.004
+    ],
+    [
+      93.73,
+      81.475,
+      0.183,
+      0.005
+    ],
+    [
+      94.33,
+      81.775,
+      0.184,
+      0.003
+    ],
+    [
+      94.98,
+      82.1,
+      0.185,
+      0.001
+    ],
+    [
+      95.58,
+      82.4,
+      0.185,
+      0.0
+    ],
+    [
+      96.23,
+      82.725,
+      0.185,
+      -0.001
+    ],
+    [
+      96.83,
+      83.024,
+      0.184,
+      -0.002
+    ],
+    [
+      97.48,
+      83.349,
+      0.183,
+      -0.002
+    ],
+    [
+      98.08,
+      83.649,
+      0.182,
+      -0.005
+    ],
+    [
+      98.73,
+      83.974,
+      0.18,
+      -0.011
+    ],
+    [
+      99.33,
+      84.273,
+      0.176,
+      -0.016
+    ],
+    [
+      99.98,
+      84.598,
+      0.17,
+      -0.019
+    ],
+    [
+      100.58,
+      84.898,
+      0.164,
+      -0.023
+    ],
+    [
+      101.23,
+      85.222,
+      0.155,
+      -0.027
+    ],
+    [
+      101.83,
+      85.522,
+      0.147,
+      -0.031
+    ],
+    [
+      102.48,
+      85.846,
+      0.136,
+      -0.036
+    ],
+    [
+      103.08,
+      86.146,
+      0.124,
+      -0.04
+    ],
+    [
+      103.73,
+      86.47,
+      0.111,
+      -0.043
+    ],
+    [
+      104.33,
+      86.77,
+      0.098,
+      -0.042
+    ],
+    [
+      104.98,
+      87.088,
+      0.085,
+      -0.037
+    ],
+    [
+      105.58,
+      87.319,
+      0.079,
+      -0.02
+    ],
+    [
+      106.23,
+      87.51,
+      0.076,
+      -0.005
+    ],
+    [
+      106.83,
+      87.644,
+      0.076,
+      0.008
+    ],
+    [
+      107.48,
+      87.752,
+      0.078,
+      0.02
+    ],
+    [
+      108.08,
+      87.782,
+      0.078,
+      0.023
+    ]
+  ],
+  "obstacles": [
+    {
+      "kind": "circle",
+      "name": "pedestrian_1",
+      "radius": 0.25,
+      "person": true
+    }
+  ],
+  "last_plan": [
+    [
+      58.92,
+      -0.15
+    ],
+    [
+      59.75,
+      -0.19
+    ],
+    [
+      60.59,
+      -0.12
+    ],
+    [
+      61.42,
+      -0.05
+    ],
+    [
+      62.26,
+      0.03
+    ],
+    [
+      63.09,
+      0.1
+    ],
+    [
+      63.93,
+      0.15
+    ],
+    [
+      64.76,
+      0.18
+    ],
+    [
+      65.6,
+      0.18
+    ],
+    [
+      66.44,
+      0.19
+    ],
+    [
+      67.27,
+      0.19
+    ],
+    [
+      68.11,
+      0.19
+    ],
+    [
+      68.95,
+      0.19
+    ],
+    [
+      69.79,
+      0.19
+    ],
+    [
+      70.62,
+      0.19
+    ],
+    [
+      71.46,
+      0.19
+    ],
+    [
+      72.3,
+      0.19
+    ],
+    [
+      73.14,
+      0.19
+    ],
+    [
+      73.97,
+      0.19
+    ],
+    [
+      74.81,
+      0.19
+    ],
+    [
+      75.65,
+      0.19
+    ],
+    [
+      76.49,
+      0.19
+    ],
+    [
+      77.32,
+      0.19
+    ],
+    [
+      78.16,
+      0.19
+    ],
+    [
+      79.0,
+      0.19
+    ],
+    [
+      79.84,
+      0.19
+    ],
+    [
+      80.67,
+      0.19
+    ],
+    [
+      81.51,
+      0.19
+    ],
+    [
+      82.35,
+      0.19
+    ],
+    [
+      83.18,
+      0.19
+    ],
+    [
+      84.01,
+      0.19
+    ],
+    [
+      84.8,
+      0.18
+    ],
+    [
+      85.28,
+      0.16
+    ],
+    [
+      85.76,
+      0.13
+    ],
+    [
+      86.24,
+      0.1
+    ],
+    [
+      86.72,
+      0.07
+    ],
+    [
+      87.2,
+      0.04
+    ],
+    [
+      87.68,
+      0.01
+    ]
+  ],
+  "state_transitions": [
+    [
+      12.5,
+      "DISARMED"
+    ],
+    [
+      17.44,
+      "AUTONOMOUS_SIM"
+    ]
+  ],
+  "behavior_transitions": [
+    [
+      12.42,
+      "FOLLOW_GLOBAL_ROUTE"
+    ],
+    [
+      28.54,
+      "YIELD_AND_STOP"
+    ],
+    [
+      28.95,
+      "WAIT_FOR_CLEAR_PATH"
+    ],
+    [
+      34.33,
+      "APPROACH_AND_REDUCE_SPEED"
+    ],
+    [
+      38.13,
+      "YIELD_AND_STOP"
+    ],
+    [
+      38.43,
+      "WAIT_FOR_CLEAR_PATH"
+    ],
+    [
+      42.8,
+      "FOLLOW_GLOBAL_ROUTE"
+    ],
+    [
+      108.1,
+      "GOAL_REACHED"
+    ]
+  ],
+  "behavior_log": [
+    {
+      "t": 12.42,
+      "state": "FOLLOW_GLOBAL_ROUTE",
+      "decision": "CONTINUE",
+      "cap": 0.5,
+      "explanation": "Perception inputs unhealthy -> cart held",
+      "reasons": [
+        "NO_ACTIVE_ROUTE"
+      ],
+      "left": "NOT_EVALUATED",
+      "right": "NOT_EVALUATED"
+    },
+    {
+      "t": 17.51,
+      "state": "FOLLOW_GLOBAL_ROUTE",
+      "decision": "CONTINUE",
+      "cap": 0.5,
+      "explanation": "",
+      "reasons": [],
+      "left": "NOT_EVALUATED",
+      "right": "NOT_EVALUATED"
+    },
+    {
+      "t": 28.54,
+      "state": "YIELD_AND_STOP",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.0,
+      "explanation": "Pedestrian detected in route -> Giving way: pedestrian moving unpredictably -> stopping",
+      "reasons": [
+        "PEDESTRIAN_MOVING_UNPREDICTABLY"
+      ],
+      "left": "NOT_EVALUATED",
+      "right": "NOT_EVALUATED"
+    },
+    {
+      "t": 28.95,
+      "state": "WAIT_FOR_CLEAR_PATH",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.0,
+      "explanation": "Pedestrian detected in route -> Giving way: pedestrian moving unpredictably -> stopping -> Bypass not permitted: pedestrian moving -> Waiting for the path to clear",
+      "reasons": [
+        "PEDESTRIAN_MOVING(CROSSING, 0.75 m/s)"
+      ],
+      "left": "REJECTED: ENTERS_PREDICTED_OCCUPANCY(#1 at +6.5 s, gap -0.97 m)",
+      "right": "REJECTED: ENTERS_PREDICTED_OCCUPANCY(#1 at +4.0 s, gap -0.97 m)"
+    },
+    {
+      "t": 34.33,
+      "state": "APPROACH_AND_REDUCE_SPEED",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Pedestrian detected in route -> Giving way: pedestrian moving unpredictably -> stopping -> Bypass not permitted: pedestrian moving -> Waiting for the path to clear",
+      "reasons": [
+        "PEDESTRIAN_STATIONARY_ONLY_0.0s(<5s)"
+      ],
+      "left": "REJECTED: PERSON_CLEARANCE(#1 0.31 m < 1.00 m); ENTERS_PREDICTED_OCCUPANCY(#1 at +2.0 s, gap -0.98 m)",
+      "right": "REJECTED: ENTERS_FOOTPATH_OR_KERB_BUFFER"
+    },
+    {
+      "t": 38.13,
+      "state": "YIELD_AND_STOP",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.0,
+      "explanation": "Pedestrian detected in route -> Giving way: pedestrian moving unpredictably -> stopping -> Bypass not permitted: pedestrian moving -> Waiting for the path to clear -> Giving way: pedestrian crossing -> stopping",
+      "reasons": [
+        "PEDESTRIAN_MOVING(CROSSING, 0.51 m/s)"
+      ],
+      "left": "REJECTED: PERSON_CLEARANCE(#1 0.31 m < 1.00 m); ENTERS_PREDICTED_OCCUPANCY(#1 at +2.0 s, gap -0.98 m)",
+      "right": "REJECTED: ENTERS_FOOTPATH_OR_KERB_BUFFER"
+    },
+    {
+      "t": 38.43,
+      "state": "WAIT_FOR_CLEAR_PATH",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.0,
+      "explanation": "Pedestrian detected in route -> Giving way: pedestrian moving unpredictably -> stopping -> Bypass not permitted: pedestrian moving -> Waiting for the path to clear -> Giving way: pedestrian crossing -> stopping",
+      "reasons": [
+        "PEDESTRIAN_MOVING(CROSSING, 0.74 m/s)"
+      ],
+      "left": "REJECTED: ENTERS_PREDICTED_OCCUPANCY(#1 at +2.5 s, gap -1.01 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOTPA",
+      "right": "VALID(offset -1.4 m, clearance 1.1 m)"
+    },
+    {
+      "t": 42.8,
+      "state": "FOLLOW_GLOBAL_ROUTE",
+      "decision": "CONTINUE",
+      "cap": 0.5,
+      "explanation": "Giving way: pedestrian moving unpredictably -> stopping -> Bypass not permitted: pedestrian moving -> Waiting for the path to clear -> Giving way: pedestrian crossing -> stopping -> Path clear -> resuming the original route",
+      "reasons": [
+        "PATH_CLEAR"
+      ],
+      "left": "VALID(offset +0.2 m, clearance 1.3 m)",
+      "right": "VALID(offset -0.8 m, clearance 2.3 m)"
+    },
+    {
+      "t": 108.1,
+      "state": "GOAL_REACHED",
+      "decision": "CONTINUE",
+      "cap": 0.5,
+      "explanation": "Giving way: pedestrian moving unpredictably -> stopping -> Bypass not permitted: pedestrian moving -> Waiting for the path to clear -> Giving way: pedestrian crossing -> stopping -> Path clear -> resuming the original route",
+      "reasons": [
+        "GOAL_REACHED"
+      ],
+      "left": "VALID(offset +0.2 m, clearance 1.3 m)",
+      "right": "VALID(offset -0.8 m, clearance 2.3 m)"
+    }
+  ],
+  "log": [
+    "[SCENARIO obstacle_clears_resume] t=   0.00s waiting for simulation, sensors, supervisor and Nav2 ...",
+    "[SCENARIO obstacle_clears_resume] t=  14.74s published /initialpose x=50.00 y=0.00 yaw=0.00 std=0.25",
+    "[SCENARIO obstacle_clears_resume] t=  17.43s spawn pedestrian as pedestrian_1 at (66.0,-4.5) -> ok",
+    "[SCENARIO obstacle_clears_resume] t=  17.46s service /safety/arm_autonomous: OK (AUTONOMOUS_SIM)",
+    "[SCENARIO obstacle_clears_resume] t=  17.49s goal sent x=88.0 y=0.0 yaw=0.00",
+    "[SCENARIO obstacle_clears_resume] t=  27.56s dist_to_goal= 33.2 m state=AUTONOMOUS_SIM behaviour=FOLLOW_GLOBAL_ROUTE cap=0.5 speed=0.50 | ",
+    "[SCENARIO obstacle_clears_resume] t=  27.95s event 0 (pedestrian enters the lane, pauses, leaves to the north verge) fired: behaviour=FOLLOW_GLOBAL_ROUTE cart_x=55.0 speed=0.50",
+    "[SCENARIO obstacle_clears_resume] t=  37.58s dist_to_goal= 31.8 m state=AUTONOMOUS_SIM behaviour=APPROACH_AND_REDUCE_SPEED cap=0.30000001192092896 speed=0.30 |  pedestrian moving unpredictably -> stopping -> Bypass not permitted: pedestrian moving -> Waiting for the path to clear",
+    "[SCENARIO obstacle_clears_resume] t=  47.58s dist_to_goal= 29.6 m state=AUTONOMOUS_SIM behaviour=FOLLOW_GLOBAL_ROUTE cap=0.5 speed=0.50 | aiting for the path to clear -> Giving way: pedestrian crossing -> stopping -> Path clear -> resuming the original route",
+    "[SCENARIO obstacle_clears_resume] t=  57.62s dist_to_goal= 24.6 m state=AUTONOMOUS_SIM behaviour=FOLLOW_GLOBAL_ROUTE cap=0.5 speed=0.50 | aiting for the path to clear -> Giving way: pedestrian crossing -> stopping -> Path clear -> resuming the original route",
+    "[SCENARIO obstacle_clears_resume] t=  67.63s dist_to_goal= 19.6 m state=AUTONOMOUS_SIM behaviour=FOLLOW_GLOBAL_ROUTE cap=0.5 speed=0.50 | aiting for the path to clear -> Giving way: pedestrian crossing -> stopping -> Path clear -> resuming the original route",
+    "[SCENARIO obstacle_clears_resume] t=  77.65s dist_to_goal= 14.6 m state=AUTONOMOUS_SIM behaviour=FOLLOW_GLOBAL_ROUTE cap=0.5 speed=0.50 | aiting for the path to clear -> Giving way: pedestrian crossing -> stopping -> Path clear -> resuming the original route",
+    "[SCENARIO obstacle_clears_resume] t=  87.67s dist_to_goal=  9.6 m state=AUTONOMOUS_SIM behaviour=FOLLOW_GLOBAL_ROUTE cap=0.5 speed=0.50 | aiting for the path to clear -> Giving way: pedestrian crossing -> stopping -> Path clear -> resuming the original route",
+    "[SCENARIO obstacle_clears_resume] t=  97.74s dist_to_goal=  4.5 m state=AUTONOMOUS_SIM behaviour=FOLLOW_GLOBAL_ROUTE cap=0.5 speed=0.50 | aiting for the path to clear -> Giving way: pedestrian crossing -> stopping -> Path clear -> resuming the original route"
+  ]
+}

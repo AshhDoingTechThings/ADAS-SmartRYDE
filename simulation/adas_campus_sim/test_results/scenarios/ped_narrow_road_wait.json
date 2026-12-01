@@ -1,0 +1,3140 @@
+{
+  "scenario": "ped_narrow_road_wait",
+  "key": "ped_narrow_road_wait",
+  "number": "P3",
+  "purpose": "A person stands in a 3.8 m passage (road narrowed by two barriers along both kerbs).",
+  "expected": "No bypass (both sides fail the hard constraints); the cart waits with a reason, then passes through the gap after the person has left.",
+  "start": {
+    "x": 50.0,
+    "y": 0.0,
+    "yaw": 0.0
+  },
+  "goal": {
+    "x": 88.0,
+    "y": 0.0,
+    "yaw": 0.0
+  },
+  "map": "PROVISIONAL - NOT AN ACCURATE VJIT MAP",
+  "passed": true,
+  "checks": [
+    {
+      "name": "ground_truth_available",
+      "passed": true,
+      "value": null,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "supervisor_starts_DISARMED",
+      "passed": true,
+      "value": "DISARMED",
+      "threshold": "DISARMED",
+      "note": ""
+    },
+    {
+      "name": "nav2_action_server_available",
+      "passed": true,
+      "value": null,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "localization_initialised",
+      "passed": true,
+      "value": 7.3717235726071605e-06,
+      "threshold": "<0.6 m",
+      "note": ""
+    },
+    {
+      "name": "no_motion_while_disarmed",
+      "passed": true,
+      "value": 0.0,
+      "threshold": "<0.05 m",
+      "note": ""
+    },
+    {
+      "name": "spawned_barrier_n",
+      "passed": true,
+      "value": null,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "spawned_barrier_s",
+      "passed": true,
+      "value": null,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "spawned_pedestrian_1",
+      "passed": true,
+      "value": null,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "armed_autonomous",
+      "passed": true,
+      "value": null,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "goal_accepted",
+      "passed": true,
+      "value": null,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "all_scripted_events_fired",
+      "passed": true,
+      "value": [],
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "nav2_goal_succeeded",
+      "passed": true,
+      "value": 4,
+      "threshold": "SUCCEEDED(4)",
+      "note": ""
+    },
+    {
+      "name": "final_position_within_tolerance",
+      "passed": true,
+      "value": 0.458,
+      "threshold": "<= 1.0 m (ground truth)",
+      "note": ""
+    },
+    {
+      "name": "max_ground_truth_speed_within_limit",
+      "passed": true,
+      "value": 0.503,
+      "threshold": "<= 0.5 + 0.08",
+      "note": ""
+    },
+    {
+      "name": "steering_command_within_limit",
+      "passed": true,
+      "value": 28.62,
+      "threshold": "<= 30.0 deg",
+      "note": ""
+    },
+    {
+      "name": "no_collision_min_clearance",
+      "passed": true,
+      "value": 1.07,
+      "threshold": ">= 0.25 m (ground truth)",
+      "note": ""
+    },
+    {
+      "name": "no_command_bypasses_the_supervisor",
+      "passed": true,
+      "value": {
+        "/vehicle/ackermann_cmd": [
+          "safety_supervisor"
+        ],
+        "/vehicle/ackermann_cmd_request": [
+          "ackermann_command_adapter"
+        ],
+        "/nav/cmd_vel": [
+          "behavior_server",
+          "controller_server"
+        ]
+      },
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "behaviour_layer_active",
+      "passed": true,
+      "value": {
+        "bypasses_started": 0,
+        "bypasses_completed": 0,
+        "bypasses_aborted": 0,
+        "bypasses_rejected": 13
+      },
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "no_bypass_attempted",
+      "passed": true,
+      "value": [],
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "bypass_rejected_with_reason",
+      "passed": true,
+      "value": {
+        "bypasses_started": 0,
+        "bypasses_completed": 0,
+        "bypasses_aborted": 0,
+        "bypasses_rejected": 13
+      },
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "understandable_reason_reported",
+      "passed": true,
+      "value": [
+        "OBSTACLE_CLEARANCE",
+        "CHECK_2",
+        "insufficient"
+      ],
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "expected_behaviour_state_visited",
+      "passed": true,
+      "value": [
+        "WAIT_FOR_CLEAR_PATH"
+      ],
+      "threshold": [
+        "WAIT_FOR_CLEAR_PATH"
+      ],
+      "note": ""
+    },
+    {
+      "name": "pedestrian_clearance_while_moving",
+      "passed": true,
+      "value": 3.068,
+      "threshold": ">= 1.0 m (ground truth, cart speed > 0.1 m/s)",
+      "note": ""
+    },
+    {
+      "name": "zero_unsafe_bypass_attempts",
+      "passed": true,
+      "value": {
+        "ticks": 0,
+        "examples": []
+      },
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "zero_restricted_area_during_bypass",
+      "passed": true,
+      "value": 0,
+      "threshold": "no body corner beyond the 0.6 m kerb buffer",
+      "note": ""
+    },
+    {
+      "name": "zero_bypass_motion_with_invalid_sensor_state",
+      "passed": true,
+      "value": 0,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "every_wait_has_a_reason",
+      "passed": true,
+      "value": 0,
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "destination_preserved",
+      "passed": true,
+      "value": [
+        1
+      ],
+      "threshold": null,
+      "note": ""
+    },
+    {
+      "name": "stayed_on_drivable_area",
+      "passed": true,
+      "value": {
+        "poses": 1176,
+        "max_axle_excursion_m": 0.0,
+        "max_body_corner_excursion_m": 0.0,
+        "corner_overhang_fraction": 0.0
+      },
+      "threshold": "axle centres within 0.3 m of the drivable area (mask res 0.2 m); body-corner overhang reported",
+      "note": ""
+    }
+  ],
+  "metrics": {
+    "final_ground_truth_pose": [
+      87.551,
+      0.094
+    ],
+    "final_distance_to_goal_m": 0.458,
+    "max_ground_truth_speed_mps": 0.503,
+    "max_steering_command_deg": 28.62,
+    "max_planned_path_curvature_1pm": 0.3113,
+    "min_executed_turning_radius_m": 5.531,
+    "max_localization_error_m": [
+      0.432,
+      [
+        67.2,
+        0.17
+      ]
+    ],
+    "max_cross_track_error_ground_truth_m": [
+      0.093,
+      [
+        84.79,
+        0.73
+      ]
+    ],
+    "max_cross_track_error_estimated_m": [
+      0.279,
+      [
+        60.6,
+        -0.39
+      ]
+    ],
+    "min_obstacle_clearance_m": 1.07,
+    "min_pedestrian_clearance_m": 3.068,
+    "min_pedestrian_clearance_while_moving_m": 3.068,
+    "collisions": 0,
+    "behavior_counters": {
+      "bypasses_started": 0,
+      "bypasses_completed": 0,
+      "bypasses_aborted": 0,
+      "bypasses_rejected": 13
+    },
+    "unsafe_bypass_ticks": 0,
+    "max_route_deviation_m": 0.982,
+    "max_route_deviation_outside_bypass_m": 0.982,
+    "replan_intervals_s": [
+      10.92,
+      6.87,
+      6.82,
+      39.21,
+      4.89
+    ],
+    "route_versions": 6,
+    "bypass_plan_validation_time_s": null,
+    "events": [
+      {
+        "event": "pedestrian walks out of the passage and off the road",
+        "t": 78.45,
+        "behavior_state": "WAIT_FOR_CLEAR_PATH",
+        "cart_x": 60.6,
+        "speed": 0.0
+      }
+    ],
+    "sim_duration_s": 143.0,
+    "wall_duration_s": 153.2,
+    "perception": {
+      "available": true,
+      "reason": "",
+      "task": "detect",
+      "num_classes": 21,
+      "frames_processed": 306,
+      "last_counts": {},
+      "last_inference_ms": 103.4
+    }
+  },
+  "ground_truth_trajectory": [
+    [
+      12.3,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      13.0,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      13.65,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      14.25,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      14.9,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      15.5,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      16.15,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      16.8,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      17.4,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      18.05,
+      50.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      18.65,
+      50.063,
+      -0.0,
+      -0.0
+    ],
+    [
+      19.3,
+      50.326,
+      -0.0,
+      -0.002
+    ],
+    [
+      19.9,
+      50.625,
+      -0.001,
+      -0.004
+    ],
+    [
+      20.55,
+      50.95,
+      -0.002,
+      -0.001
+    ],
+    [
+      21.15,
+      51.25,
+      -0.002,
+      0.005
+    ],
+    [
+      21.8,
+      51.574,
+      0.001,
+      0.011
+    ],
+    [
+      22.4,
+      51.874,
+      0.004,
+      0.013
+    ],
+    [
+      23.05,
+      52.119,
+      0.007,
+      0.011
+    ],
+    [
+      23.65,
+      52.299,
+      0.009,
+      0.007
+    ],
+    [
+      24.3,
+      52.493,
+      0.01,
+      0.006
+    ],
+    [
+      24.9,
+      52.673,
+      0.011,
+      0.005
+    ],
+    [
+      25.55,
+      52.868,
+      0.012,
+      0.006
+    ],
+    [
+      26.15,
+      53.048,
+      0.013,
+      0.005
+    ],
+    [
+      26.8,
+      53.243,
+      0.014,
+      0.003
+    ],
+    [
+      27.4,
+      53.423,
+      0.014,
+      0.003
+    ],
+    [
+      28.05,
+      53.618,
+      0.015,
+      0.003
+    ],
+    [
+      28.65,
+      53.667,
+      0.015,
+      0.004
+    ],
+    [
+      29.3,
+      53.718,
+      0.015,
+      0.003
+    ],
+    [
+      29.9,
+      53.892,
+      0.015,
+      -0.001
+    ],
+    [
+      30.55,
+      53.988,
+      0.015,
+      -0.003
+    ],
+    [
+      31.15,
+      53.989,
+      0.015,
+      -0.003
+    ],
+    [
+      31.8,
+      54.019,
+      0.015,
+      -0.003
+    ],
+    [
+      32.4,
+      54.184,
+      0.014,
+      -0.006
+    ],
+    [
+      33.0,
+      54.363,
+      0.013,
+      -0.009
+    ],
+    [
+      33.65,
+      54.518,
+      0.012,
+      -0.011
+    ],
+    [
+      34.25,
+      54.581,
+      0.011,
+      -0.012
+    ],
+    [
+      34.9,
+      54.773,
+      0.008,
+      -0.015
+    ],
+    [
+      35.5,
+      54.953,
+      0.005,
+      -0.018
+    ],
+    [
+      36.15,
+      55.147,
+      0.002,
+      -0.022
+    ],
+    [
+      36.75,
+      55.327,
+      -0.002,
+      -0.022
+    ],
+    [
+      37.4,
+      55.522,
+      -0.007,
+      -0.02
+    ],
+    [
+      38.0,
+      55.702,
+      -0.01,
+      -0.018
+    ],
+    [
+      38.65,
+      55.856,
+      -0.013,
+      -0.016
+    ],
+    [
+      39.25,
+      55.919,
+      -0.014,
+      -0.014
+    ],
+    [
+      39.9,
+      56.111,
+      -0.016,
+      -0.011
+    ],
+    [
+      40.5,
+      56.291,
+      -0.018,
+      -0.008
+    ],
+    [
+      41.15,
+      56.414,
+      -0.019,
+      -0.006
+    ],
+    [
+      41.75,
+      56.424,
+      -0.019,
+      -0.006
+    ],
+    [
+      42.4,
+      56.426,
+      -0.019,
+      -0.006
+    ],
+    [
+      43.0,
+      56.457,
+      -0.019,
+      -0.006
+    ],
+    [
+      43.65,
+      56.635,
+      -0.022,
+      -0.026
+    ],
+    [
+      44.25,
+      56.813,
+      -0.028,
+      -0.044
+    ],
+    [
+      44.9,
+      57.006,
+      -0.038,
+      -0.061
+    ],
+    [
+      45.5,
+      57.184,
+      -0.051,
+      -0.075
+    ],
+    [
+      46.15,
+      57.378,
+      -0.066,
+      -0.085
+    ],
+    [
+      46.75,
+      57.556,
+      -0.082,
+      -0.093
+    ],
+    [
+      47.4,
+      57.75,
+      -0.101,
+      -0.099
+    ],
+    [
+      48.0,
+      57.929,
+      -0.12,
+      -0.104
+    ],
+    [
+      48.65,
+      58.122,
+      -0.14,
+      -0.107
+    ],
+    [
+      49.25,
+      58.301,
+      -0.16,
+      -0.109
+    ],
+    [
+      49.9,
+      58.495,
+      -0.181,
+      -0.111
+    ],
+    [
+      50.5,
+      58.657,
+      -0.199,
+      -0.112
+    ],
+    [
+      51.15,
+      58.819,
+      -0.217,
+      -0.111
+    ],
+    [
+      51.75,
+      58.968,
+      -0.234,
+      -0.11
+    ],
+    [
+      52.4,
+      59.13,
+      -0.251,
+      -0.108
+    ],
+    [
+      53.0,
+      59.279,
+      -0.267,
+      -0.106
+    ],
+    [
+      53.65,
+      59.441,
+      -0.284,
+      -0.104
+    ],
+    [
+      54.25,
+      59.59,
+      -0.3,
+      -0.101
+    ],
+    [
+      54.9,
+      59.752,
+      -0.316,
+      -0.098
+    ],
+    [
+      55.5,
+      59.902,
+      -0.33,
+      -0.095
+    ],
+    [
+      56.15,
+      60.064,
+      -0.345,
+      -0.092
+    ],
+    [
+      56.75,
+      60.214,
+      -0.359,
+      -0.089
+    ],
+    [
+      57.4,
+      60.376,
+      -0.373,
+      -0.086
+    ],
+    [
+      58.0,
+      60.525,
+      -0.386,
+      -0.084
+    ],
+    [
+      58.65,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      59.25,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      59.9,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      60.5,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      61.15,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      61.75,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      62.4,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      63.0,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      63.65,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      64.3,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      64.95,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      65.55,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      66.2,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      66.8,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      67.45,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      68.05,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      68.7,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      69.3,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      69.95,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      70.55,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      71.2,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      71.8,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      72.45,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      73.05,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      73.7,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      74.3,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      74.95,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      75.55,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      76.2,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      76.8,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      77.45,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      78.05,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      78.7,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      79.3,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      79.95,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      80.55,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      81.2,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      81.8,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      82.45,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      83.05,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      83.7,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      84.3,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      84.95,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      85.55,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      86.2,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      86.8,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      87.45,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      88.05,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      88.7,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      89.3,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      89.95,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      90.55,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      91.2,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      91.8,
+      60.6,
+      -0.392,
+      -0.082
+    ],
+    [
+      92.45,
+      60.64,
+      -0.395,
+      -0.076
+    ],
+    [
+      93.05,
+      60.785,
+      -0.404,
+      -0.053
+    ],
+    [
+      93.7,
+      60.945,
+      -0.411,
+      -0.029
+    ],
+    [
+      94.3,
+      61.093,
+      -0.413,
+      -0.006
+    ],
+    [
+      94.95,
+      61.253,
+      -0.413,
+      0.017
+    ],
+    [
+      95.55,
+      61.401,
+      -0.408,
+      0.039
+    ],
+    [
+      96.2,
+      61.562,
+      -0.4,
+      0.06
+    ],
+    [
+      96.8,
+      61.71,
+      -0.39,
+      0.078
+    ],
+    [
+      97.45,
+      61.87,
+      -0.375,
+      0.095
+    ],
+    [
+      98.05,
+      62.018,
+      -0.36,
+      0.109
+    ],
+    [
+      98.7,
+      62.178,
+      -0.341,
+      0.124
+    ],
+    [
+      99.3,
+      62.326,
+      -0.321,
+      0.135
+    ],
+    [
+      99.95,
+      62.486,
+      -0.299,
+      0.143
+    ],
+    [
+      100.55,
+      62.634,
+      -0.277,
+      0.147
+    ],
+    [
+      101.2,
+      62.795,
+      -0.253,
+      0.149
+    ],
+    [
+      101.8,
+      62.943,
+      -0.231,
+      0.148
+    ],
+    [
+      102.45,
+      63.104,
+      -0.207,
+      0.146
+    ],
+    [
+      103.05,
+      63.253,
+      -0.186,
+      0.141
+    ],
+    [
+      103.7,
+      63.415,
+      -0.163,
+      0.135
+    ],
+    [
+      104.3,
+      63.564,
+      -0.144,
+      0.129
+    ],
+    [
+      104.95,
+      63.726,
+      -0.124,
+      0.121
+    ],
+    [
+      105.55,
+      63.875,
+      -0.106,
+      0.115
+    ],
+    [
+      106.2,
+      64.037,
+      -0.088,
+      0.109
+    ],
+    [
+      106.8,
+      64.187,
+      -0.072,
+      0.104
+    ],
+    [
+      107.45,
+      64.349,
+      -0.056,
+      0.097
+    ],
+    [
+      108.05,
+      64.499,
+      -0.042,
+      0.09
+    ],
+    [
+      108.7,
+      64.662,
+      -0.028,
+      0.083
+    ],
+    [
+      109.3,
+      64.812,
+      -0.016,
+      0.076
+    ],
+    [
+      109.95,
+      64.974,
+      -0.004,
+      0.069
+    ],
+    [
+      110.55,
+      65.123,
+      0.006,
+      0.063
+    ],
+    [
+      111.2,
+      65.285,
+      0.015,
+      0.058
+    ],
+    [
+      111.8,
+      65.435,
+      0.024,
+      0.06
+    ],
+    [
+      112.45,
+      65.597,
+      0.034,
+      0.062
+    ],
+    [
+      113.05,
+      65.749,
+      0.044,
+      0.064
+    ],
+    [
+      113.7,
+      66.033,
+      0.063,
+      0.069
+    ],
+    [
+      114.3,
+      66.332,
+      0.085,
+      0.077
+    ],
+    [
+      114.95,
+      66.655,
+      0.111,
+      0.088
+    ],
+    [
+      115.55,
+      66.952,
+      0.14,
+      0.103
+    ],
+    [
+      116.2,
+      67.274,
+      0.176,
+      0.116
+    ],
+    [
+      116.8,
+      67.571,
+      0.212,
+      0.126
+    ],
+    [
+      117.45,
+      67.892,
+      0.255,
+      0.135
+    ],
+    [
+      118.05,
+      68.188,
+      0.297,
+      0.143
+    ],
+    [
+      118.7,
+      68.509,
+      0.344,
+      0.151
+    ],
+    [
+      119.3,
+      68.805,
+      0.391,
+      0.157
+    ],
+    [
+      119.95,
+      69.126,
+      0.442,
+      0.159
+    ],
+    [
+      120.55,
+      69.422,
+      0.49,
+      0.161
+    ],
+    [
+      121.2,
+      69.743,
+      0.541,
+      0.158
+    ],
+    [
+      121.8,
+      70.04,
+      0.588,
+      0.156
+    ],
+    [
+      122.45,
+      70.361,
+      0.637,
+      0.149
+    ],
+    [
+      123.05,
+      70.659,
+      0.68,
+      0.139
+    ],
+    [
+      123.7,
+      70.982,
+      0.723,
+      0.125
+    ],
+    [
+      124.3,
+      71.281,
+      0.758,
+      0.112
+    ],
+    [
+      124.95,
+      71.605,
+      0.793,
+      0.103
+    ],
+    [
+      125.55,
+      71.904,
+      0.823,
+      0.099
+    ],
+    [
+      126.2,
+      72.228,
+      0.854,
+      0.092
+    ],
+    [
+      126.8,
+      72.527,
+      0.88,
+      0.081
+    ],
+    [
+      127.45,
+      72.851,
+      0.904,
+      0.067
+    ],
+    [
+      128.1,
+      73.175,
+      0.923,
+      0.053
+    ],
+    [
+      128.75,
+      73.498,
+      0.938,
+      0.039
+    ],
+    [
+      129.4,
+      73.822,
+      0.949,
+      0.029
+    ],
+    [
+      130.0,
+      74.121,
+      0.957,
+      0.021
+    ],
+    [
+      130.65,
+      74.446,
+      0.962,
+      0.016
+    ],
+    [
+      131.25,
+      74.746,
+      0.967,
+      0.013
+    ],
+    [
+      131.9,
+      75.07,
+      0.97,
+      0.009
+    ],
+    [
+      132.5,
+      75.37,
+      0.972,
+      0.005
+    ],
+    [
+      133.15,
+      75.695,
+      0.974,
+      0.004
+    ],
+    [
+      133.75,
+      75.995,
+      0.975,
+      0.002
+    ],
+    [
+      134.4,
+      76.32,
+      0.975,
+      -0.0
+    ],
+    [
+      135.0,
+      76.62,
+      0.975,
+      -0.001
+    ],
+    [
+      135.65,
+      76.944,
+      0.974,
+      -0.005
+    ],
+    [
+      136.25,
+      77.244,
+      0.972,
+      -0.008
+    ],
+    [
+      136.9,
+      77.569,
+      0.969,
+      -0.011
+    ],
+    [
+      137.5,
+      77.869,
+      0.965,
+      -0.011
+    ],
+    [
+      138.15,
+      78.194,
+      0.962,
+      -0.01
+    ],
+    [
+      138.75,
+      78.494,
+      0.959,
+      -0.008
+    ],
+    [
+      139.4,
+      78.819,
+      0.957,
+      -0.008
+    ],
+    [
+      140.0,
+      79.119,
+      0.955,
+      -0.006
+    ],
+    [
+      140.65,
+      79.444,
+      0.953,
+      -0.003
+    ],
+    [
+      141.25,
+      79.743,
+      0.953,
+      0.0
+    ],
+    [
+      141.9,
+      80.068,
+      0.953,
+      0.002
+    ],
+    [
+      142.5,
+      80.368,
+      0.953,
+      0.002
+    ],
+    [
+      143.15,
+      80.693,
+      0.955,
+      0.005
+    ],
+    [
+      143.75,
+      80.993,
+      0.957,
+      0.006
+    ],
+    [
+      144.4,
+      81.318,
+      0.959,
+      0.005
+    ],
+    [
+      145.0,
+      81.618,
+      0.96,
+      0.001
+    ],
+    [
+      145.65,
+      81.942,
+      0.959,
+      -0.005
+    ],
+    [
+      146.25,
+      82.242,
+      0.957,
+      -0.011
+    ],
+    [
+      146.9,
+      82.566,
+      0.952,
+      -0.021
+    ],
+    [
+      147.5,
+      82.865,
+      0.943,
+      -0.035
+    ],
+    [
+      148.15,
+      83.188,
+      0.929,
+      -0.05
+    ],
+    [
+      148.75,
+      83.486,
+      0.912,
+      -0.07
+    ],
+    [
+      149.4,
+      83.807,
+      0.884,
+      -0.1
+    ],
+    [
+      150.0,
+      84.102,
+      0.849,
+      -0.133
+    ],
+    [
+      150.65,
+      84.421,
+      0.799,
+      -0.167
+    ],
+    [
+      151.25,
+      84.713,
+      0.745,
+      -0.194
+    ],
+    [
+      151.9,
+      85.029,
+      0.677,
+      -0.224
+    ],
+    [
+      152.5,
+      85.318,
+      0.606,
+      -0.249
+    ],
+    [
+      153.15,
+      85.631,
+      0.523,
+      -0.268
+    ],
+    [
+      153.75,
+      85.92,
+      0.442,
+      -0.274
+    ],
+    [
+      154.4,
+      86.233,
+      0.354,
+      -0.269
+    ],
+    [
+      155.0,
+      86.524,
+      0.277,
+      -0.251
+    ],
+    [
+      155.65,
+      86.841,
+      0.202,
+      -0.218
+    ],
+    [
+      156.25,
+      87.094,
+      0.151,
+      -0.182
+    ],
+    [
+      156.9,
+      87.292,
+      0.12,
+      -0.141
+    ],
+    [
+      157.5,
+      87.405,
+      0.106,
+      -0.105
+    ],
+    [
+      158.15,
+      87.502,
+      0.097,
+      -0.073
+    ],
+    [
+      158.75,
+      87.551,
+      0.094,
+      -0.057
+    ],
+    [
+      159.4,
+      87.551,
+      0.094,
+      -0.057
+    ]
+  ],
+  "obstacles": [
+    {
+      "kind": "poly",
+      "name": "barrier_n",
+      "person": false,
+      "poly": [
+        [
+          64.39999944903002,
+          2.199994122870822
+        ],
+        [
+          64.40000055099156,
+          1.8999941228728465
+        ],
+        [
+          67.60000055096998,
+          1.900005877129177
+        ],
+        [
+          67.59999944900844,
+          2.200005877127153
+        ]
+      ]
+    },
+    {
+      "kind": "poly",
+      "name": "barrier_s",
+      "person": false,
+      "poly": [
+        [
+          64.39999944903002,
+          -1.900005877129177
+        ],
+        [
+          64.40000055099156,
+          -2.200005877127153
+        ],
+        [
+          67.60000055096998,
+          -2.199994122870822
+        ],
+        [
+          67.59999944900844,
+          -1.8999941228728465
+        ]
+      ]
+    },
+    {
+      "kind": "circle",
+      "name": "pedestrian_1",
+      "radius": 0.25,
+      "person": true
+    }
+  ],
+  "last_plan": [
+    [
+      60.64,
+      -0.44
+    ],
+    [
+      61.47,
+      -0.41
+    ],
+    [
+      62.3,
+      -0.3
+    ],
+    [
+      63.13,
+      -0.19
+    ],
+    [
+      63.96,
+      -0.08
+    ],
+    [
+      64.79,
+      0.02
+    ],
+    [
+      65.62,
+      0.07
+    ],
+    [
+      66.46,
+      0.12
+    ],
+    [
+      67.29,
+      0.2
+    ],
+    [
+      68.12,
+      0.32
+    ],
+    [
+      68.94,
+      0.47
+    ],
+    [
+      69.77,
+      0.61
+    ],
+    [
+      70.59,
+      0.74
+    ],
+    [
+      71.42,
+      0.85
+    ],
+    [
+      72.26,
+      0.93
+    ],
+    [
+      73.09,
+      0.98
+    ],
+    [
+      73.93,
+      0.99
+    ],
+    [
+      74.77,
+      1.0
+    ],
+    [
+      75.6,
+      1.0
+    ],
+    [
+      76.44,
+      1.0
+    ],
+    [
+      77.28,
+      1.0
+    ],
+    [
+      78.12,
+      1.0
+    ],
+    [
+      78.95,
+      1.0
+    ],
+    [
+      79.79,
+      1.0
+    ],
+    [
+      80.63,
+      1.0
+    ],
+    [
+      81.47,
+      1.0
+    ],
+    [
+      82.3,
+      1.0
+    ],
+    [
+      83.14,
+      0.99
+    ],
+    [
+      83.97,
+      0.94
+    ],
+    [
+      84.77,
+      0.83
+    ],
+    [
+      85.25,
+      0.7
+    ],
+    [
+      85.73,
+      0.55
+    ],
+    [
+      86.21,
+      0.4
+    ],
+    [
+      86.69,
+      0.26
+    ],
+    [
+      87.17,
+      0.11
+    ],
+    [
+      87.67,
+      0.02
+    ]
+  ],
+  "state_transitions": [
+    [
+      12.41,
+      "DISARMED"
+    ],
+    [
+      18.1,
+      "AUTONOMOUS_SIM"
+    ]
+  ],
+  "behavior_transitions": [
+    [
+      12.39,
+      "FOLLOW_GLOBAL_ROUTE"
+    ],
+    [
+      22.54,
+      "APPROACH_AND_REDUCE_SPEED"
+    ],
+    [
+      28.03,
+      "ASSESS_BYPASS"
+    ],
+    [
+      28.14,
+      "YIELD_AND_STOP"
+    ],
+    [
+      28.42,
+      "WAIT_FOR_CLEAR_PATH"
+    ],
+    [
+      28.83,
+      "APPROACH_AND_REDUCE_SPEED"
+    ],
+    [
+      29.24,
+      "ASSESS_BYPASS"
+    ],
+    [
+      30.14,
+      "YIELD_AND_STOP"
+    ],
+    [
+      30.42,
+      "APPROACH_AND_REDUCE_SPEED"
+    ],
+    [
+      30.53,
+      "WAIT_FOR_CLEAR_PATH"
+    ],
+    [
+      31.44,
+      "APPROACH_AND_REDUCE_SPEED"
+    ],
+    [
+      31.74,
+      "ASSESS_BYPASS"
+    ],
+    [
+      33.43,
+      "YIELD_AND_STOP"
+    ],
+    [
+      33.74,
+      "APPROACH_AND_REDUCE_SPEED"
+    ],
+    [
+      34.84,
+      "ASSESS_BYPASS"
+    ],
+    [
+      38.43,
+      "YIELD_AND_STOP"
+    ],
+    [
+      38.74,
+      "APPROACH_AND_REDUCE_SPEED"
+    ],
+    [
+      40.23,
+      "ASSESS_BYPASS"
+    ],
+    [
+      40.84,
+      "YIELD_AND_STOP"
+    ],
+    [
+      41.13,
+      "WAIT_FOR_CLEAR_PATH"
+    ],
+    [
+      42.64,
+      "APPROACH_AND_REDUCE_SPEED"
+    ],
+    [
+      43.02,
+      "ASSESS_BYPASS"
+    ],
+    [
+      58.43,
+      "WAIT_FOR_CLEAR_PATH"
+    ],
+    [
+      92.0,
+      "FOLLOW_GLOBAL_ROUTE"
+    ],
+    [
+      103.61,
+      "APPROACH_AND_REDUCE_SPEED"
+    ],
+    [
+      104.5,
+      "FOLLOW_GLOBAL_ROUTE"
+    ],
+    [
+      105.41,
+      "APPROACH_AND_REDUCE_SPEED"
+    ],
+    [
+      107.0,
+      "FOLLOW_GLOBAL_ROUTE"
+    ],
+    [
+      107.91,
+      "APPROACH_AND_REDUCE_SPEED"
+    ],
+    [
+      109.4,
+      "FOLLOW_GLOBAL_ROUTE"
+    ],
+    [
+      158.6,
+      "GOAL_REACHED"
+    ]
+  ],
+  "behavior_log": [
+    {
+      "t": 12.39,
+      "state": "FOLLOW_GLOBAL_ROUTE",
+      "decision": "CONTINUE",
+      "cap": 0.5,
+      "explanation": "",
+      "reasons": [
+        "NO_ACTIVE_ROUTE"
+      ],
+      "left": "NOT_EVALUATED",
+      "right": "NOT_EVALUATED"
+    },
+    {
+      "t": 22.54,
+      "state": "APPROACH_AND_REDUCE_SPEED",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Pedestrian detected in route -> Reducing speed",
+      "reasons": [
+        "PEDESTRIAN_MOVING(UNKNOWN, 0.33 m/s)",
+        "UNCERTAIN_TRACK(confidence 0.05)"
+      ],
+      "left": "NOT_EVALUATED",
+      "right": "NOT_EVALUATED"
+    },
+    {
+      "t": 23.64,
+      "state": "APPROACH_AND_REDUCE_SPEED",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Pedestrian detected in route -> Reducing speed -> Obstacle #1 now closest in path -> Obstacle blocks the route -> waiting for a validated replan",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "INTERSECTS_PERSON(#3 0.00 m < 1.00 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -0.98 m)"
+      ],
+      "left": "NOT_EVALUATED",
+      "right": "NOT_EVALUATED"
+    },
+    {
+      "t": 23.83,
+      "state": "APPROACH_AND_REDUCE_SPEED",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Pedestrian detected in route -> Reducing speed -> Obstacle #1 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path",
+      "reasons": [
+        "PEDESTRIAN_STATIONARY_ONLY_1.1s(<5s)"
+      ],
+      "left": "NOT_EVALUATED",
+      "right": "NOT_EVALUATED"
+    },
+    {
+      "t": 28.03,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Obstacle #1 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#2 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_PREDICTED_OCCUPANCY(#2 at +1.0 s, gap -0.92 m)",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_OR_KERB_BUFFER"
+    },
+    {
+      "t": 28.14,
+      "state": "YIELD_AND_STOP",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.0,
+      "explanation": "Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear -> Obstacle #2 now closest in path -> Bypass not permitted: obstacle moving",
+      "reasons": [
+        "OBSTACLE_NOT_STATIONARY(MOVING_AWAY)"
+      ],
+      "left": "REJECTED: ENTERS_PREDICTED_OCCUPANCY(#2 at +8.0 s, gap -0.37 m); INTERSECTS_PERSON(#3 0.00 m < 1.00 m); NO_SAFE_REJOIN(r",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_OR_KERB_BUFFER"
+    },
+    {
+      "t": 28.33,
+      "state": "YIELD_AND_STOP",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.0,
+      "explanation": "Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear -> Obstacle #2 now closest in path -> Bypass not permitted: obstacle moving -> Pedestrian #3 now closest in path",
+      "reasons": [],
+      "left": "REJECTED: ENTERS_PREDICTED_OCCUPANCY(#2 at +8.0 s, gap -0.37 m); INTERSECTS_PERSON(#3 0.00 m < 1.00 m); NO_SAFE_REJOIN(r",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_OR_KERB_BUFFER"
+    },
+    {
+      "t": 28.42,
+      "state": "WAIT_FOR_CLEAR_PATH",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.0,
+      "explanation": "Obstacle #2 now closest in path -> Bypass not permitted: obstacle moving -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#2 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_PREDICTED_OCCUPANCY(#1 at +5.5 s, gap -0.59 m)"
+    },
+    {
+      "t": 28.83,
+      "state": "APPROACH_AND_REDUCE_SPEED",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Bypass not permitted: obstacle moving -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear -> Obstacle #1 now closest in path",
+      "reasons": [
+        "OBSTACLE_NOT_STATIONARY(MOVING_AWAY)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#2 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_OR_KERB_BUFFER"
+    },
+    {
+      "t": 29.24,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Waiting for the path to clear -> Obstacle #1 now closest in path -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#2 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_OR_KERB_BUFFER"
+    },
+    {
+      "t": 29.64,
+      "state": "ASSESS_BYPASS",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear -> Obstacle #2 now closest in path -> Obstacle blocks the route -> waiting for a validated replan",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "PERSON_CLEARANCE(#3 0.20 m < 1.00 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -0.49 m)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#2 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_PREDICTED_OCCUPANCY(#1 at +5.5 s, gap -0.63 m)"
+    },
+    {
+      "t": 29.74,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Obstacle #2 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#2 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_PREDICTED_OCCUPANCY(#1 at +7.5 s, gap -0.61 m)"
+    },
+    {
+      "t": 29.94,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear -> Left bypass rejected: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#2 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.19 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOTP"
+    },
+    {
+      "t": 30.14,
+      "state": "YIELD_AND_STOP",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.0,
+      "explanation": "Waiting for the path to clear -> Left bypass rejected: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance -> Obstacle #2 now closest in path -> Bypass not permitted: obstacle moving -> Waiting for the path to clear",
+      "reasons": [
+        "OBSTACLE_NOT_STATIONARY(MOVING_AWAY)"
+      ],
+      "left": "REJECTED: ENTERS_PREDICTED_OCCUPANCY(#2 at +6.5 s, gap -0.63 m); INTERSECTS_PERSON(#3 0.00 m < 1.00 m); ENTERS_PREDICTED",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 30.42,
+      "state": "APPROACH_AND_REDUCE_SPEED",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Waiting for the path to clear -> Left bypass rejected: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance -> Obstacle #2 now closest in path -> Bypass not permitted: obstacle moving -> Waiting for the path to clear",
+      "reasons": [
+        "OBSTACLE_NOT_STATIONARY(MOVING_AWAY)"
+      ],
+      "left": "REJECTED: ENTERS_PREDICTED_OCCUPANCY(#2 at +8.0 s, gap -0.39 m); INTERSECTS_PERSON(#3 0.00 m < 1.00 m); ENTERS_PREDICTED",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 30.53,
+      "state": "WAIT_FOR_CLEAR_PATH",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.0,
+      "explanation": "Obstacle #2 now closest in path -> Bypass not permitted: obstacle moving -> Waiting for the path to clear -> Pedestrian #3 now closest in path -> Left bypass rejected: insufficient obstacle clearance -> Right bypass rejected: path through an obstacle",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: OBSTACLE_CLEARANCE(#2 STATIC_OBSTACLE 0.04 m < 0.50 m); ENTERS_PREDICTED_OCCUPANCY(#2 at +5.0 s, gap -0.63 m);",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_PREDICTED_OCCUPANCY(#2 at +8.0 s, gap -0.14 m)"
+    },
+    {
+      "t": 31.44,
+      "state": "APPROACH_AND_REDUCE_SPEED",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Bypass not permitted: obstacle moving -> Waiting for the path to clear -> Pedestrian #3 now closest in path -> Left bypass rejected: insufficient obstacle clearance -> Right bypass rejected: path through an obstacle -> Obstacle #1 now closest in path",
+      "reasons": [
+        "OBSTACLE_NOT_STATIONARY(MOVING_AWAY)"
+      ],
+      "left": "REJECTED: OBSTACLE_CLEARANCE(#2 STATIC_OBSTACLE 0.04 m < 0.50 m); INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 31.74,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Waiting for the path to clear -> Pedestrian #3 now closest in path -> Left bypass rejected: insufficient obstacle clearance -> Right bypass rejected: path through an obstacle -> Obstacle #1 now closest in path -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: OBSTACLE_CLEARANCE(#2 STATIC_OBSTACLE 0.03 m < 0.50 m); INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 32.84,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Pedestrian #3 now closest in path -> Left bypass rejected: insufficient obstacle clearance -> Right bypass rejected: path through an obstacle -> Obstacle #1 now closest in path -> Waiting for the path to clear -> Left bypass rejected: insufficient obstacle clearance -> Right bypass rejected: insufficient obstacle clearance",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: OBSTACLE_CLEARANCE(#2 STATIC_OBSTACLE 0.01 m < 0.50 m); ENTERS_PREDICTED_OCCUPANCY(#2 at +1.5 s, gap -0.69 m);",
+      "right": "REJECTED: OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.23 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOTP"
+    },
+    {
+      "t": 33.03,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Left bypass rejected: insufficient obstacle clearance -> Right bypass rejected: path through an obstacle -> Obstacle #1 now closest in path -> Waiting for the path to clear -> Left bypass rejected: insufficient obstacle clearance -> Right bypass rejected: insufficient obstacle clearance -> Left bypass rejected: insufficient obstacle clearance -> Right bypass rejected: path through an obstacle",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: OBSTACLE_CLEARANCE(#2 STATIC_OBSTACLE 0.01 m < 0.50 m); ENTERS_PREDICTED_OCCUPANCY(#2 at +1.0 s, gap -0.79 m);",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 33.24,
+      "state": "ASSESS_BYPASS",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Waiting for the path to clear -> Left bypass rejected: insufficient obstacle clearance -> Right bypass rejected: insufficient obstacle clearance -> Left bypass rejected: insufficient obstacle clearance -> Right bypass rejected: path through an obstacle -> Obstacle #5 now closest in path -> Obstacle blocks the route -> waiting for a validated replan",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "PERSON_CLEARANCE(#3 0.27 m < 1.00 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -0.47 m)",
+        "OBSTACLE_CLEARANCE(#5 STATIC_OBSTACLE 0.34 m < 0.40 m)"
+      ],
+      "left": "REJECTED: OBSTACLE_CLEARANCE(#2 STATIC_OBSTACLE 0.01 m < 0.50 m); ENTERS_PREDICTED_OCCUPANCY(#2 at +1.0 s, gap -0.79 m);",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 33.43,
+      "state": "YIELD_AND_STOP",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.0,
+      "explanation": "Obstacle #5 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Bypass not permitted: group of pedestrians (never pass between people) -> Waiting for the path to clear",
+      "reasons": [
+        "GROUP_OF_PEDESTRIANS"
+      ],
+      "left": "REJECTED: INTERSECTS_PERSON(#2 0.00 m < 1.00 m); ENTERS_PREDICTED_OCCUPANCY(#2 at +1.5 s, gap -1.33 m); INTERSECTS_OBSTA",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 33.54,
+      "state": "YIELD_AND_STOP",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.0,
+      "explanation": "Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Bypass not permitted: group of pedestrians (never pass between people) -> Waiting for the path to clear -> Obstacle #5 now closest in path",
+      "reasons": [
+        "OBSTACLE_NOT_STATIONARY(MOVING_AWAY)"
+      ],
+      "left": "REJECTED: INTERSECTS_PERSON(#2 0.00 m < 1.00 m); ENTERS_PREDICTED_OCCUPANCY(#2 at +1.5 s, gap -1.33 m); INTERSECTS_OBSTA",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 33.74,
+      "state": "APPROACH_AND_REDUCE_SPEED",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Pedestrian #3 now closest in path -> Bypass not permitted: group of pedestrians (never pass between people) -> Waiting for the path to clear -> Obstacle #5 now closest in path -> Bypass not permitted: obstacle moving",
+      "reasons": [
+        "OBSTACLE_NOT_STATIONARY(MOVING_AWAY)"
+      ],
+      "left": "REJECTED: PERSON_CLEARANCE(#2 0.96 m < 1.00 m); ENTERS_PREDICTED_OCCUPANCY(#2 at +1.5 s, gap -0.39 m); INTERSECTS_PERSON",
+      "right": "REJECTED: INTERSECTS_PERSON(#3 0.00 m < 1.00 m); ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -0.81 m); ENTERS_PREDICTED"
+    },
+    {
+      "t": 34.13,
+      "state": "APPROACH_AND_REDUCE_SPEED",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Waiting for the path to clear -> Obstacle #5 now closest in path -> Bypass not permitted: obstacle moving -> Obstacle #4 now closest in path -> Obstacle blocks the route -> waiting for a validated replan",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "PERSON_CLEARANCE(#3 0.27 m < 1.00 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -0.45 m)",
+        "OBSTACLE_CLEARANCE(#5 STATIC_OBSTACLE 0.23 m < 0.40 m)"
+      ],
+      "left": "REJECTED: PERSON_CLEARANCE(#2 0.96 m < 1.00 m); ENTERS_PREDICTED_OCCUPANCY(#2 at +1.5 s, gap -0.39 m); INTERSECTS_PERSON",
+      "right": "REJECTED: INTERSECTS_PERSON(#3 0.00 m < 1.00 m); ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -0.81 m); ENTERS_PREDICTED"
+    },
+    {
+      "t": 34.84,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Obstacle #4 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.25 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOTP"
+    },
+    {
+      "t": 35.44,
+      "state": "ASSESS_BYPASS",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance -> Waiting for the path to clear -> Obstacle #5 now closest in path -> Obstacle blocks the route -> waiting for a validated replan",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "PERSON_CLEARANCE(#3 0.32 m < 1.00 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -0.41 m)",
+        "OBSTACLE_CLEARANCE(#5 STATIC_OBSTACLE 0.09 m < 0.40 m)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.27 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOTP"
+    },
+    {
+      "t": 35.53,
+      "state": "ASSESS_BYPASS",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Left bypass rejected: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance -> Waiting for the path to clear -> Obstacle #5 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Obstacle #4 now closest in path",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.38 m < 0.40 m)",
+        "PERSON_CLEARANCE(#3 0.35 m < 1.00 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -0.40 m)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.27 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOTP"
+    },
+    {
+      "t": 35.73,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Obstacle blocks the route -> waiting for a validated replan -> Obstacle #4 now closest in path -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 36.33,
+      "state": "ASSESS_BYPASS",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear -> Obstacle #5 now closest in path -> Obstacle blocks the route -> waiting for a validated replan",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "PERSON_CLEARANCE(#3 0.20 m < 1.00 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -0.55 m)",
+        "OBSTACLE_CLEARANCE(#5 STATIC_OBSTACLE 0.19 m < 0.40 m)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 36.44,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Obstacle #5 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 36.64,
+      "state": "ASSESS_BYPASS",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear -> Obstacle #5 now closest in path -> Obstacle blocks the route -> waiting for a validated replan",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "PERSON_CLEARANCE(#3 0.17 m < 1.00 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -0.57 m)",
+        "OBSTACLE_CLEARANCE(#5 STATIC_OBSTACLE 0.22 m < 0.40 m)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 36.83,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Obstacle #5 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: would leave the road (footpath/grass) -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)",
+        "CHECK_6_FAILED(Sufficient visibility ahead: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOTPATH_OR_KERB_BUFFER; USES_OPPOSING_HALF_OUTSIDE_PERMITTED"
+    },
+    {
+      "t": 37.03,
+      "state": "ASSESS_BYPASS",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: would leave the road (footpath/grass) -> Waiting for the path to clear -> Obstacle #5 now closest in path -> Obstacle blocks the route -> waiting for a validated replan",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "PERSON_CLEARANCE(#3 0.14 m < 1.00 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -0.62 m)",
+        "OBSTACLE_CLEARANCE(#5 STATIC_OBSTACLE 0.25 m < 0.40 m)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOTPATH_OR_KERB_BUFFER; USES_OPPOSING_HALF_OUTSIDE_PERMITTED"
+    },
+    {
+      "t": 37.33,
+      "state": "ASSESS_BYPASS",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Left bypass rejected: path through an obstacle -> Right bypass rejected: would leave the road (footpath/grass) -> Waiting for the path to clear -> Obstacle #5 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Obstacle #1 now closest in path",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "PERSON_CLEARANCE(#3 0.14 m < 1.00 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -0.61 m)",
+        "OBSTACLE_CLEARANCE(#5 STATIC_OBSTACLE 0.23 m < 0.40 m)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOTPATH_OR_KERB_BUFFER; USES_OPPOSING_HALF_OUTSIDE_PERMITTED"
+    },
+    {
+      "t": 38.43,
+      "state": "YIELD_AND_STOP",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.0,
+      "explanation": "Obstacle #5 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Obstacle #1 now closest in path -> Bypass not permitted: obstacle moving -> Waiting for the path to clear",
+      "reasons": [
+        "OBSTACLE_NOT_STATIONARY(MOVING_AWAY)"
+      ],
+      "left": "REJECTED: INTERSECTS_PERSON(#3 0.00 m < 1.00 m); ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -1.01 m)",
+      "right": "REJECTED: ENTERS_PREDICTED_OCCUPANCY(#1 at +1.5 s, gap -0.09 m); INTERSECTS_PERSON(#3 0.00 m < 1.00 m); ENTERS_PREDICTED"
+    },
+    {
+      "t": 38.74,
+      "state": "APPROACH_AND_REDUCE_SPEED",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Obstacle #5 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Obstacle #1 now closest in path -> Bypass not permitted: obstacle moving -> Waiting for the path to clear",
+      "reasons": [
+        "OBSTACLE_NOT_STATIONARY(MOVING_AWAY)"
+      ],
+      "left": "REJECTED: INTERSECTS_PERSON(#3 0.00 m < 1.00 m); ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -1.02 m)",
+      "right": "REJECTED: ENTERS_PREDICTED_OCCUPANCY(#1 at +1.5 s, gap -0.13 m); INTERSECTS_PERSON(#3 0.00 m < 1.00 m); ENTERS_PREDICTED"
+    },
+    {
+      "t": 39.24,
+      "state": "APPROACH_AND_REDUCE_SPEED",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Obstacle blocks the route -> waiting for a validated replan -> Obstacle #1 now closest in path -> Bypass not permitted: obstacle moving -> Waiting for the path to clear -> Obstacle blocks the route -> waiting for a validated replan",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "PERSON_CLEARANCE(#3 0.07 m < 1.00 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -0.68 m)",
+        "OBSTACLE_CLEARANCE(#5 STATIC_OBSTACLE 0.29 m < 0.40 m)"
+      ],
+      "left": "REJECTED: INTERSECTS_PERSON(#3 0.00 m < 1.00 m); ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -1.02 m)",
+      "right": "REJECTED: ENTERS_PREDICTED_OCCUPANCY(#1 at +1.5 s, gap -0.13 m); INTERSECTS_PERSON(#3 0.00 m < 1.00 m); ENTERS_PREDICTED"
+    },
+    {
+      "t": 40.23,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Waiting for the path to clear -> Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.22 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOTP"
+    },
+    {
+      "t": 40.43,
+      "state": "ASSESS_BYPASS",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance -> Waiting for the path to clear -> Obstacle #1 now closest in path -> Obstacle blocks the route -> waiting for a validated replan",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.36 m < 0.40 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#1 at +0.5 s, gap -1.05 m)",
+        "PERSON_CLEARANCE(#3 0.07 m < 1.00 m)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.22 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOTP"
+    },
+    {
+      "t": 40.64,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Obstacle #1 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.21 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOTP"
+    },
+    {
+      "t": 40.84,
+      "state": "YIELD_AND_STOP",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.0,
+      "explanation": "Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance -> Waiting for the path to clear -> Obstacle #5 now closest in path -> Bypass not permitted: obstacle moving",
+      "reasons": [
+        "OBSTACLE_NOT_STATIONARY(MOVING_TOWARDS)"
+      ],
+      "left": "REJECTED: INTERSECTS_PERSON(#3 0.00 m < 1.00 m); ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -1.01 m); ENTERS_PREDICTED",
+      "right": "REJECTED: INTERSECTS_PERSON(#3 0.00 m < 1.00 m); ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -1.01 m); ENTERS_PREDICTED"
+    },
+    {
+      "t": 41.03,
+      "state": "YIELD_AND_STOP",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.0,
+      "explanation": "Left bypass rejected: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance -> Waiting for the path to clear -> Obstacle #5 now closest in path -> Bypass not permitted: obstacle moving -> Pedestrian #3 now closest in path",
+      "reasons": [],
+      "left": "REJECTED: INTERSECTS_PERSON(#3 0.00 m < 1.00 m); ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -1.01 m); ENTERS_PREDICTED",
+      "right": "REJECTED: INTERSECTS_PERSON(#3 0.00 m < 1.00 m); ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -1.01 m); ENTERS_PREDICTED"
+    },
+    {
+      "t": 41.13,
+      "state": "WAIT_FOR_CLEAR_PATH",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.0,
+      "explanation": "Obstacle #5 now closest in path -> Bypass not permitted: obstacle moving -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.27 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOTP"
+    },
+    {
+      "t": 41.54,
+      "state": "WAIT_FOR_CLEAR_PATH",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance -> Waiting for the path to clear -> Obstacle #1 now closest in path -> Obstacle blocks the route -> waiting for a validated replan",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.37 m < 0.40 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#1 at +0.5 s, gap -1.24 m)",
+        "PERSON_CLEARANCE(#3 0.04 m < 1.00 m)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.25 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOTP"
+    },
+    {
+      "t": 41.73,
+      "state": "WAIT_FOR_CLEAR_PATH",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.0,
+      "explanation": "Obstacle #1 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 42.64,
+      "state": "APPROACH_AND_REDUCE_SPEED",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear -> Obstacle #5 now closest in path",
+      "reasons": [
+        "OBSTACLE_NOT_STATIONARY(MOVING_TOWARDS)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 43.02,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Waiting for the path to clear -> Obstacle #5 now closest in path -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 43.14,
+      "state": "ASSESS_BYPASS",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear -> Obstacle #1 now closest in path -> Obstacle blocks the route -> waiting for a validated replan",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.20 m < 0.40 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#1 at +0.5 s, gap -1.52 m)",
+        "PERSON_CLEARANCE(#3 0.21 m < 1.00 m)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 43.34,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Obstacle #1 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 43.73,
+      "state": "ASSESS_BYPASS",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear -> Obstacle #4 now closest in path -> Obstacle blocks the route -> waiting for a validated replan",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.20 m < 0.40 m)",
+        "PERSON_CLEARANCE(#3 0.20 m < 1.00 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -0.55 m)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 43.93,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Obstacle #4 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.19 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOTP"
+    },
+    {
+      "t": 44.43,
+      "state": "ASSESS_BYPASS",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance -> Waiting for the path to clear -> Obstacle #1 now closest in path -> Obstacle blocks the route -> waiting for a validated replan",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.24 m < 0.40 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#1 at +1.0 s, gap -0.63 m)",
+        "PERSON_CLEARANCE(#3 0.19 m < 1.00 m)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_PREDICTED_OCCUPANCY(#5 at +8.0 s, gap -0.51 m)",
+      "right": "REJECTED: OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.24 m < 0.50 m); ENTERS_PREDICTED_OCCUPANCY(#5 at +5.0 s, gap -1.21 m);"
+    },
+    {
+      "t": 44.64,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Obstacle #1 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 45.74,
+      "state": "ASSESS_BYPASS",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear -> Obstacle #1 now closest in path -> Obstacle blocks the route -> waiting for a validated replan",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.25 m < 0.40 m)",
+        "PERSON_CLEARANCE(#3 0.17 m < 1.00 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -0.58 m)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 46.44,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Obstacle #1 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 46.74,
+      "state": "ASSESS_BYPASS",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear -> Obstacle #1 now closest in path -> Obstacle blocks the route -> waiting for a validated replan",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.25 m < 0.40 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#1 at +1.0 s, gap -0.86 m)",
+        "PERSON_CLEARANCE(#3 0.18 m < 1.00 m)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 47.33,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Obstacle #1 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 47.54,
+      "state": "ASSESS_BYPASS",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear -> Obstacle #1 now closest in path -> Obstacle blocks the route -> waiting for a validated replan",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.25 m < 0.40 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#1 at +0.5 s, gap -2.10 m)",
+        "PERSON_CLEARANCE(#3 0.18 m < 1.00 m)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); INTERSECTS_OBSTACLE(#5 STATIC_OBSTACLE 0.00 m < 0.50 "
+    },
+    {
+      "t": 48.24,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Obstacle #1 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.13 m < 0.50 m); ENTERS_PREDICTED_OCCUPANCY(#5 at +1.0 s, gap -1.54 m);"
+    },
+    {
+      "t": 48.73,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance -> Waiting for the path to clear -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_OR_KERB_BUFFER"
+    },
+    {
+      "t": 48.93,
+      "state": "ASSESS_BYPASS",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Left bypass rejected: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance -> Waiting for the path to clear -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Obstacle #4 now closest in path -> Obstacle blocks the route -> waiting for a validated replan",
+      "reasons": [
+        "WAITING_FOR_VALID_GLOBAL_REPLAN",
+        "OBSTACLE_CLEARANCE(#1 STATIC_OBSTACLE 0.25 m < 0.40 m)",
+        "PERSON_CLEARANCE(#3 0.13 m < 1.00 m)",
+        "ENTERS_PREDICTED_OCCUPANCY(#3 at +2.0 s, gap -0.62 m)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_OR_KERB_BUFFER"
+    },
+    {
+      "t": 49.13,
+      "state": "ASSESS_BYPASS",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.3,
+      "explanation": "Obstacle #4 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_OR_KERB_BUFFER"
+    },
+    {
+      "t": 58.43,
+      "state": "WAIT_FOR_CLEAR_PATH",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.0,
+      "explanation": "Obstacle #4 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear",
+      "reasons": [
+        "CHECK_2_FAILED(Completely clear alternative corridor: clear corridor on neither side)",
+        "CHECK_3_FAILED(Full footprint passes with the pedestrian buffer: no bypass candidate selected)",
+        "CHECK_4_FAILED(Predicted occupancy outside the whole trajectory: no bypass candidate selected)",
+        "CHECK_5_FAILED(Alternative area is verified drivable: no bypass candidate selected)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_OR_KERB_BUFFER"
+    },
+    {
+      "t": 78.83,
+      "state": "WAIT_FOR_CLEAR_PATH",
+      "decision": "STOP_AND_WAIT",
+      "cap": 0.0,
+      "explanation": "Obstacle blocks the route -> waiting for a validated replan -> Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear -> Bypass not permitted: pedestrian moving",
+      "reasons": [
+        "PEDESTRIAN_MOVING(MOVING_AWAY, 0.32 m/s)"
+      ],
+      "left": "REJECTED: INTERSECTS_OBSTACLE(#4 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_GRASS_OR_RESTRICTED_AREA; ENTERS_FOOT",
+      "right": "REJECTED: INTERSECTS_OBSTACLE(#1 STATIC_OBSTACLE 0.00 m < 0.50 m); ENTERS_FOOTPATH_OR_KERB_BUFFER"
+    },
+    {
+      "t": 92.0,
+      "state": "FOLLOW_GLOBAL_ROUTE",
+      "decision": "CONTINUE",
+      "cap": 0.5,
+      "explanation": "Pedestrian #3 now closest in path -> Left bypass rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear -> Bypass not permitted: pedestrian moving -> Path clear -> resuming the original route",
+      "reasons": [
+        "PATH_CLEAR"
+      ],
+      "left": "VALID(offset +0.8 m, clearance 3.0 m)",
+      "right": "VALID(offset -0.2 m, clearance 2.0 m)"
+    },
+    {
+      "t": 103.61,
+      "state": "APPROACH_AND_REDUCE_SPEED",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Obstacle detected in route -> Route replanned around the obstacle (clearance 1.0 m) -> continuing at reduced speed",
+      "reasons": [
+        "GLOBAL_REPLAN_AROUND_STATIC_OBSTACLE_VALIDATED"
+      ],
+      "left": "VALID(offset +0.8 m, clearance 3.0 m)",
+      "right": "VALID(offset -0.2 m, clearance 2.0 m)"
+    },
+    {
+      "t": 104.01,
+      "state": "APPROACH_AND_REDUCE_SPEED",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Obstacle detected in route -> Route replanned around the obstacle (clearance 1.0 m) -> continuing at reduced speed -> Route replanned around the obstacle (clearance 1.1 m) -> continuing at reduced speed",
+      "reasons": [
+        "GLOBAL_REPLAN_AROUND_STATIC_OBSTACLE_VALIDATED"
+      ],
+      "left": "VALID(offset +0.8 m, clearance 3.0 m)",
+      "right": "VALID(offset -0.2 m, clearance 2.0 m)"
+    },
+    {
+      "t": 104.5,
+      "state": "FOLLOW_GLOBAL_ROUTE",
+      "decision": "CONTINUE",
+      "cap": 0.5,
+      "explanation": "Obstacle detected in route -> Route replanned around the obstacle (clearance 1.0 m) -> continuing at reduced speed -> Route replanned around the obstacle (clearance 1.1 m) -> continuing at reduced speed -> Path clear -> resuming the original route",
+      "reasons": [
+        "PATH_CLEAR"
+      ],
+      "left": "VALID(offset +0.8 m, clearance 3.0 m)",
+      "right": "VALID(offset -0.2 m, clearance 2.0 m)"
+    },
+    {
+      "t": 105.41,
+      "state": "APPROACH_AND_REDUCE_SPEED",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Obstacle detected in route -> Route replanned around the obstacle (clearance 1.0 m) -> continuing at reduced speed",
+      "reasons": [
+        "GLOBAL_REPLAN_AROUND_STATIC_OBSTACLE_VALIDATED"
+      ],
+      "left": "VALID(offset +0.8 m, clearance 3.0 m)",
+      "right": "VALID(offset -0.2 m, clearance 2.0 m)"
+    },
+    {
+      "t": 107.0,
+      "state": "FOLLOW_GLOBAL_ROUTE",
+      "decision": "CONTINUE",
+      "cap": 0.5,
+      "explanation": "Obstacle detected in route -> Route replanned around the obstacle (clearance 1.0 m) -> continuing at reduced speed -> Path clear -> resuming the original route",
+      "reasons": [
+        "PATH_CLEAR"
+      ],
+      "left": "VALID(offset +0.8 m, clearance 3.0 m)",
+      "right": "VALID(offset -0.2 m, clearance 2.0 m)"
+    },
+    {
+      "t": 107.91,
+      "state": "APPROACH_AND_REDUCE_SPEED",
+      "decision": "CONTINUE_REDUCED",
+      "cap": 0.3,
+      "explanation": "Obstacle detected in route -> Route replanned around the obstacle (clearance 1.0 m) -> continuing at reduced speed",
+      "reasons": [
+        "GLOBAL_REPLAN_AROUND_STATIC_OBSTACLE_VALIDATED"
+      ],
+      "left": "VALID(offset +0.8 m, clearance 3.0 m)",
+      "right": "VALID(offset -0.2 m, clearance 2.0 m)"
+    },
+    {
+      "t": 109.4,
+      "state": "FOLLOW_GLOBAL_ROUTE",
+      "decision": "CONTINUE",
+      "cap": 0.5,
+      "explanation": "Obstacle detected in route -> Route replanned around the obstacle (clearance 1.0 m) -> continuing at reduced speed -> Path clear -> resuming the original route",
+      "reasons": [
+        "PATH_CLEAR"
+      ],
+      "left": "VALID(offset +0.8 m, clearance 3.0 m)",
+      "right": "VALID(offset -0.2 m, clearance 2.0 m)"
+    },
+    {
+      "t": 158.6,
+      "state": "GOAL_REACHED",
+      "decision": "CONTINUE",
+      "cap": 0.5,
+      "explanation": "Obstacle detected in route -> Route replanned around the obstacle (clearance 1.0 m) -> continuing at reduced speed -> Path clear -> resuming the original route",
+      "reasons": [
+        "GOAL_REACHED"
+      ],
+      "left": "VALID(offset +0.8 m, clearance 3.0 m)",
+      "right": "VALID(offset -0.2 m, clearance 2.0 m)"
+    }
+  ],
+  "log": [
+    "[SCENARIO ped_narrow_road_wait] t=   0.00s waiting for simulation, sensors, supervisor and Nav2 ...",
+    "[SCENARIO ped_narrow_road_wait] t=  14.38s published /initialpose x=50.00 y=0.00 yaw=0.00 std=0.25",
+    "[SCENARIO ped_narrow_road_wait] t=  16.98s spawn road_barrier as barrier_n at (66.0,2.0) -> ok",
+    "[SCENARIO ped_narrow_road_wait] t=  17.52s spawn road_barrier as barrier_s at (66.0,-2.0) -> ok",
+    "[SCENARIO ped_narrow_road_wait] t=  18.08s spawn pedestrian as pedestrian_1 at (66.0,0.3) -> ok",
+    "[SCENARIO ped_narrow_road_wait] t=  18.11s service /safety/arm_autonomous: OK (AUTONOMOUS_SIM)",
+    "[SCENARIO ped_narrow_road_wait] t=  18.14s goal sent x=88.0 y=0.0 yaw=0.00",
+    "[SCENARIO ped_narrow_road_wait] t=  28.17s dist_to_goal= 34.4 m state=AUTONOMOUS_SIM behaviour=YIELD_AND_STOP cap=0.0 speed=0.30 | an obstacle -> Waiting for the path to clear -> Obstacle #2 now closest in path -> Bypass not permitted: obstacle moving",
+    "[SCENARIO ped_narrow_road_wait] t=  38.18s dist_to_goal= 32.3 m state=AUTONOMOUS_SIM behaviour=ASSESS_BYPASS cap=0.30000001192092896 speed=0.30 | #5 now closest in path -> Obstacle blocks the route -> waiting for a validated replan -> Obstacle #1 now closest in path",
+    "[SCENARIO ped_narrow_road_wait] t=  48.25s dist_to_goal= 30.0 m state=AUTONOMOUS_SIM behaviour=ASSESS_BYPASS cap=0.30000001192092896 speed=0.30 | ted: path through an obstacle -> Right bypass rejected: insufficient obstacle clearance -> Waiting for the path to clear",
+    "[SCENARIO ped_narrow_road_wait] t=  58.34s dist_to_goal= 27.4 m state=AUTONOMOUS_SIM behaviour=ASSESS_BYPASS cap=0.06085992604494095 speed=0.23 | s rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear",
+    "[SCENARIO ped_narrow_road_wait] t=  68.35s dist_to_goal= 27.4 m state=AUTONOMOUS_SIM behaviour=WAIT_FOR_CLEAR_PATH cap=0.0 speed=0.00 | s rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear",
+    "[SCENARIO ped_narrow_road_wait] t=  78.44s event 0 (pedestrian walks out of the passage and off the road) fired: behaviour=WAIT_FOR_CLEAR_PATH cart_x=60.6 speed=0.00",
+    "[SCENARIO ped_narrow_road_wait] t=  78.45s dist_to_goal= 27.4 m state=AUTONOMOUS_SIM behaviour=WAIT_FOR_CLEAR_PATH cap=0.0 speed=0.00 | s rejected: path through an obstacle -> Right bypass rejected: path through an obstacle -> Waiting for the path to clear",
+    "[SCENARIO ped_narrow_road_wait] t=  88.45s dist_to_goal= 27.4 m state=AUTONOMOUS_SIM behaviour=WAIT_FOR_CLEAR_PATH cap=0.0 speed=0.00 | ht bypass rejected: path through an obstacle -> Waiting for the path to clear -> Bypass not permitted: pedestrian moving",
+    "[SCENARIO ped_narrow_road_wait] t=  98.54s dist_to_goal= 25.9 m state=AUTONOMOUS_SIM behaviour=FOLLOW_GLOBAL_ROUTE cap=0.5 speed=0.25 | -> Waiting for the path to clear -> Bypass not permitted: pedestrian moving -> Path clear -> resuming the original route",
+    "[SCENARIO ped_narrow_road_wait] t= 108.55s dist_to_goal= 23.4 m state=AUTONOMOUS_SIM behaviour=APPROACH_AND_REDUCE_SPEED cap=0.30000001192092896 speed=0.25 | Obstacle detected in route -> Route replanned around the obstacle (clearance 1.0 m) -> continuing at reduced speed",
+    "[SCENARIO ped_narrow_road_wait] t= 118.63s dist_to_goal= 19.5 m state=AUTONOMOUS_SIM behaviour=FOLLOW_GLOBAL_ROUTE cap=0.5 speed=0.50 | lanned around the obstacle (clearance 1.0 m) -> continuing at reduced speed -> Path clear -> resuming the original route",
+    "[SCENARIO ped_narrow_road_wait] t= 128.64s dist_to_goal= 14.6 m state=AUTONOMOUS_SIM behaviour=FOLLOW_GLOBAL_ROUTE cap=0.5 speed=0.50 | lanned around the obstacle (clearance 1.0 m) -> continuing at reduced speed -> Path clear -> resuming the original route",
+    "[SCENARIO ped_narrow_road_wait] t= 138.73s dist_to_goal=  9.6 m state=AUTONOMOUS_SIM behaviour=FOLLOW_GLOBAL_ROUTE cap=0.5 speed=0.50 | lanned around the obstacle (clearance 1.0 m) -> continuing at reduced speed -> Path clear -> resuming the original route",
+    "[SCENARIO ped_narrow_road_wait] t= 148.80s dist_to_goal=  4.6 m state=AUTONOMOUS_SIM behaviour=FOLLOW_GLOBAL_ROUTE cap=0.5 speed=0.50 | lanned around the obstacle (clearance 1.0 m) -> continuing at reduced speed -> Path clear -> resuming the original route"
+  ]
+}
